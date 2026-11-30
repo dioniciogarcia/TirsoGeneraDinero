@@ -37,9 +37,11 @@ from tirso.perfiles import (
 )
 
 UMBRAL_PARECIDO = 0.85
+ERRORES: list[str] = []
 EXTENSIONES_VOZ = (".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg")
 ESTADO_ESPERANDO_VOZ = "esperando_voz"
 ESTADO_LISTO = "listo_para_subir"
+ESTADO_PUBLICADO = "publicado"
 
 
 # ---------------------------------------------------------------------------
@@ -204,9 +206,17 @@ def ejecutar_mpt(argumentos: list[str]) -> dict:
         except json.JSONDecodeError:
             continue
     if proceso.returncode != 0 or not salida:
-        ultimas = "\n".join(proceso.stderr.strip().splitlines()[-15:])
-        raise RuntimeError(f"MoneyPrinterTurbo falló:\n{ultimas}")
+        raise RuntimeError(resumir_error(proceso.stderr))
     return salida.get("result", {})
+
+
+def resumir_error(stderr: str) -> str:
+    """La línea más útil del registro de MoneyPrinterTurbo, en una sola línea."""
+    lineas = [x.strip() for x in (stderr or "").splitlines() if x.strip()]
+    for linea in reversed(lineas):
+        if "ERROR" in linea or "Error" in linea or "error" in linea:
+            return linea.split(" - ", 1)[-1][:300]
+    return (lineas[-1] if lineas else "error desconocido")[:300]
 
 
 def generar_textos(tema: str, guion: str, idioma: str) -> dict:
@@ -329,8 +339,12 @@ def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
     textos = generar_textos(tema, guion_final, perfil.idioma)
     video = escribir_paquete(perfil, carpeta, tema, guion_final, Path(videos[0]),
                              textos, uso_ia_voz=not audio)
-    guardar_info(carpeta, {"canal": perfil.id, "tema": tema, "estado": ESTADO_LISTO,
-                           "titulo": textos["titulo"]})
+    info = leer_info(carpeta) if (carpeta / "info.json").is_file() else {}
+    info.setdefault("creado", datetime.now().isoformat(timespec="seconds"))
+    info.update({"canal": perfil.id, "tema": tema, "estado": ESTADO_LISTO,
+                 "titulo": textos["titulo"], "voz_real": bool(audio),
+                 "listo": datetime.now().isoformat(timespec="seconds")})
+    guardar_info(carpeta, info)
     registrar(perfil, tema, carpeta, ESTADO_LISTO)
     return video
 
@@ -365,20 +379,22 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
                     encoding="utf-8",
                 )
                 guardar_info(carpeta, {"canal": perfil.id, "tema": tema,
-                                       "estado": ESTADO_ESPERANDO_VOZ, "guion": guion})
+                                       "estado": ESTADO_ESPERANDO_VOZ, "guion": guion,
+                                       "creado": datetime.now().isoformat(timespec="seconds")})
                 registrar(perfil, tema, carpeta, ESTADO_ESPERANDO_VOZ)
                 print(f"    ✓ Guion listo para grabar: {carpeta}")
                 if avisar:
                     avisar.texto(f"🎙 {perfil.nombre}: nuevo guion para grabar\n\n"
                                  f"TEMA: {tema}\n\n{guion}")
             else:
-                video = terminar_video(perfil, carpeta, tema, "", "", azar)
+                terminar_video(perfil, carpeta, tema, "", "", azar)
                 print(f"    ✓ Video listo: {carpeta}")
                 if avisar:
                     avisar.paquete(carpeta)
             hechos.append(carpeta)
         except Exception as exc:  # seguimos con el siguiente tema
             print(f"    ✗ Error con «{tema}»: {exc}")
+            ERRORES.append(str(exc))
             shutil.rmtree(carpeta, ignore_errors=True)
     return hechos
 
@@ -391,7 +407,8 @@ def buscar_voz(carpeta: Path) -> Path | None:
     return None
 
 
-def completar_grabaciones(perfiles: list[Perfil], azar=None, avisar=None) -> list[Path]:
+def completar_grabaciones(perfiles: list[Perfil], azar=None, avisar=None,
+                          solo_carpeta: str = "") -> list[Path]:
     azar = azar or random.Random()
     hechos = []
     for perfil in perfiles:
@@ -399,6 +416,8 @@ def completar_grabaciones(perfiles: list[Perfil], azar=None, avisar=None) -> lis
             continue
         for carpeta in sorted(p for p in perfil.carpeta_salida.iterdir() if p.is_dir()):
             info_archivo = carpeta / "info.json"
+            if solo_carpeta and carpeta.name != solo_carpeta:
+                continue
             if not info_archivo.is_file():
                 continue
             info = leer_info(carpeta)
@@ -418,6 +437,7 @@ def completar_grabaciones(perfiles: list[Perfil], azar=None, avisar=None) -> lis
                 hechos.append(carpeta)
             except Exception as exc:
                 print(f"    ✗ Error: {exc}")
+                ERRORES.append(str(exc))
     return hechos
 
 
@@ -438,6 +458,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tema", default="", help="usar este tema en lugar de la lista")
     parser.add_argument("--completar", action="store_true",
                         help="terminar los videos que ya tienen tu grabación de voz")
+    parser.add_argument("--carpeta", default="",
+                        help="con --completar: solo esta carpeta (nombre dentro de salida/<canal>)")
     parser.add_argument("--listar", action="store_true", help="mostrar canales y temas")
     parser.add_argument("--sin-telegram", action="store_true", help="no enviar nada a Telegram")
     args = parser.parse_args(argv)
@@ -461,7 +483,7 @@ def main(argv: list[str] | None = None) -> int:
         avisar = Telegram.desde_config()
 
     if args.completar:
-        hechos = completar_grabaciones(perfiles, avisar=avisar)
+        hechos = completar_grabaciones(perfiles, avisar=avisar, solo_carpeta=args.carpeta)
     else:
         hechos = []
         for perfil in perfiles:
@@ -469,7 +491,7 @@ def main(argv: list[str] | None = None) -> int:
             hechos += generar_para_canal(perfil, cantidad, args.tema, avisar=avisar)
 
     print(f"\nListo: {len(hechos)} elemento(s). Revisa la carpeta 'salida'.")
-    return 0
+    return 0 if hechos or not ERRORES else 1
 
 
 if __name__ == "__main__":

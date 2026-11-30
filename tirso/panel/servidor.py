@@ -1,0 +1,673 @@
+"""Panel web de TirsoGeneraDinero (FastAPI + página estática, sin compilación).
+
+Se abre con PANEL.bat (solo en esta PC) o PANEL_CELULAR.bat (también desde el
+celular en el mismo Wi-Fi, protegido con un PIN).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import tomllib
+from collections import deque
+from datetime import datetime
+from pathlib import Path
+
+import requests
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from tirso import configurar, generar, perfiles
+from tirso.perfiles import PerfilInvalido
+
+ESTATICOS = Path(__file__).resolve().parent / "static"
+NOMBRE_TAREA = "TirsoGeneraDinero"
+URL_REPO = "https://github.com/dioniciogarcia/TirsoGeneraDinero"
+EXT_DIRECTAS = {".mp3", ".wav", ".m4a"}
+LIMITE_AUDIO = 60 * 1024 * 1024
+MARCAS = ("→", "✓", "✗", "⚠", "…", "•")
+
+
+# ---------------------------------------------------------------------------
+# Trabajos en segundo plano (un solo trabajo a la vez)
+# ---------------------------------------------------------------------------
+
+class Trabajos:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.actual: dict | None = None
+        self.proceso: subprocess.Popen | None = None
+
+    def ocupado(self) -> bool:
+        return bool(self.actual and self.actual["estado"] == "corriendo")
+
+    def iniciar(self, tipo: str, argumentos: list[str], descripcion: str) -> dict:
+        with self.lock:
+            if self.ocupado():
+                raise HTTPException(409, "ocupado")
+            entorno = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1",
+                       "PYTHONPATH": str(perfiles.RAIZ_PROYECTO)}
+            self.proceso = subprocess.Popen(
+                [sys.executable, "-m", "tirso.generar", *argumentos],
+                cwd=perfiles.RAIZ_PROYECTO, env=entorno,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, encoding="utf-8", errors="replace",
+            )
+            self.actual = {
+                "id": secrets.token_hex(4), "tipo": tipo, "descripcion": descripcion,
+                "estado": "corriendo", "inicio": time.time(), "fin": None,
+                "lineas": deque(maxlen=400), "codigo": None,
+            }
+            threading.Thread(target=self._leer, args=(self.proceso, self.actual),
+                             daemon=True).start()
+            return self.resumen()
+
+    def _leer(self, proceso: subprocess.Popen, trabajo: dict) -> None:
+        for linea in proceso.stdout:
+            linea = linea.rstrip()
+            # Solo mostramos los mensajes del generador, no el registro técnico.
+            if linea.strip()[:1] in MARCAS or linea.startswith("Listo"):
+                trabajo["lineas"].append(linea.strip())
+        codigo = proceso.wait()
+        trabajo.update(codigo=codigo, fin=time.time(),
+                       estado="terminado" if codigo == 0 else "error")
+
+    def cancelar(self) -> None:
+        if self.ocupado() and self.proceso:
+            self.proceso.terminate()
+
+    def resumen(self) -> dict | None:
+        if not self.actual:
+            return None
+        datos = {k: v for k, v in self.actual.items() if k != "lineas"}
+        datos["lineas"] = list(self.actual["lineas"])[-60:]
+        return datos
+
+
+TRABAJOS = Trabajos()
+
+
+# ---------------------------------------------------------------------------
+# Lectura de la carpeta salida/
+# ---------------------------------------------------------------------------
+
+def _fecha(info: dict, carpeta: Path) -> str:
+    if info.get("creado"):
+        return info["creado"]
+    try:
+        return datetime.strptime(carpeta.name[:15], "%Y-%m-%d_%H%M").isoformat()
+    except ValueError:
+        return ""
+
+
+def leer_paquetes(canal: str | None = None) -> list[dict]:
+    resultado = []
+    lista = [perfiles.buscar_perfil(canal)] if canal else perfiles.listar_perfiles(False)
+    for perfil in lista:
+        base = perfil.carpeta_salida
+        if not base.is_dir():
+            continue
+        for carpeta in sorted((p for p in base.iterdir() if p.is_dir()), reverse=True):
+            archivo = carpeta / "info.json"
+            if not archivo.is_file():
+                continue
+            try:
+                info = json.loads(archivo.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                continue
+
+            def leer(nombre: str, carpeta: Path = carpeta) -> str:
+                archivo_txt = carpeta / nombre
+                return archivo_txt.read_text(encoding="utf-8") if archivo_txt.is_file() else ""
+
+            voz = generar.buscar_voz(carpeta)
+            resultado.append({
+                "canal": perfil.id, "canal_nombre": perfil.nombre, "carpeta": carpeta.name,
+                "tema": info.get("tema", ""), "estado": info.get("estado", ""),
+                "creado": _fecha(info, carpeta), "guion": info.get("guion") or leer("guion.txt"),
+                "titulo": leer("titulo.txt") or info.get("titulo", ""),
+                "descripcion": leer("descripcion.txt"),
+                "voz_real": info.get("voz_real", perfil.modo_voz == "grabacion"),
+                "tiene_voz": bool(voz), "voz_archivo": voz.name if voz else "",
+                "tiene_video": (carpeta / "video.mp4").is_file(),
+                "link": info.get("link", ""), "publicado": info.get("publicado", ""),
+            })
+    return resultado
+
+
+def buscar_carpeta(canal: str, carpeta: str) -> Path:
+    try:
+        perfil = perfiles.buscar_perfil(canal)
+    except PerfilInvalido as exc:
+        raise HTTPException(404, str(exc)) from exc
+    ruta = (perfil.carpeta_salida / carpeta).resolve()
+    if ruta.parent != perfil.carpeta_salida.resolve() or not (ruta / "info.json").is_file():
+        raise HTTPException(404, "carpeta no encontrada")
+    return ruta
+
+
+def perfil_a_dict(perfil: perfiles.Perfil, historial: dict | None = None) -> dict:
+    historial = historial or generar.leer_historial(perfil)
+    pendientes = generar.temas_pendientes(perfil, historial)
+    musica = perfil.carpeta_musica
+    canciones = sorted(p.name for p in musica.iterdir()
+                       if p.suffix.lower() in perfiles.EXTENSIONES_MUSICA) if musica.is_dir() else []
+    return {
+        "id": perfil.id, "nombre": perfil.nombre, "nicho": perfil.nicho,
+        "idioma": perfil.idioma, "activo": perfil.activo,
+        "videos_por_dia": perfil.videos_por_dia, "modo_voz": perfil.modo_voz,
+        "voz": perfil.voz, "velocidad_voz": perfil.velocidad_voz,
+        "instrucciones_guion": perfil.instrucciones_guion, "parrafos": perfil.parrafos,
+        "hashtags_fijos": perfil.hashtags_fijos, "firma": perfil.firma,
+        "formato": perfil.formato, "transicion": perfil.transicion,
+        "duracion_clip": perfil.duracion_clip,
+        "subtitulos": perfil.subtitulos, "musica": perfil.musica,
+        "canciones": canciones,
+        "temas_pendientes": pendientes, "temas_total": len(generar.leer_temas(perfil)),
+        "temas_usados": len(historial.get("temas_usados", [])),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Configuración (config.toml)
+# ---------------------------------------------------------------------------
+
+def leer_config() -> dict:
+    if not configurar.CONFIG.is_file():
+        return {}
+    try:
+        return tomllib.loads(configurar.CONFIG.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError:
+        return {}
+
+
+def guardar_config(cambios: list[tuple[str, str, object]]) -> None:
+    if not configurar.CONFIG.is_file():
+        shutil.copy2(configurar.EJEMPLO, configurar.CONFIG)
+        cambios = [*configurar.AJUSTES_FIJOS, *cambios]
+    texto = configurar.CONFIG.read_text(encoding="utf-8")
+    for seccion, clave, valor in cambios:
+        texto = configurar.poner_valor(texto, seccion, clave, valor)
+    tomllib.loads(texto)
+    configurar.CONFIG.write_text(texto, encoding="utf-8")
+
+
+def ocultar(clave: str) -> str:
+    clave = clave or ""
+    return "" if not clave else ("•" * 8 + clave[-4:] if len(clave) > 6 else "••••")
+
+
+def ejecutar_ia(*argumentos: str, tiempo: int = 120) -> dict:
+    entorno = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": str(perfiles.RAIZ_PROYECTO)}
+    try:
+        proceso = subprocess.run(
+            [sys.executable, "-m", "tirso.ia", *argumentos], cwd=perfiles.RAIZ_PROYECTO,
+            env=entorno, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=tiempo,
+        )
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "mensaje": "tiempo agotado"}
+    for linea in reversed(proceso.stdout.strip().splitlines()):
+        if linea.startswith("{"):
+            try:
+                return json.loads(linea)
+            except json.JSONDecodeError:
+                pass
+    return {"ok": False, "mensaje": (proceso.stderr or "sin respuesta").strip()[-300:]}
+
+
+def es_windows() -> bool:
+    return os.name == "nt"
+
+
+def estado_programacion() -> dict:
+    if not es_windows():
+        return {"disponible": False, "activa": False, "hora": ""}
+    proceso = subprocess.run(["schtasks", "/Query", "/TN", NOMBRE_TAREA, "/FO", "LIST", "/V"],
+                             capture_output=True, text=True, errors="replace")
+    if proceso.returncode != 0:
+        return {"disponible": True, "activa": False, "hora": ""}
+    hora = ""
+    for linea in proceso.stdout.splitlines():
+        if ":" in linea and any(k in linea.lower() for k in ("start time", "hora de inicio")):
+            hora = linea.split(":", 1)[1].strip()[:5]
+    return {"disponible": True, "activa": True, "hora": hora}
+
+
+# ---------------------------------------------------------------------------
+# Modelos de entrada
+# ---------------------------------------------------------------------------
+
+class PedidoGenerar(BaseModel):
+    canal: str = ""
+    cantidad: int = Field(0, ge=0, le=20)
+    tema: str = ""
+
+
+class PedidoCompletar(BaseModel):
+    canal: str
+    carpeta: str
+
+
+class PedidoCanal(BaseModel):
+    nombre: str
+    nicho: str
+    activo: bool = True
+    videos_por_dia: int = 3
+    modo_voz: str = "grabacion"
+    voz: str = "es-BO-MarceloNeural-Male"
+    velocidad_voz: float = 1.0
+    instrucciones_guion: str = ""
+    hashtags_fijos: list[str] = []
+    firma: str = ""
+    subtitulos: dict = {}
+    musica: dict = {}
+
+
+class PedidoNuevoCanal(BaseModel):
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{1,39}$")
+    nombre: str
+    nicho: str
+
+
+class PedidoTemas(BaseModel):
+    temas: list[str]
+
+
+class PedidoPublicado(BaseModel):
+    link: str = ""
+
+
+class PedidoClaves(BaseModel):
+    groq: str | None = None
+    pexels: str | None = None
+    telegram_token: str | None = None
+
+
+class PedidoProgramacion(BaseModel):
+    activa: bool
+    hora: str = Field("07:30", pattern=r"^\d{2}:\d{2}$")
+
+
+# ---------------------------------------------------------------------------
+# Aplicación
+# ---------------------------------------------------------------------------
+
+def crear_app(pin: str = "") -> FastAPI:
+    app = FastAPI(title="TirsoGeneraDinero", docs_url=None, redoc_url=None)
+
+    @app.middleware("http")
+    async def proteger_con_pin(request: Request, siguiente):
+        cliente = request.client.host if request.client else ""
+        local = cliente in ("127.0.0.1", "::1", "localhost", "testclient")
+        libre = request.url.path in ("/pin", "/estilos.css", "/favicon.svg")
+        if pin and not local and not libre and request.cookies.get("tirso_pin") != pin:
+            if request.url.path.startswith("/api/"):
+                return JSONResponse({"detail": "pin"}, status_code=401)
+            return RedirectResponse("/pin")
+        return await siguiente(request)
+
+    @app.get("/pin", response_class=HTMLResponse)
+    def pagina_pin():
+        return (ESTATICOS / "pin.html").read_text(encoding="utf-8")
+
+    @app.post("/pin")
+    async def validar_pin(request: Request):
+        formulario = await request.form()
+        if pin and secrets.compare_digest(str(formulario.get("pin", "")), pin):
+            respuesta = RedirectResponse("/", status_code=303)
+            respuesta.set_cookie("tirso_pin", pin, httponly=True, samesite="strict",
+                                 max_age=60 * 60 * 24 * 30)
+            return respuesta
+        return RedirectResponse("/pin?error=1", status_code=303)
+
+    # --- Estado general -----------------------------------------------------
+
+    @app.get("/api/estado")
+    def estado():
+        paquetes = leer_paquetes()
+        mes = datetime.now().strftime("%Y-%m")
+        hoy = datetime.now().strftime("%Y-%m-%d")
+        canales = []
+        for perfil in perfiles.listar_perfiles(False):
+            historial = generar.leer_historial(perfil)
+            datos = perfil_a_dict(perfil, historial)
+            canales.append({k: datos[k] for k in (
+                "id", "nombre", "nicho", "activo", "modo_voz", "videos_por_dia",
+                "temas_total", "temas_usados", "subtitulos")} |
+                {"pendientes": len(datos["temas_pendientes"])})
+        config = leer_config()
+        app_cfg = config.get("app", {})
+        return {
+            "contadores": {
+                "hoy": sum(1 for p in paquetes if p["creado"].startswith(hoy)),
+                "grabar": sum(1 for p in paquetes if p["estado"] == generar.ESTADO_ESPERANDO_VOZ),
+                "subir": sum(1 for p in paquetes if p["estado"] == generar.ESTADO_LISTO),
+                "publicados_mes": sum(1 for p in paquetes if p["estado"] == generar.ESTADO_PUBLICADO
+                                      and p["publicado"].startswith(mes)),
+            },
+            "canales": canales,
+            "listo_para_generar": bool(app_cfg.get("groq_api_key")) and bool(
+                (app_cfg.get("pexels_api_keys") or [""])[0]),
+            "trabajo": TRABAJOS.resumen(),
+        }
+
+    # --- Trabajos -----------------------------------------------------------
+
+    @app.post("/api/generar")
+    def iniciar_generacion(pedido: PedidoGenerar):
+        argumentos: list[str] = []
+        if pedido.canal:
+            perfiles.buscar_perfil(pedido.canal)
+            argumentos += ["--canal", pedido.canal]
+        if pedido.cantidad:
+            argumentos += ["--cantidad", str(pedido.cantidad)]
+        if pedido.tema:
+            argumentos += ["--tema", pedido.tema]
+        return TRABAJOS.iniciar("generar", argumentos, pedido.canal or "todos")
+
+    @app.post("/api/completar")
+    def iniciar_completar(pedido: PedidoCompletar):
+        carpeta = buscar_carpeta(pedido.canal, pedido.carpeta)
+        if not generar.buscar_voz(carpeta):
+            raise HTTPException(400, "falta_voz")
+        return TRABAJOS.iniciar("completar", ["--completar", "--canal", pedido.canal,
+                                             "--carpeta", carpeta.name], pedido.carpeta)
+
+    @app.get("/api/trabajo")
+    def trabajo():
+        return TRABAJOS.resumen()
+
+    @app.post("/api/trabajo/cancelar")
+    def cancelar():
+        TRABAJOS.cancelar()
+        return {"ok": True}
+
+    # --- Paquetes -----------------------------------------------------------
+
+    @app.get("/api/paquetes")
+    def paquetes(estado: str = ""):
+        lista = leer_paquetes()
+        return [p for p in lista if not estado or p["estado"] == estado]
+
+    @app.get("/api/paquetes/{canal}/{carpeta}/video")
+    def video(canal: str, carpeta: str):
+        archivo = buscar_carpeta(canal, carpeta) / "video.mp4"
+        if not archivo.is_file():
+            raise HTTPException(404, "sin video")
+        return FileResponse(archivo, media_type="video/mp4",
+                            filename=f"{carpeta}.mp4", content_disposition_type="inline")
+
+    @app.get("/api/paquetes/{canal}/{carpeta}/voz")
+    def escuchar_voz(canal: str, carpeta: str):
+        voz = generar.buscar_voz(buscar_carpeta(canal, carpeta))
+        if not voz:
+            raise HTTPException(404, "sin voz")
+        return FileResponse(voz)
+
+    @app.post("/api/paquetes/{canal}/{carpeta}/voz")
+    async def subir_voz(canal: str, carpeta: str, archivo: UploadFile = File(...)):
+        destino = buscar_carpeta(canal, carpeta)
+        extension = Path(archivo.filename or "").suffix.lower() or ".webm"
+        if not extension.replace(".", "").isalnum() or len(extension) > 6:
+            raise HTTPException(400, "formato")
+        datos = await archivo.read()
+        if not datos or len(datos) > LIMITE_AUDIO:
+            raise HTTPException(400, "tamano")
+        temporal = destino / f"subida{extension}"
+        temporal.write_bytes(datos)
+        for viejo in destino.glob("voz.*"):
+            viejo.unlink()
+        try:
+            if extension in EXT_DIRECTAS:
+                temporal.rename(destino / f"voz{extension}")
+            else:
+                convertir_a_wav(temporal, destino / "voz.wav")
+        finally:
+            temporal.unlink(missing_ok=True)
+        return {"ok": True, "archivo": generar.buscar_voz(destino).name}
+
+    @app.post("/api/paquetes/{canal}/{carpeta}/publicado")
+    def marcar_publicado(canal: str, carpeta: str, pedido: PedidoPublicado):
+        ruta = buscar_carpeta(canal, carpeta)
+        info = generar.leer_info(ruta)
+        info.update(estado=generar.ESTADO_PUBLICADO, link=pedido.link.strip(),
+                    publicado=datetime.now().isoformat(timespec="seconds"))
+        generar.guardar_info(ruta, info)
+        if pedido.link.strip():
+            (ruta / "link.txt").write_text(pedido.link.strip(), encoding="utf-8")
+        perfil = perfiles.buscar_perfil(canal)
+        generar.registrar(perfil, info.get("tema", ""), ruta, generar.ESTADO_PUBLICADO)
+        return {"ok": True}
+
+    @app.post("/api/paquetes/{canal}/{carpeta}/telegram")
+    def enviar_telegram(canal: str, carpeta: str):
+        from tirso.telegram import Telegram
+
+        ruta = buscar_carpeta(canal, carpeta)
+        bot = Telegram.desde_config()
+        if not bot:
+            raise HTTPException(400, "telegram_no_configurado")
+        bot.paquete(ruta)
+        return {"ok": True}
+
+    @app.delete("/api/paquetes/{canal}/{carpeta}")
+    def descartar(canal: str, carpeta: str):
+        ruta = buscar_carpeta(canal, carpeta)
+        papelera = perfiles.CARPETA_SALIDA / "_descartados" / canal
+        papelera.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(ruta), str(papelera / ruta.name))
+        return {"ok": True}
+
+    # --- Canales ------------------------------------------------------------
+
+    @app.get("/api/canales")
+    def canales():
+        return [perfil_a_dict(p) for p in perfiles.listar_perfiles(False)]
+
+    @app.put("/api/canales/{canal}")
+    def guardar_canal(canal: str, pedido: PedidoCanal):
+        try:
+            perfil = perfiles.buscar_perfil(canal)
+        except PerfilInvalido as exc:
+            raise HTTPException(404, str(exc)) from exc
+        for campo, valor in pedido.model_dump().items():
+            if campo in ("subtitulos", "musica"):
+                getattr(perfil, campo).update(valor)
+            else:
+                setattr(perfil, campo, valor)
+        perfil.hashtags_fijos = [h.strip() for h in perfil.hashtags_fijos if h.strip()]
+        try:
+            perfiles.guardar_perfil(perfil)
+        except PerfilInvalido as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return perfil_a_dict(perfiles.buscar_perfil(canal))
+
+    @app.post("/api/canales")
+    def nuevo_canal(pedido: PedidoNuevoCanal):
+        if (perfiles.CARPETA_CANALES / f"{pedido.id}.toml").exists():
+            raise HTTPException(409, "existe")
+        perfil = perfiles.Perfil(id=pedido.id, nombre=pedido.nombre, nicho=pedido.nicho,
+                                 modo_voz="grabacion",
+                                 subtitulos={"activados": True, "fuente": "BeVietnamPro-Bold.ttf",
+                                             "tamano": 68, "color": "#FFFFFF",
+                                             "color_borde": "#000000", "grosor_borde": 2.5,
+                                             "posicion": "two_thirds_bottom",
+                                             "modo": "word_by_word", "animacion": "pop_spring"},
+                                 musica={"activada": True, "volumen": 0.15})
+        try:
+            perfiles.guardar_perfil(perfil)
+        except PerfilInvalido as exc:
+            raise HTTPException(400, str(exc)) from exc
+        perfil.archivo_temas.parent.mkdir(parents=True, exist_ok=True)
+        perfil.archivo_temas.touch()
+        return perfil_a_dict(perfiles.buscar_perfil(pedido.id))
+
+    @app.post("/api/canales/{canal}/temas")
+    def agregar_temas(canal: str, pedido: PedidoTemas):
+        perfil = perfiles.buscar_perfil(canal)
+        nuevos = [t.strip().replace("\n", " ") for t in pedido.temas if t.strip()]
+        actual = perfil.archivo_temas.read_text(encoding="utf-8") if perfil.archivo_temas.is_file() else ""
+        if actual and not actual.endswith("\n"):
+            actual += "\n"
+        perfil.archivo_temas.write_text(actual + "".join(f"{t}\n" for t in nuevos), encoding="utf-8")
+        return perfil_a_dict(perfil)
+
+    @app.delete("/api/canales/{canal}/temas")
+    def quitar_tema(canal: str, tema: str):
+        perfil = perfiles.buscar_perfil(canal)
+        if perfil.archivo_temas.is_file():
+            lineas = perfil.archivo_temas.read_text(encoding="utf-8").splitlines()
+            restantes = [x for x in lineas if x.strip() != tema.strip()]
+            perfil.archivo_temas.write_text("\n".join(restantes) + "\n", encoding="utf-8")
+        return perfil_a_dict(perfil)
+
+    @app.post("/api/canales/{canal}/sugerir")
+    def sugerir(canal: str, cantidad: int = 10):
+        perfiles.buscar_perfil(canal)
+        return ejecutar_ia("temas", "--canal", canal, "--cantidad", str(cantidad), tiempo=180)
+
+    @app.post("/api/canales/{canal}/musica")
+    async def subir_musica(canal: str, archivo: UploadFile = File(...)):
+        perfil = perfiles.buscar_perfil(canal)
+        nombre = Path(archivo.filename or "").name
+        if Path(nombre).suffix.lower() not in perfiles.EXTENSIONES_MUSICA:
+            raise HTTPException(400, "formato")
+        perfil.carpeta_musica.mkdir(parents=True, exist_ok=True)
+        (perfil.carpeta_musica / nombre).write_bytes(await archivo.read())
+        return perfil_a_dict(perfil)
+
+    @app.delete("/api/canales/{canal}/musica")
+    def quitar_musica(canal: str, nombre: str):
+        perfil = perfiles.buscar_perfil(canal)
+        archivo = (perfil.carpeta_musica / Path(nombre).name)
+        if archivo.is_file():
+            archivo.unlink()
+        return perfil_a_dict(perfil)
+
+    # --- Ajustes ------------------------------------------------------------
+
+    @app.get("/api/ajustes")
+    def ajustes():
+        config = leer_config()
+        app_cfg, tirso_cfg = config.get("app", {}), config.get("tirso", {})
+        return {
+            "groq": ocultar(app_cfg.get("groq_api_key", "")),
+            "pexels": ocultar((app_cfg.get("pexels_api_keys") or [""])[0]),
+            "telegram": bool(tirso_cfg.get("telegram_token") and tirso_cfg.get("telegram_chat_id")),
+            "telegram_token": ocultar(tirso_cfg.get("telegram_token", "")),
+            "programacion": estado_programacion(),
+            "carpeta_salida": str(perfiles.CARPETA_SALIDA),
+            "windows": es_windows(),
+            "repo": URL_REPO,
+        }
+
+    @app.put("/api/ajustes/claves")
+    def guardar_claves(pedido: PedidoClaves):
+        cambios = []
+        if pedido.groq is not None:
+            cambios += [("app", "llm_provider", "groq"), ("app", "groq_api_key", pedido.groq.strip())]
+        if pedido.pexels is not None:
+            valor = pedido.pexels.strip()
+            cambios.append(("app", "pexels_api_keys", [valor] if valor else []))
+        if pedido.telegram_token is not None:
+            cambios.append(("tirso", "telegram_token", pedido.telegram_token.strip()))
+        guardar_config(cambios)
+        return ajustes()
+
+    @app.post("/api/ajustes/probar/{servicio}")
+    def probar(servicio: str):
+        config = leer_config()
+        if servicio == "groq":
+            return ejecutar_ia("probar", tiempo=60)
+        if servicio == "pexels":
+            clave = (config.get("app", {}).get("pexels_api_keys") or [""])[0]
+            if not clave:
+                return {"ok": False, "mensaje": "sin_clave"}
+            try:
+                r = requests.get("https://api.pexels.com/videos/search",
+                                 params={"query": "nature", "per_page": 1},
+                                 headers={"Authorization": clave}, timeout=20)
+                return {"ok": r.status_code == 200, "mensaje": f"HTTP {r.status_code}"}
+            except requests.RequestException as exc:
+                return {"ok": False, "mensaje": str(exc)}
+        if servicio == "telegram":
+            from tirso.telegram import Telegram
+
+            bot = Telegram.desde_config()
+            if not bot:
+                return {"ok": False, "mensaje": "sin_configurar"}
+            try:
+                bot._llamar("sendMessage", data={"chat_id": bot.chat_id,
+                                                 "text": "✅ TirsoGeneraDinero conectado"})
+                return {"ok": True, "mensaje": ""}
+            except Exception as exc:
+                return {"ok": False, "mensaje": str(exc)}
+        raise HTTPException(404, "servicio")
+
+    @app.post("/api/ajustes/telegram/buscar-chat")
+    def buscar_chat():
+        token = leer_config().get("tirso", {}).get("telegram_token", "")
+        if not token:
+            return {"ok": False, "mensaje": "sin_token"}
+        chat = configurar.buscar_chat_id(token)
+        if not chat:
+            return {"ok": False, "mensaje": "sin_mensaje"}
+        guardar_config([("tirso", "telegram_chat_id", chat)])
+        return {"ok": True, "chat_id": chat}
+
+    @app.put("/api/ajustes/programacion")
+    def programar(pedido: PedidoProgramacion):
+        if not es_windows():
+            raise HTTPException(400, "solo_windows")
+        if pedido.activa:
+            bat = perfiles.RAIZ_PROYECTO / "GENERAR.bat"
+            comando = ["schtasks", "/Create", "/F", "/SC", "DAILY", "/ST", pedido.hora,
+                       "/TN", NOMBRE_TAREA, "/TR", f'"{bat}" --automatico']
+        else:
+            comando = ["schtasks", "/Delete", "/F", "/TN", NOMBRE_TAREA]
+        proceso = subprocess.run(comando, capture_output=True, text=True, errors="replace")
+        if proceso.returncode != 0 and pedido.activa:
+            raise HTTPException(500, proceso.stderr.strip() or proceso.stdout.strip())
+        return estado_programacion()
+
+    @app.post("/api/abrir-carpeta")
+    def abrir_carpeta(canal: str = "", carpeta: str = ""):
+        ruta = buscar_carpeta(canal, carpeta) if canal and carpeta else perfiles.CARPETA_SALIDA
+        ruta.mkdir(parents=True, exist_ok=True)
+        if not es_windows():
+            raise HTTPException(400, "solo_windows")
+        os.startfile(str(ruta))  # type: ignore[attr-defined]
+        return {"ok": True}
+
+    # --- Página -------------------------------------------------------------
+
+    @app.get("/", response_class=HTMLResponse)
+    def inicio():
+        return (ESTATICOS / "index.html").read_text(encoding="utf-8")
+
+    app.mount("/", StaticFiles(directory=ESTATICOS), name="estaticos")
+    return app
+
+
+def convertir_a_wav(origen: Path, destino: Path) -> None:
+    """Convierte grabaciones del navegador o del celular (webm, ogg, opus...) a WAV."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        import imageio_ffmpeg
+
+        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    proceso = subprocess.run(
+        [ffmpeg, "-y", "-loglevel", "error", "-i", str(origen), "-ac", "1", "-ar", "44100",
+         str(destino)], capture_output=True, text=True, errors="replace",
+    )
+    if proceso.returncode != 0 or not destino.is_file():
+        raise HTTPException(400, "audio_invalido")

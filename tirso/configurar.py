@@ -15,7 +15,6 @@ import json
 import re
 import shutil
 import tomllib
-from pathlib import Path
 
 import requests
 
