@@ -1,3 +1,6 @@
+> 🇧🇴 **TirsoGeneraDinero:** versión en español para generar Shorts por canal y subirlos desde el celular.
+> **Empieza aquí → [GUIA_TIRSO.md](GUIA_TIRSO.md)**
+
 <div align="center">
 
 # MoneyPrinterTurbo 💸

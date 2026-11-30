@@ -1,0 +1,42 @@
+# Ejemplo de canal 100% automático con la voz gratuita de Edge (desactivado).
+# Úsalo como plantilla si algún canal no va a usar voz grabada.
+# Recuerda: con voz de IA hay que marcar "contenido alterado o sintético" al subir.
+
+[canal]
+nombre = "Ejemplo voz IA"
+nicho = "consejos rápidos de tecnología y trucos para el celular"
+idioma = "es"
+activo = false
+videos_por_dia = 2
+
+[voz]
+modo = "tts"
+nombre = "es-BO-SofiaNeural-Female"
+velocidad = 1.15
+
+[guion]
+parrafos = 1
+instrucciones = "Un solo truco por video, explicado paso a paso en menos de 40 segundos."
+
+[video]
+fuente = "pexels"
+formato = "9:16"
+duracion_clip = 3
+
+[subtitulos]
+activados = true
+fuente = "BeVietnamPro-Bold.ttf"
+tamano = 66
+color = "#7CF7FF"
+color_borde = "#000000"
+grosor_borde = 2
+posicion = "center"
+modo = "word_by_word"
+animacion = "pop_spring"
+
+[musica]
+activada = false
+
+[publicacion]
+hashtags_fijos = ["#tecnologia", "#trucos"]
+firma = ""

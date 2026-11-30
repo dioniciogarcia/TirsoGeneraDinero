@@ -1,0 +1,105 @@
+# TirsoGeneraDinero — Guía en español
+
+Este proyecto es una copia (fork) de [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) con una capa propia en español para producir Shorts para varios canales y subirlos **a mano desde el celular**.
+
+## Qué hace
+
+1. Toma un tema de la lista de cada canal (sin repetir ni usar temas casi iguales).
+2. Escribe el guion con IA (Groq, gratis).
+3. Pone la voz:
+   - **Modo `grabacion` (recomendado):** te da el guion, tú lo grabas con el celular y el programa arma el video con tu voz real.
+   - **Modo `tts`:** voz automática gratuita de Microsoft Edge (hay voces bolivianas).
+4. Busca clips de video gratis (Pexels), agrega subtítulos con el estilo del canal y música libre de derechos.
+5. Deja un **paquete listo para subir**: `video.mp4`, título, descripción con hashtags y una lista de revisión (`PARA_SUBIR.txt`).
+6. Opcional: te manda el video y los textos por **Telegram** para subirlo directo desde el celular.
+
+No necesita tarjeta gráfica. Todo lo pesado (guion, voz, clips) se hace en servicios gratuitos de internet; tu PC solo arma el video.
+
+---
+
+## 1. Instalación (una sola vez)
+
+1. En GitHub, en esta página, toca el botón verde **Code → Download ZIP**.
+2. Descomprime el ZIP en una carpeta **sin espacios ni tildes**, por ejemplo `C:\TirsoGeneraDinero`.
+3. Abre la carpeta y haz doble clic en **`INSTALAR.bat`**.
+   - Si Windows muestra "Windows protegió su PC", toca **Más información → Ejecutar de todas formas**.
+   - La instalación descarga Python y las dependencias (unos minutos).
+4. Al final te pedirá las claves gratuitas:
+   - **Groq** (escribe los guiones): entra a <https://console.groq.com/keys>, crea una cuenta y toca *Create API Key*.
+   - **Pexels** (clips de video): entra a <https://www.pexels.com/api/>, crea una cuenta y copia *Your API Key*.
+   - **Telegram** (opcional): en Telegram habla con **@BotFather**, escribe `/newbot`, sigue los pasos y pega el token. Después envíale "hola" a tu bot.
+
+Puedes cambiar las claves cuando quieras con **`CONFIGURAR.bat`**. Las claves se guardan en `config.toml`, que **nunca se sube a GitHub**.
+
+## 2. Configurar tus canales
+
+Cada canal es un archivo en `tirso/canales/` y su lista de temas está en `tirso/temas/`:
+
+| Archivo | Qué es |
+|---|---|
+| `tirso/canales/tirso.toml` | Tu canal (activo, modo grabación) |
+| `tirso/canales/ege.toml` | Canal de Ege (desactivado hasta que lo configure) |
+| `tirso/canales/ejemplo_voz_ia.toml` | Plantilla de canal con voz automática (desactivado) |
+| `tirso/temas/<canal>.txt` | Un tema por línea |
+
+Ábrelos con el Bloc de notas. Lo más importante para cambiar:
+
+- `nicho`: de qué trata el canal.
+- `activo`: `true` o `false`.
+- `videos_por_dia`: cuántos generar cada vez.
+- `[voz] modo`: `"grabacion"` o `"tts"`.
+- `[guion] instrucciones`: el estilo del guion (tono, duración, cómo empezar y terminar).
+- `[subtitulos]`: fuente, tamaño, colores y posición. **Usa un estilo distinto en cada canal.**
+- `[publicacion]`: hashtags fijos y una "firma" que se agrega a la descripción.
+
+Para crear un canal nuevo, copia un `.toml`, cámbiale el nombre (por ejemplo `cocina.toml`) y crea `tirso/temas/cocina.txt`.
+
+**Música:** lee `tirso/musica/LEEME.txt`. Descarga canciones de la *Biblioteca de audio* de YouTube Studio y ponlas en `tirso/musica/<canal>/`.
+
+## 3. Uso diario
+
+| Doble clic en | Qué hace |
+|---|---|
+| `GENERAR.bat` | Genera los videos del día de todos los canales activos |
+| `COMPLETAR_GRABACIONES.bat` | Arma los videos que ya tienen tu grabación |
+| `ESTADO.bat` | Muestra cuántos temas quedan y qué grabaciones faltan |
+| `INICIAR_PANEL.bat` | Abre el panel visual original de MoneyPrinterTurbo (para pruebas) |
+| `PROGRAMAR_DIARIO.bat` | Hace que la PC genere sola todos los días a la hora que elijas |
+| `QUITAR_PROGRAMACION.bat` | Quita esa programación |
+
+### Flujo con tu voz (modo grabación)
+
+1. `GENERAR.bat` → en `salida\tirso\` aparece una carpeta por video con `GUION_PARA_GRABAR.txt` (si tienes Telegram, también te llega el guion).
+2. Graba el guion con la grabadora del celular, en un lugar silencioso.
+3. Pasa el audio a esa carpeta con el nombre **`voz.m4a`** (también sirve `voz.mp3` o `voz.wav`).
+   *Las notas de voz de WhatsApp (.opus) no sirven: usa la grabadora del celular.*
+4. `COMPLETAR_GRABACIONES.bat` → se arma el video con tu voz y queda listo para subir.
+
+### Subir desde el celular
+
+1. Abre `PARA_SUBIR.txt` (o el mensaje de Telegram).
+2. **Mira el video completo** y revisa que los datos sean correctos.
+3. Súbelo con la app de YouTube y copia el título y la descripción.
+4. Si la voz fue generada por IA (modo `tts`), marca **"Contenido alterado o sintético: Sí"**.
+5. Guarda el link en `link.txt` dentro de la carpeta del video.
+
+## 4. Reglas para no perder la monetización
+
+- YouTube no monetiza contenido "inauténtico": videos repetitivos o hechos con plantilla y poca variación. Por eso cada canal tiene su propio nicho, voz, estilo de subtítulos y música, y conviene **revisar cada video antes de subirlo**.
+- Usa **solo música libre de derechos** (Biblioteca de audio de YouTube).
+- Los guiones de IA pueden equivocarse: **verifica los datos**.
+- Calidad antes que cantidad: es mejor empezar con 1 o 2 videos diarios buenos que con 3 flojos.
+
+## 5. ¿Por qué no se genera en GitHub?
+
+El código vive en GitHub, pero **los videos se generan en tu PC**. Las condiciones de GitHub Actions prohíben usar sus servidores para tareas que no sean desarrollar, probar o publicar el propio software, y generar videos para monetizar quedaría fuera de eso. Hacerlo arriesgaría tu cuenta de GitHub, donde tienes tus otros proyectos. `PROGRAMAR_DIARIO.bat` consigue lo mismo con la PC encendida.
+
+## 6. Actualizar con las mejoras del proyecto original
+
+En la página de tu fork en GitHub toca **Sync fork → Update branch**. Después descarga el ZIP de nuevo y copia a la carpeta nueva tu `config.toml`, la carpeta `salida` y tus canciones de `tirso/musica`.
+
+## Para desarrolladores
+
+- La capa propia está en `tirso/`. No se modificó el código de `app/`, para que las actualizaciones del proyecto original no choquen.
+- Pruebas: `uv run python -m pytest test/test_tirso.py`
+- El generador llama a `cli.py` de MoneyPrinterTurbo; ver `tirso/generar.py`.

@@ -180,6 +180,25 @@ def test_settings_preset_round_trip_preserves_generation_settings():
 
 
 def test_settings_preset_round_trip_preserves_builtin_bgm_filename():
+    # TirsoGeneraDinero elimino las canciones incluidas (derechos de autor);
+    # la prueba crea una cancion temporal con el nombre historico.
+    import os
+
+    from app.utils import utils as _utils
+
+    song = os.path.join(_utils.song_dir(), "output000.mp3")
+    created = not os.path.exists(song)
+    if created:
+        with open(song, "wb") as handle:
+            handle.write(b"ID3")
+    try:
+        _check_builtin_bgm_round_trip()
+    finally:
+        if created:
+            os.remove(song)
+
+
+def _check_builtin_bgm_round_trip():
     params = VideoParams(
         video_subject="a cat",
         bgm_type="preset",
