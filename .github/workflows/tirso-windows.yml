@@ -114,6 +114,45 @@ jobs:
           Pop-Location
           Write-Output "Render OK"
 
+      - name: Probar el .exe y el actualizador
+        shell: pwsh
+        run: |
+          $base = "$env:RUNNER_TEMP\salida\TirsoGeneraDinero"
+          $env:TIRSO_DATOS = "$env:RUNNER_TEMP\datos-exe"
+          $env:BROWSER = "none"
+          Start-Process -FilePath "$base\TirsoGeneraDinero.exe"
+          $r = $null
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 1
+            try { $r = Invoke-RestMethod "http://127.0.0.1:8600/api/version"; break } catch {}
+          }
+          if (-not $r) { Get-Content "$env:TIRSO_DATOS\logs\panel.log" -ErrorAction SilentlyContinue; throw "el .exe no abrio el panel" }
+          Write-Output "EXE OK: version $($r.version), instalado=$($r.instalado)"
+          if (-not (Test-Path "$env:TIRSO_DATOS\canales\tirso.toml")) { throw "no se crearon los datos del usuario" }
+
+          # Simula una actualizacion rapida con el mismo script que usa el panel.
+          $nueva = "$env:RUNNER_TEMP\nueva\app"
+          Copy-Item "$base\app" $nueva -Recurse
+          Set-Content "$nueva\tirso\VERSION" "9.9.9"
+          $panelPid = (Get-NetTCPConnection -LocalPort 8600 -State Listen | Select-Object -First 1).OwningProcess
+          $ps1 = "$env:RUNNER_TEMP\actualizar.ps1"
+          $env:PYTHONPATH = "$base\app"
+          & "$base\python\python.exe" -c "from tirso import actualizar; open(r'$ps1','w',encoding='utf-8-sig').write(actualizar.SCRIPT_PS1)"
+          Remove-Item Env:PYTHONPATH
+          try { Invoke-RestMethod -Method Post "http://127.0.0.1:8600/api/salir" | Out-Null } catch {}
+          powershell -NoProfile -ExecutionPolicy Bypass -File $ps1 -Esperar $panelPid -Origen $nueva -Destino "$base\app" `
+            -Exe "$base\TirsoGeneraDinero.exe" -Modo rapida -Registro "$env:RUNNER_TEMP\actualizar.log"
+          $v = $null
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 1
+            try { $v = Invoke-RestMethod "http://127.0.0.1:8600/api/version"; if ($v.version -eq '9.9.9') { break } } catch {}
+          }
+          Get-Content "$env:RUNNER_TEMP\actualizar.log" -ErrorAction SilentlyContinue | Select-Object -Last 8
+          if (-not $v -or $v.version -ne '9.9.9') { throw "la actualizacion no se aplico" }
+          if (-not (Test-Path "$base\app\resource\fonts")) { throw "la actualizacion rapida borro resource" }
+          Write-Output "Actualizador OK: ahora version $($v.version)"
+          try { Invoke-RestMethod -Method Post "http://127.0.0.1:8600/api/salir" | Out-Null } catch {}
+
       - name: Guardar artefacto
         uses: actions/upload-artifact@v4
         with:
