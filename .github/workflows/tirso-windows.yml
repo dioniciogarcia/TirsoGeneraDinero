@@ -1,0 +1,179 @@
+name: TirsoGeneraDinero - instalador de Windows
+
+# Compila TirsoGeneraDinero.exe y publica una versión en GitHub Releases
+# cuando cambia tirso/VERSION en main (o al ejecutarlo a mano).
+on:
+  push:
+    branches: [main]
+    paths: [tirso/VERSION]
+  pull_request:
+    paths: ["tirso/**", "uv.lock", ".github/workflows/tirso-windows.yml"]
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar como versión (release)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tirso-windows
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Python y dependencias
+        shell: pwsh
+        run: |
+          uv python install 3.11
+          $py = uv python find --managed-python 3.11
+          "PY=$py" | Out-File -Append $env:GITHUB_ENV
+          $env:UV_PROJECT_ENVIRONMENT = "$env:RUNNER_TEMP\venv"
+          "UV_PROJECT_ENVIRONMENT=$env:UV_PROJECT_ENVIRONMENT" | Out-File -Append $env:GITHUB_ENV
+          uv sync --frozen --no-dev --no-install-project --python $py
+          $runtime = & "$env:UV_PROJECT_ENVIRONMENT\Scripts\python.exe" -I -c "import sys; print(sys.base_prefix)"
+          $site = & "$env:UV_PROJECT_ENVIRONMENT\Scripts\python.exe" -I -c "import sysconfig; print(sysconfig.get_path('purelib'))"
+          "RUNTIME=$runtime" | Out-File -Append $env:GITHUB_ENV
+          "SITE=$site" | Out-File -Append $env:GITHUB_ENV
+
+      - name: FFmpeg
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP\ffmpeg.zip"
+          Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile $zip
+          Expand-Archive $zip "$env:RUNNER_TEMP\ffmpeg"
+          $bin = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\tools" | Out-Null
+          Copy-Item $bin.FullName, (Join-Path $bin.DirectoryName "ffprobe.exe") "$env:RUNNER_TEMP\tools"
+          $licencia = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter LICENSE.txt | Select-Object -First 1
+          if ($licencia) { Copy-Item $licencia.FullName "$env:RUNNER_TEMP\tools\LICENSE.txt" }
+
+      - name: Lanzador (TirsoGeneraDinero.exe)
+        shell: pwsh
+        run: |
+          $vpy = "$env:UV_PROJECT_ENVIRONMENT\Scripts\python.exe"
+          & $vpy -m tirso.empaquetar icono "$env:RUNNER_TEMP\icono.ico"
+          uv tool run --python $env:PY --from pyinstaller pyinstaller --onefile --noconsole `
+            --name TirsoGeneraDinero --icon "$env:RUNNER_TEMP\icono.ico" `
+            --distpath "$env:RUNNER_TEMP\lanzador" --workpath "$env:RUNNER_TEMP\pyi" --specpath "$env:RUNNER_TEMP\pyi" `
+            tirso\lanzador.py
+
+      - name: Armar paquete
+        shell: pwsh
+        run: |
+          $vpy = "$env:UV_PROJECT_ENVIRONMENT\Scripts\python.exe"
+          & $vpy -m tirso.empaquetar paquete --runtime $env:RUNTIME --site $env:SITE `
+            --herramientas "$env:RUNNER_TEMP\tools" --lanzador "$env:RUNNER_TEMP\lanzador\TirsoGeneraDinero.exe" `
+            --salida "$env:RUNNER_TEMP\salida"
+          Get-ChildItem "$env:RUNNER_TEMP\salida" | Format-Table Name, Length
+
+      - name: Probar el paquete
+        shell: pwsh
+        run: |
+          $base = "$env:RUNNER_TEMP\salida\TirsoGeneraDinero"
+          $env:TIRSO_DATOS = "$env:RUNNER_TEMP\datos"
+          $env:TIRSO_INSTALACION = $base
+          $env:MPT_HOME = $env:TIRSO_DATOS
+          $env:PYTHONPATH = "$base\app"
+          $env:PYTHONNOUSERSITE = "1"
+          $env:PATH = "$base\tools;$env:PATH"
+          $py = "$base\python\python.exe"
+          & $py -c "import app.config, tirso.panel.servidor, moviepy, edge_tts; print('imports OK')"
+          if ($LASTEXITCODE -ne 0) { throw "imports" }
+          & $py -m tirso.generar --listar
+          if ($LASTEXITCODE -ne 0) { throw "generar --listar" }
+          $proceso = Start-Process -FilePath $py -ArgumentList "-m","tirso.panel","--sin-navegador" -WorkingDirectory "$base\app" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 1
+            try { $r = Invoke-RestMethod "http://127.0.0.1:8600/api/version"; $ok = $true; break } catch {}
+          }
+          if (-not $ok) { throw "el panel no respondio" }
+          Write-Output "Panel OK, version $($r.version), instalado=$($r.instalado)"
+          if (-not $r.instalado) { throw "no detecto la instalacion" }
+          $estado = Invoke-RestMethod "http://127.0.0.1:8600/api/estado"
+          Write-Output "Canales: $($estado.canales.Count)"
+          Stop-Process -Id $proceso.Id -Force
+          # Render real sin internet: clip local + audio local, sin subtitulos.
+          & "$base\tools\ffmpeg.exe" -loglevel error -y -f lavfi -i testsrc=size=1080x1920:rate=30 -t 4 "$env:RUNNER_TEMP\clip.mp4"
+          & "$base\tools\ffmpeg.exe" -loglevel error -y -f lavfi -i "sine=duration=3" "$env:RUNNER_TEMP\voz.wav"
+          Push-Location "$base\app"
+          & $py cli.py --video-subject prueba --video-script "Hola, esto es una prueba." --video-source local `
+            --video-materials "$env:RUNNER_TEMP\clip.mp4" --custom-audio-file "$env:RUNNER_TEMP\voz.wav" `
+            --no-subtitle-enabled --bgm-type none
+          if ($LASTEXITCODE -ne 0) { throw "render" }
+          Pop-Location
+          Write-Output "Render OK"
+
+      - name: Probar el .exe y el actualizador
+        shell: pwsh
+        run: |
+          $base = "$env:RUNNER_TEMP\salida\TirsoGeneraDinero"
+          $env:TIRSO_DATOS = "$env:RUNNER_TEMP\datos-exe"
+          $env:BROWSER = "none"
+          Start-Process -FilePath "$base\TirsoGeneraDinero.exe"
+          $r = $null
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 1
+            try { $r = Invoke-RestMethod "http://127.0.0.1:8600/api/version"; break } catch {}
+          }
+          if (-not $r) { Get-Content "$env:TIRSO_DATOS\logs\panel.log" -ErrorAction SilentlyContinue; throw "el .exe no abrio el panel" }
+          Write-Output "EXE OK: version $($r.version), instalado=$($r.instalado)"
+          if (-not (Test-Path "$env:TIRSO_DATOS\canales\tirso.toml")) { throw "no se crearon los datos del usuario" }
+
+          # Simula una actualizacion rapida con el mismo script que usa el panel.
+          $nueva = "$env:RUNNER_TEMP\nueva\app"
+          Copy-Item "$base\app" $nueva -Recurse
+          Set-Content "$nueva\tirso\VERSION" "9.9.9"
+          $panelPid = (Get-NetTCPConnection -LocalPort 8600 -State Listen | Select-Object -First 1).OwningProcess
+          $ps1 = "$env:RUNNER_TEMP\actualizar.ps1"
+          $env:PYTHONPATH = "$base\app"
+          & "$base\python\python.exe" -c "from tirso import actualizar; open(r'$ps1','w',encoding='utf-8-sig').write(actualizar.SCRIPT_PS1)"
+          Remove-Item Env:PYTHONPATH
+          try { Invoke-RestMethod -Method Post "http://127.0.0.1:8600/api/salir" | Out-Null } catch {}
+          powershell -NoProfile -ExecutionPolicy Bypass -File $ps1 -Esperar $panelPid -Origen $nueva -Destino "$base\app" `
+            -Exe "$base\TirsoGeneraDinero.exe" -Modo rapida -Registro "$env:RUNNER_TEMP\actualizar.log"
+          $v = $null
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 1
+            try { $v = Invoke-RestMethod "http://127.0.0.1:8600/api/version"; if ($v.version -eq '9.9.9') { break } } catch {}
+          }
+          Get-Content "$env:RUNNER_TEMP\actualizar.log" -ErrorAction SilentlyContinue | Select-Object -Last 8
+          if (-not $v -or $v.version -ne '9.9.9') { throw "la actualizacion no se aplico" }
+          if (-not (Test-Path "$base\app\resource\fonts")) { throw "la actualizacion rapida borro resource" }
+          Write-Output "Actualizador OK: ahora version $($v.version)"
+          try { Invoke-RestMethod -Method Post "http://127.0.0.1:8600/api/salir" | Out-Null } catch {}
+
+      - name: Guardar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: TirsoGeneraDinero-windows-x64
+          path: |
+            ${{ runner.temp }}/salida/*.zip
+            ${{ runner.temp }}/salida/manifest.json
+          retention-days: 14
+
+      - name: Publicar versión
+        if: github.event_name == 'push' || inputs.publicar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content tirso\VERSION -Raw).Trim()
+          $tag = "v$version"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { Write-Output "La version $tag ya existe; no se publica de nuevo."; exit 0 }
+          $notas = "TirsoGeneraDinero $version para Windows.`n`nDescarga **TirsoGeneraDinero-windows-x64.zip**, descomprimelo y abre **TirsoGeneraDinero.exe**.`nSi ya lo tienes instalado, actualiza desde el panel: Ajustes > Actualizaciones."
+          gh release create $tag --title "TirsoGeneraDinero $version" --notes $notas `
+            "$env:RUNNER_TEMP\salida\TirsoGeneraDinero-windows-x64.zip" `
+            "$env:RUNNER_TEMP\salida\TirsoGeneraDinero-codigo.zip" `
+            "$env:RUNNER_TEMP\salida\manifest.json"

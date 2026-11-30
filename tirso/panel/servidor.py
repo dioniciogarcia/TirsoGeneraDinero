@@ -25,7 +25,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from tirso import configurar, generar, perfiles
+from tirso import actualizar, configurar, generar, perfiles
 from tirso.perfiles import PerfilInvalido
 
 ESTATICOS = Path(__file__).resolve().parent / "static"
@@ -93,6 +93,61 @@ class Trabajos:
 
 
 TRABAJOS = Trabajos()
+ACTUALIZADOR = actualizar.Actualizador()
+PUERTO = 8600
+
+
+# ---------------------------------------------------------------------------
+# Preferencias del panel (acceso desde el celular)
+# ---------------------------------------------------------------------------
+
+def archivo_preferencias() -> Path:
+    return (perfiles.CARPETA_DATOS or perfiles.RAIZ_PROYECTO) / "panel.json"
+
+
+def leer_preferencias() -> dict:
+    try:
+        return json.loads(archivo_preferencias().read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def guardar_preferencias(cambios: dict) -> dict:
+    datos = {**leer_preferencias(), **cambios}
+    if not datos.get("pin"):
+        datos["pin"] = f"{secrets.randbelow(10**6):06d}"
+    archivo_preferencias().parent.mkdir(parents=True, exist_ok=True)
+    archivo_preferencias().write_text(json.dumps(datos, indent=2), encoding="utf-8")
+    return datos
+
+
+def es_local(request: Request) -> bool:
+    return (request.client.host if request.client else "") in ("127.0.0.1", "::1", "localhost", "testclient")
+
+
+def ip_local() -> str:
+    import socket
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+
+
+def reiniciar_panel() -> None:
+    """Versión instalada: vuelve a abrir el programa después de cerrarse."""
+    exe = os.environ.get("TIRSO_EXE", "")
+    if not exe or not es_windows():
+        raise HTTPException(400, "reinicio_manual")
+    subprocess.Popen(
+        ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command",
+         f"Wait-Process -Id {os.getpid()} -Timeout 60 -ErrorAction SilentlyContinue; "
+         f"Start-Sleep -Seconds 1; Start-Process -FilePath '{exe}'"],
+        creationflags=0x00000008 | 0x00000200 | 0x08000000, close_fds=True,
+    )
+    actualizar.cerrar_proceso(0.8)
 
 
 # ---------------------------------------------------------------------------
@@ -191,6 +246,7 @@ def leer_config() -> dict:
 
 def guardar_config(cambios: list[tuple[str, str, object]]) -> None:
     if not configurar.CONFIG.is_file():
+        configurar.CONFIG.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(configurar.EJEMPLO, configurar.CONFIG)
         cambios = [*configurar.AJUSTES_FIJOS, *cambios]
     texto = configurar.CONFIG.read_text(encoding="utf-8")
@@ -292,6 +348,10 @@ class PedidoClaves(BaseModel):
     telegram_token: str | None = None
 
 
+class PedidoCelular(BaseModel):
+    activo: bool
+
+
 class PedidoProgramacion(BaseModel):
     activa: bool
     hora: str = Field("07:30", pattern=r"^\d{2}:\d{2}$")
@@ -302,12 +362,12 @@ class PedidoProgramacion(BaseModel):
 # ---------------------------------------------------------------------------
 
 def crear_app(pin: str = "") -> FastAPI:
+    perfiles.preparar_datos()
     app = FastAPI(title="TirsoGeneraDinero", docs_url=None, redoc_url=None)
 
     @app.middleware("http")
     async def proteger_con_pin(request: Request, siguiente):
-        cliente = request.client.host if request.client else ""
-        local = cliente in ("127.0.0.1", "::1", "localhost", "testclient")
+        local = es_local(request)
         libre = request.url.path in ("/pin", "/estilos.css", "/favicon.svg")
         if pin and not local and not libre and request.cookies.get("tirso_pin") != pin:
             if request.url.path.startswith("/api/"):
@@ -556,8 +616,13 @@ def crear_app(pin: str = "") -> FastAPI:
     # --- Ajustes ------------------------------------------------------------
 
     @app.get("/api/ajustes")
-    def ajustes():
+    def ajustes(request: Request):
         config = leer_config()
+        preferencias = leer_preferencias()
+        celular = {"activo": bool(preferencias.get("celular")), "en_uso": bool(pin),
+                   "url": f"http://{ip_local()}:{PUERTO}"}
+        if es_local(request) and preferencias.get("pin"):
+            celular["pin"] = preferencias["pin"]
         app_cfg, tirso_cfg = config.get("app", {}), config.get("tirso", {})
         return {
             "groq": ocultar(app_cfg.get("groq_api_key", "")),
@@ -568,10 +633,14 @@ def crear_app(pin: str = "") -> FastAPI:
             "carpeta_salida": str(perfiles.CARPETA_SALIDA),
             "windows": es_windows(),
             "repo": URL_REPO,
+            "celular": celular,
+            "version": actualizar.version_actual(),
+            "instalado": actualizar.instalacion() is not None,
+            "datos": str(perfiles.CARPETA_DATOS or perfiles.RAIZ_PROYECTO),
         }
 
     @app.put("/api/ajustes/claves")
-    def guardar_claves(pedido: PedidoClaves):
+    def guardar_claves(request: Request, pedido: PedidoClaves):
         cambios = []
         if pedido.groq is not None:
             cambios += [("app", "llm_provider", "groq"), ("app", "groq_api_key", pedido.groq.strip())]
@@ -581,7 +650,7 @@ def crear_app(pin: str = "") -> FastAPI:
         if pedido.telegram_token is not None:
             cambios.append(("tirso", "telegram_token", pedido.telegram_token.strip()))
         guardar_config(cambios)
-        return ajustes()
+        return ajustes(request)
 
     @app.post("/api/ajustes/probar/{servicio}")
     def probar(servicio: str):
@@ -629,9 +698,10 @@ def crear_app(pin: str = "") -> FastAPI:
         if not es_windows():
             raise HTTPException(400, "solo_windows")
         if pedido.activa:
-            bat = perfiles.RAIZ_PROYECTO / "GENERAR.bat"
+            exe = os.environ.get("TIRSO_EXE")
+            tarea = f'"{exe}" --generar' if exe else f'"{perfiles.RAIZ_PROYECTO / "GENERAR.bat"}" --automatico'
             comando = ["schtasks", "/Create", "/F", "/SC", "DAILY", "/ST", pedido.hora,
-                       "/TN", NOMBRE_TAREA, "/TR", f'"{bat}" --automatico']
+                       "/TN", NOMBRE_TAREA, "/TR", tarea]
         else:
             comando = ["schtasks", "/Delete", "/F", "/TN", NOMBRE_TAREA]
         proceso = subprocess.run(comando, capture_output=True, text=True, errors="replace")
@@ -646,6 +716,70 @@ def crear_app(pin: str = "") -> FastAPI:
         if not es_windows():
             raise HTTPException(400, "solo_windows")
         os.startfile(str(ruta))  # type: ignore[attr-defined]
+        return {"ok": True}
+
+    # --- Versión, actualizaciones y ciclo de vida ----------------------------
+
+    @app.get("/api/version")
+    def version():
+        return {"version": actualizar.version_actual(), "instalado": actualizar.instalacion() is not None,
+                "releases": actualizar.URL_RELEASES}
+
+    @app.get("/api/actualizacion")
+    def buscar_actualizacion():
+        try:
+            return {"ok": True, **actualizar.consultar()}
+        except actualizar.ErrorActualizacion as exc:
+            return {"ok": False, "mensaje": str(exc), "actual": actualizar.version_actual()}
+        except requests.RequestException as exc:
+            return {"ok": False, "mensaje": f"sin_conexion: {exc}", "actual": actualizar.version_actual()}
+
+    @app.post("/api/actualizacion")
+    def iniciar_actualizacion(request: Request):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        if TRABAJOS.ocupado():
+            raise HTTPException(409, "ocupado")
+        if not actualizar.instalacion():
+            raise HTTPException(400, "solo_instalado")
+        try:
+            info = actualizar.consultar()
+        except (actualizar.ErrorActualizacion, requests.RequestException) as exc:
+            raise HTTPException(502, str(exc)) from exc
+        if not info.get("plan"):
+            raise HTTPException(400, "sin_actualizacion")
+        try:
+            ACTUALIZADOR.iniciar(info["plan"], actualizar.cerrar_proceso)
+        except actualizar.ErrorActualizacion as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return {"ok": True, "plan": info["plan"]}
+
+    @app.get("/api/actualizacion/estado")
+    def estado_actualizacion():
+        return ACTUALIZADOR.estado
+
+    @app.put("/api/ajustes/celular")
+    def ajustar_celular(request: Request, pedido: PedidoCelular):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        guardar_preferencias({"celular": pedido.activo})
+        return ajustes(request)
+
+    @app.post("/api/reiniciar")
+    def reiniciar(request: Request):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        if TRABAJOS.ocupado():
+            raise HTTPException(409, "ocupado")
+        reiniciar_panel()
+        return {"ok": True}
+
+    @app.post("/api/salir")
+    def salir(request: Request):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        TRABAJOS.cancelar()
+        actualizar.cerrar_proceso(0.5)
         return {"ok": True}
 
     # --- Página -------------------------------------------------------------

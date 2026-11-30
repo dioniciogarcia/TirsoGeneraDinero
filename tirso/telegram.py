@@ -14,7 +14,6 @@ from pathlib import Path
 
 import requests
 
-from tirso.perfiles import RAIZ_PROYECTO
 
 API = "https://api.telegram.org/bot{token}/{metodo}"
 LIMITE_VIDEO_BYTES = 49 * 1024 * 1024  # los bots solo pueden enviar hasta 50 MB
@@ -22,7 +21,8 @@ LIMITE_TEXTO = 4000
 
 
 def leer_config_tirso(archivo: Path | None = None) -> dict:
-    archivo = archivo or RAIZ_PROYECTO / "config.toml"
+    if archivo is None:
+        from tirso.configurar import CONFIG as archivo
     if not archivo.is_file():
         return {}
     try:
