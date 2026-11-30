@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TirsoGeneraDinero</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilos.css">
+<script>
+  // Aplica tema e idioma antes de pintar para evitar parpadeo.
+  (function () {
+    var tema = 'dark', idioma = 'es';
+    try {
+      tema = localStorage.getItem('tirso.tema') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      idioma = localStorage.getItem('tirso.idioma') || ((navigator.language || 'es').slice(0, 2) === 'en' ? 'en' : 'es');
+    } catch (e) {}
+    document.documentElement.dataset.theme = tema;
+    document.documentElement.lang = idioma;
+  })();
+</script>
+</head>
+<body>
+<div class="app">
+  <nav class="lateral" id="lateral" aria-label="Menú"></nav>
+  <main class="contenido">
+    <div id="trabajo"></div>
+    <div id="vista" class="pagina" aria-live="polite"></div>
+  </main>
+</div>
+<div id="avisos" aria-live="assertive"></div>
+<div id="capa"></div>
+<script src="/app.js"></script>
+</body>
+</html>

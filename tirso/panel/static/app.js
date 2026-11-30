@@ -1,0 +1,756 @@
+/* TirsoGeneraDinero — panel (JavaScript sin dependencias). */
+'use strict';
+
+// ---------------------------------------------------------------------------
+// Textos en español e inglés
+// ---------------------------------------------------------------------------
+const TEXTOS = {
+  es: {
+    nav_inicio: 'Inicio', nav_grabar: 'Grabar voz', nav_subir: 'Listo para subir', nav_canales: 'Canales', nav_ajustes: 'Ajustes',
+    idioma: 'Idioma', tema: 'Tema', claro: 'Claro', oscuro: 'Oscuro',
+    pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
+    hola: 'Hola', hoy_titulo: 'Videos de hoy',
+    hoy_texto: 'Se escriben los guiones de tus canales activos. Tú solo grabas tu voz y subes los videos desde el celular.',
+    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tus claves gratuitas de Groq y Pexels.', ir_ajustes: 'Ir a Ajustes',
+    sin_canales_activos: 'No hay canales activos. Activa uno en Canales.',
+    paso1: 'Generados hoy', paso1_p: 'Guiones o videos creados hoy',
+    paso2: 'Grabar tu voz', paso2_p: 'Esperan tu grabación',
+    paso3: 'Revisar y subir', paso3_p: 'Videos listos',
+    paso4: 'Publicados', paso4_p: 'Este mes',
+    tus_canales: 'Tus canales', ver_todos: 'Ver todos', temas_restantes: 'Temas restantes',
+    activo: 'Activo', pausado: 'Pausado', mi_voz: 'Voz grabada', voz_ia: 'Voz IA',
+    trabajando: 'Trabajando…', trabajo_ok: 'Terminado', trabajo_error: 'Terminó con errores', cancelar: 'Cancelar', cerrar: 'Cerrar',
+    trabajo_generar: 'Generando videos', trabajo_completar: 'Armando video con tu voz',
+    ocupado: 'Ya hay un trabajo en curso. Espera a que termine.',
+    // Grabar
+    grabar_titulo: 'Grabar tu voz', grabar_sub: '{n} guion(es) esperan tu grabación. Lee el texto en voz alta y sube el audio.',
+    grabar_vacio: 'No hay guiones para grabar', grabar_vacio_p: 'Cuando generes videos de un canal con "voz grabada", los guiones aparecerán aquí.',
+    ahora: 'AHORA', siguiente: 'EN COLA', lectura: '≈ {s} segundos de lectura',
+    guion_leer: 'GUION PARA LEER', letra_menos: 'Letra más pequeña', letra_mas: 'Letra más grande', teleprompter: 'Teleprompter',
+    opcion_a: 'Opción A: grabar aquí', opcion_a_p: 'Usa el micrófono de la PC. Vuelve a grabar las veces que quieras.',
+    empezar_grabar: 'Empezar a grabar', detener: 'Detener', usar_grabacion: 'Usar esta grabación', descartar: 'Descartar',
+    mic_no_disponible: 'Para grabar aquí abre el panel en la PC. En el celular usa la opción B.',
+    mic_error: 'No se pudo usar el micrófono. Revisa los permisos del navegador.',
+    opcion_b: 'Opción B: subir un audio', opcion_b_p: 'Graba con la grabadora del celular y elige el archivo, o arrástralo aquí.',
+    elegir_archivo: 'Elegir archivo', subiendo: 'Subiendo…', voz_lista: 'Grabación lista: {f}', escuchar: 'Escuchar',
+    consejo: 'Consejo: lugar silencioso, celular a 20 cm de la boca, habla con energía.',
+    armar_video: 'Armar video', iniciar: 'Iniciar', pausar: 'Pausar', velocidad: 'Velocidad',
+    // Subir
+    subir_titulo: 'Listo para subir', subir_sub: 'Revisa el video, copia los textos y súbelo desde la app de YouTube.',
+    subir_vacio: 'No hay videos listos', subir_vacio_p: 'Los videos terminados aparecerán aquí.',
+    titulo: 'TÍTULO', descripcion: 'DESCRIPCIÓN + HASHTAGS', copiar: 'Copiar', copiado: 'Copiado',
+    antes_publicar: 'ANTES DE PUBLICAR', chk1: 'Vi el video completo y los clips coinciden', chk2: 'Los datos del guion son correctos',
+    chk3: 'Público: "No, no es contenido para niños"',
+    chk_ia: 'La voz es de IA: marca "Contenido alterado o sintético: Sí"', voz_real_nota: 'Voz real: márcalo como sintético solo si hay imágenes realistas hechas con IA.',
+    enviar_telegram: 'Enviar al celular (Telegram)', descargar: 'Descargar video', marcar_publicado: 'Marcar como publicado',
+    link_youtube: 'Link del video publicado (opcional)', guardar: 'Guardar', enviado: 'Enviado a Telegram',
+    telegram_falta: 'Conecta Telegram en Ajustes primero.', publicado_ok: '¡Publicado! Buen trabajo.',
+    descartar_video: 'Descartar', descartar_conf: '¿Descartar este video? Se moverá a salida/_descartados.',
+    abrir_youtube: 'Abrir YouTube para subir', pasos_movil: 'Desde el celular: 1) descarga el video, 2) copia el título, 3) copia la descripción, 4) abre YouTube.',
+    publicados_recientes: 'Publicados recientemente', ver_link: 'Ver en YouTube',
+    // Canales
+    canales_titulo: 'Canales', canales_sub: 'Cada canal tiene su propio estilo para que ninguno se parezca a otro.',
+    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)',
+    canal_activo: 'Canal activo', voz: 'Voz', voz_grabada: 'Mi voz (grabada)', voz_grabada_p: 'Recomendado: canal más auténtico',
+    voz_auto: 'Voz automática', voz_auto_p: 'Gratis · marcar "contenido sintético"', voz_elegir: 'Voz automática', velocidad_voz: 'Velocidad',
+    estilo_guion: 'Estilo del guion', hashtags: 'Hashtags fijos (separados por espacio)', firma: 'Firma al final de la descripción',
+    temas_pendientes: 'Temas pendientes ({n})', agregar_tema: 'Escribe un tema nuevo…', agregar: 'Agregar', quitar: 'Quitar',
+    sugerir: 'Sugerir 10 temas con IA', sugiriendo: 'Pensando temas…', sugerencias: 'Sugerencias: elige las que te gusten',
+    agregar_seleccion: 'Agregar seleccionados', ver_todos_n: 'Ver todos ({n})', ver_menos: 'Ver menos', sin_temas: 'No quedan temas. Agrega algunos o pide sugerencias.',
+    estilo_sub: 'ESTILO DE SUBTÍTULOS', color: 'Color', fuente: 'Fuente', tamano: 'Tamaño', posicion: 'Posición',
+    pos_arriba: 'Arriba', pos_centro: 'Centro', pos_dos_tercios: 'Abajo (2/3)', pos_abajo: 'Abajo',
+    modo_palabra: 'Palabra por palabra', modo_frase: 'Frase completa', animacion: 'Animación rebote',
+    musica: 'MÚSICA DE FONDO', canciones: '{n} canción(es)', agregar_canciones: 'Agregar canciones',
+    musica_ayuda: 'Usa música libre de derechos (Biblioteca de audio de YouTube Studio).',
+    guardar_cambios: 'Guardar cambios', guardado: 'Guardado', generar_canal: 'Generar ahora para este canal',
+    nuevo_canal_titulo: 'Nuevo canal', crear: 'Crear canal', texto_muestra: '¿Sabías que…',
+    // Ajustes
+    ajustes_titulo: 'Ajustes', idioma_tema: 'Idioma y apariencia', idioma_tema_p: 'Se aplica al instante en este navegador.',
+    conexiones: 'Conexiones (gratis)', groq_t: 'Groq · escribe los guiones', pexels_t: 'Pexels · clips de video',
+    telegram_t: 'Telegram · recibir videos en el celular', conectado: 'Conectado', sin_conectar: 'Sin conectar',
+    clave_actual: 'Clave: {k}', sin_clave: 'Sin clave', cambiar: 'Cambiar', probar: 'Probar', probando: 'Probando…',
+    pega_clave: 'Pega la clave aquí', como_conseguir: 'Cómo conseguirla', prueba_ok: 'Funciona correctamente', prueba_mal: 'No funcionó: {m}',
+    telegram_paso1: '1. En Telegram habla con @BotFather, escribe /newbot y copia el token.',
+    telegram_paso2: '2. Abre tu bot nuevo y envíale "hola".', telegram_paso3: '3. Toca "Buscar mi chat".',
+    buscar_chat: 'Buscar mi chat', chat_ok: 'Chat encontrado. Te enviamos un mensaje de prueba.', chat_mal: 'No encontré tu mensaje. Envía "hola" a tu bot y vuelve a intentar.',
+    diario: 'Generar automáticamente cada día', diario_p: 'La PC debe estar encendida a esa hora.',
+    hora: 'Hora', solo_windows: 'Disponible solo en Windows.', programado: 'Programado todos los días a las {h}', desprogramado: 'Generación automática desactivada',
+    carpeta: 'Carpeta de videos', abrir_carpeta: 'Abrir carpeta', actualizaciones: 'Actualizaciones', ver_github: 'Ver en GitHub',
+    error: 'Algo salió mal: {m}', cargando: 'Cargando…'
+  },
+  en: {
+    nav_inicio: 'Home', nav_grabar: 'Record voice', nav_subir: 'Ready to upload', nav_canales: 'Channels', nav_ajustes: 'Settings',
+    idioma: 'Language', tema: 'Theme', claro: 'Light', oscuro: 'Dark',
+    pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
+    hola: 'Hi', hoy_titulo: "Today's videos",
+    hoy_texto: 'Scripts are written for your active channels. You just record your voice and upload the videos from your phone.',
+    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq and Pexels keys.', ir_ajustes: 'Go to Settings',
+    sin_canales_activos: 'No active channels. Turn one on in Channels.',
+    paso1: 'Created today', paso1_p: 'Scripts or videos made today',
+    paso2: 'Record your voice', paso2_p: 'Waiting for your recording',
+    paso3: 'Review & upload', paso3_p: 'Videos ready',
+    paso4: 'Published', paso4_p: 'This month',
+    tus_canales: 'Your channels', ver_todos: 'See all', temas_restantes: 'Topics left',
+    activo: 'Active', pausado: 'Paused', mi_voz: 'Recorded voice', voz_ia: 'AI voice',
+    trabajando: 'Working…', trabajo_ok: 'Done', trabajo_error: 'Finished with errors', cancelar: 'Cancel', cerrar: 'Close',
+    trabajo_generar: 'Generating videos', trabajo_completar: 'Building video with your voice',
+    ocupado: 'A job is already running. Please wait for it to finish.',
+    grabar_titulo: 'Record your voice', grabar_sub: '{n} script(s) waiting for your recording. Read the text aloud and upload the audio.',
+    grabar_vacio: 'No scripts to record', grabar_vacio_p: 'When you generate videos for a "recorded voice" channel, scripts will show up here.',
+    ahora: 'NOW', siguiente: 'QUEUED', lectura: '≈ {s} seconds to read',
+    guion_leer: 'SCRIPT TO READ', letra_menos: 'Smaller text', letra_mas: 'Larger text', teleprompter: 'Teleprompter',
+    opcion_a: 'Option A: record here', opcion_a_p: "Use the PC's microphone. Record again as many times as you like.",
+    empezar_grabar: 'Start recording', detener: 'Stop', usar_grabacion: 'Use this recording', descartar: 'Discard',
+    mic_no_disponible: 'To record here, open the panel on the PC. On the phone use option B.',
+    mic_error: "Couldn't use the microphone. Check the browser permissions.",
+    opcion_b: 'Option B: upload audio', opcion_b_p: "Record with your phone's voice recorder and pick the file, or drag it here.",
+    elegir_archivo: 'Choose file', subiendo: 'Uploading…', voz_lista: 'Recording ready: {f}', escuchar: 'Listen',
+    consejo: 'Tip: quiet room, phone 20 cm from your mouth, speak with energy.',
+    armar_video: 'Build video', iniciar: 'Start', pausar: 'Pause', velocidad: 'Speed',
+    subir_titulo: 'Ready to upload', subir_sub: 'Review the video, copy the texts and upload it from the YouTube app.',
+    subir_vacio: 'No videos ready', subir_vacio_p: 'Finished videos will show up here.',
+    titulo: 'TITLE', descripcion: 'DESCRIPTION + HASHTAGS', copiar: 'Copy', copiado: 'Copied',
+    antes_publicar: 'BEFORE PUBLISHING', chk1: 'I watched the whole video and the clips match', chk2: 'The script facts are correct',
+    chk3: 'Audience: "No, it\'s not made for kids"',
+    chk_ia: 'AI voice: set "Altered or synthetic content: Yes"', voz_real_nota: 'Real voice: only mark it as synthetic if it shows realistic AI-made images.',
+    enviar_telegram: 'Send to phone (Telegram)', descargar: 'Download video', marcar_publicado: 'Mark as published',
+    link_youtube: 'Published video link (optional)', guardar: 'Save', enviado: 'Sent to Telegram',
+    telegram_falta: 'Connect Telegram in Settings first.', publicado_ok: 'Published! Nice work.',
+    descartar_video: 'Discard', descartar_conf: 'Discard this video? It will be moved to salida/_descartados.',
+    abrir_youtube: 'Open YouTube to upload', pasos_movil: 'From your phone: 1) download the video, 2) copy the title, 3) copy the description, 4) open YouTube.',
+    publicados_recientes: 'Recently published', ver_link: 'View on YouTube',
+    canales_titulo: 'Channels', canales_sub: 'Each channel has its own style so none looks like another.',
+    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)',
+    canal_activo: 'Channel active', voz: 'Voice', voz_grabada: 'My voice (recorded)', voz_grabada_p: 'Recommended: more authentic channel',
+    voz_auto: 'Automatic voice', voz_auto_p: 'Free · mark as "synthetic content"', voz_elegir: 'Automatic voice', velocidad_voz: 'Speed',
+    estilo_guion: 'Script style', hashtags: 'Fixed hashtags (space separated)', firma: 'Signature at the end of the description',
+    temas_pendientes: 'Pending topics ({n})', agregar_tema: 'Type a new topic…', agregar: 'Add', quitar: 'Remove',
+    sugerir: 'Suggest 10 topics with AI', sugiriendo: 'Thinking of topics…', sugerencias: 'Suggestions: pick the ones you like',
+    agregar_seleccion: 'Add selected', ver_todos_n: 'See all ({n})', ver_menos: 'See less', sin_temas: 'No topics left. Add some or ask for suggestions.',
+    estilo_sub: 'SUBTITLE STYLE', color: 'Color', fuente: 'Font', tamano: 'Size', posicion: 'Position',
+    pos_arriba: 'Top', pos_centro: 'Center', pos_dos_tercios: 'Low (2/3)', pos_abajo: 'Bottom',
+    modo_palabra: 'Word by word', modo_frase: 'Full sentence', animacion: 'Bounce animation',
+    musica: 'BACKGROUND MUSIC', canciones: '{n} song(s)', agregar_canciones: 'Add songs',
+    musica_ayuda: 'Use royalty-free music (YouTube Studio Audio Library).',
+    guardar_cambios: 'Save changes', guardado: 'Saved', generar_canal: 'Generate now for this channel',
+    nuevo_canal_titulo: 'New channel', crear: 'Create channel', texto_muestra: 'Did you know…',
+    ajustes_titulo: 'Settings', idioma_tema: 'Language & appearance', idioma_tema_p: 'Applies instantly in this browser.',
+    conexiones: 'Connections (free)', groq_t: 'Groq · writes the scripts', pexels_t: 'Pexels · video clips',
+    telegram_t: 'Telegram · get videos on your phone', conectado: 'Connected', sin_conectar: 'Not connected',
+    clave_actual: 'Key: {k}', sin_clave: 'No key', cambiar: 'Change', probar: 'Test', probando: 'Testing…',
+    pega_clave: 'Paste the key here', como_conseguir: 'How to get it', prueba_ok: 'Working correctly', prueba_mal: "Didn't work: {m}",
+    telegram_paso1: '1. In Telegram talk to @BotFather, type /newbot and copy the token.',
+    telegram_paso2: '2. Open your new bot and send it "hi".', telegram_paso3: '3. Tap "Find my chat".',
+    buscar_chat: 'Find my chat', chat_ok: 'Chat found. We sent you a test message.', chat_mal: "Couldn't find your message. Send \"hi\" to your bot and try again.",
+    diario: 'Generate automatically every day', diario_p: 'The PC must be on at that time.',
+    hora: 'Time', solo_windows: 'Only available on Windows.', programado: 'Scheduled every day at {h}', desprogramado: 'Automatic generation turned off',
+    carpeta: 'Video folder', abrir_carpeta: 'Open folder', actualizaciones: 'Updates', ver_github: 'View on GitHub',
+    error: 'Something went wrong: {m}', cargando: 'Loading…'
+  }
+};
+
+const S = {
+  idioma: document.documentElement.lang === 'en' ? 'en' : 'es',
+  tema: document.documentElement.dataset.theme || 'dark',
+  ruta: 'inicio',
+  estado: null,
+  grabar: { sel: null, letra: 26, grabador: null, trozos: [], blob: null, url: null },
+  subir: { sel: null },
+  canales: { sel: null, edicion: null, lista: [], sugerencias: null },
+  ajustes: null,
+  sondeo: null
+};
+
+const t = (clave, vars) => {
+  let texto = (TEXTOS[S.idioma] && TEXTOS[S.idioma][clave]) || TEXTOS.es[clave] || clave;
+  if (vars) Object.keys(vars).forEach((k) => { texto = texto.replace('{' + k + '}', vars[k]); });
+  return texto;
+};
+const e = (valor) => String(valor == null ? '' : valor)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const $ = (sel, raiz) => (raiz || document).querySelector(sel);
+
+// ---------------------------------------------------------------------------
+// Utilidades
+// ---------------------------------------------------------------------------
+async function api(ruta, opciones) {
+  const o = Object.assign({ headers: {} }, opciones || {});
+  if (o.json !== undefined) { o.body = JSON.stringify(o.json); o.headers['Content-Type'] = 'application/json'; delete o.json; }
+  const r = await fetch(ruta, o);
+  if (r.status === 401) { location.href = '/pin'; throw new Error('pin'); }
+  let datos = null;
+  try { datos = await r.json(); } catch (err) { datos = null; }
+  if (!r.ok) {
+    const detalle = datos && datos.detail;
+    const err = new Error(typeof detalle === 'string' ? detalle : JSON.stringify(detalle || r.status));
+    err.codigo = r.status;
+    throw err;
+  }
+  return datos;
+}
+
+function aviso(texto, tipo) {
+  const caja = document.createElement('div');
+  caja.className = 'aviso' + (tipo === 'error' ? ' error' : '');
+  caja.setAttribute('role', 'status');
+  caja.innerHTML = '<span class="punto' + (tipo === 'error' ? ' naranja' : '') + '"></span><span>' + e(texto) + '</span>';
+  $('#avisos').appendChild(caja);
+  setTimeout(() => caja.remove(), 3800);
+}
+function fallo(err) {
+  if (err && err.message === 'ocupado') return aviso(t('ocupado'), 'error');
+  aviso(t('error', { m: err && err.message ? err.message : err }), 'error');
+}
+
+async function copiar(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch (err) {
+    const area = document.createElement('textarea');
+    area.value = texto; document.body.appendChild(area); area.select();
+    document.execCommand('copy'); area.remove();
+  }
+  aviso(t('copiado'));
+}
+
+const ICONOS = {
+  inicio: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  grabar: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  subir: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  canales: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  luna: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+  atras: '<path d="M15 18l-6-6 6-6"/>',
+  basura: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+};
+const icono = (n, tam) => '<svg width="' + (tam || 20) + '" height="' + (tam || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[n] + '</svg>';
+const COLORES_CANAL = ['#3DDC84', '#FFB547', '#7CC4FF', '#FF8FC7', '#C4A7FF', '#FFE066'];
+const colorCanal = (i) => COLORES_CANAL[i % COLORES_CANAL.length];
+const iniciales = (nombre) => (nombre || '?').replace(/^(Canal de |Canal )/i, '').slice(0, 2).toUpperCase();
+const segundosLectura = (texto) => Math.max(5, Math.round((texto || '').split(/\s+/).filter(Boolean).length / 2.6));
+
+// ---------------------------------------------------------------------------
+// Menú lateral
+// ---------------------------------------------------------------------------
+function pintarLateral() {
+  const c = (S.estado && S.estado.contadores) || {};
+  const item = (ruta, insignia) => '<a class="nav" href="#' + ruta + '"' + (S.ruta === ruta ? ' aria-current="page"' : '') + '>' +
+    icono(ruta) + '<span class="etq">' + t('nav_' + ruta) + '</span>' + (insignia || '') + '</a>';
+  const listo = S.estado ? S.estado.listo_para_generar : true;
+  $('#lateral').innerHTML =
+    '<div class="marca"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0E1116" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div><div>Tirso<span>GeneraDinero</span></div></div>' +
+    item('inicio') +
+    item('grabar', c.grabar ? '<span class="insignia naranja">' + c.grabar + '</span>' : '') +
+    item('subir', c.subir ? '<span class="insignia verde">' + c.subir + '</span>' : '') +
+    item('canales') + item('ajustes') +
+    '<div class="relleno"></div>' +
+    '<div class="preferencias col" style="gap:10px">' +
+      '<div class="etiqueta" style="padding:0 8px">' + t('idioma') + '</div>' +
+      '<div class="segmentado"><button data-accion="idioma" data-valor="es" aria-pressed="' + (S.idioma === 'es') + '">Español</button><button data-accion="idioma" data-valor="en" aria-pressed="' + (S.idioma === 'en') + '">English</button></div>' +
+      '<div class="segmentado"><button data-accion="tema" data-valor="light" aria-pressed="' + (S.tema === 'light') + '">' + icono('sol', 16) + t('claro') + '</button><button data-accion="tema" data-valor="dark" aria-pressed="' + (S.tema === 'dark') + '">' + icono('luna', 16) + t('oscuro') + '</button></div>' +
+    '</div>' +
+    '<div class="estado-pc"><span class="punto' + (listo ? '' : ' naranja') + '"></span>' + t(listo ? 'pc_lista' : 'pc_faltan') + '</div>';
+}
+
+// ---------------------------------------------------------------------------
+// Barra de trabajo en curso
+// ---------------------------------------------------------------------------
+function pintarTrabajo() {
+  const tr = S.estado && S.estado.trabajo;
+  const zona = $('#trabajo');
+  if (!tr || tr.oculto) { zona.innerHTML = ''; return; }
+  const corriendo = tr.estado === 'corriendo';
+  const titulo = corriendo ? t(tr.tipo === 'completar' ? 'trabajo_completar' : 'trabajo_generar') : t(tr.estado === 'terminado' ? 'trabajo_ok' : 'trabajo_error');
+  zona.innerHTML = '<section class="tarjeta col" style="max-width:1180px;margin-bottom:24px;border-color:' + (corriendo ? 'var(--verde)' : tr.estado === 'error' ? 'var(--rojo)' : 'var(--borde)') + '">' +
+    '<div class="fila entre"><div class="fila">' + (corriendo ? '<span class="girando" aria-hidden="true"></span>' : '<span class="punto' + (tr.estado === 'error' ? ' naranja' : '') + '"></span>') +
+    '<strong>' + e(titulo) + '</strong></div>' +
+    (corriendo ? '<button class="btn chico" data-accion="cancelar-trabajo">' + t('cancelar') + '</button>' : '<button class="btn chico" data-accion="cerrar-trabajo">' + t('cerrar') + '</button>') + '</div>' +
+    '<div class="registro" id="registro">' + e((tr.lineas || []).join('\n') || t('trabajando')) + '</div></section>';
+  const reg = $('#registro'); if (reg) reg.scrollTop = reg.scrollHeight;
+}
+
+async function sondear() {
+  clearTimeout(S.sondeo);
+  try {
+    const tr = await api('/api/trabajo');
+    const antes = S.estado && S.estado.trabajo;
+    if (S.estado) S.estado.trabajo = tr && antes && antes.oculto && antes.id === tr.id ? antes : tr;
+    pintarTrabajo();
+    if (tr && tr.estado === 'corriendo') { S.sondeo = setTimeout(sondear, 1500); return; }
+    if (antes && antes.estado === 'corriendo') { await cargarEstado(); render(); }
+  } catch (err) { S.sondeo = setTimeout(sondear, 4000); }
+}
+
+async function iniciarTrabajo(ruta, cuerpo) {
+  try {
+    const tr = await api(ruta, { method: 'POST', json: cuerpo || {} });
+    S.estado.trabajo = tr; pintarTrabajo(); sondear();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) { fallo(err); }
+}
+
+// ---------------------------------------------------------------------------
+// Páginas
+// ---------------------------------------------------------------------------
+async function cargarEstado() { S.estado = await api('/api/estado'); }
+
+function paginaInicio() {
+  const est = S.estado, c = est.contadores;
+  const activos = est.canales.filter((x) => x.activo);
+  const corriendo = est.trabajo && est.trabajo.estado === 'corriendo';
+  let fecha = new Date().toLocaleDateString(S.idioma === 'es' ? 'es-BO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+  fecha = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+  const paso = (n, cls, cuenta, titulo, pista, ruta) => '<a class="paso ' + cls + '" href="#' + ruta + '"><div class="fila entre"><span class="num">' + n + '</span><span class="cuenta">' + cuenta + '</span></div><div class="titulo">' + titulo + '</div><div class="pista">' + pista + '</div></a>';
+  let accion;
+  if (!est.listo_para_generar) accion = '<div class="col" style="align-items:flex-start"><span class="chip naranja">' + t('faltan_claves') + '</span><a class="btn primario grande" href="#ajustes">' + t('ir_ajustes') + '</a></div>';
+  else if (!activos.length) accion = '<a class="btn primario grande" href="#canales">' + t('sin_canales_activos') + '</a>';
+  else accion = '<button class="btn primario grande" data-accion="generar-hoy"' + (corriendo ? ' disabled' : '') + '>' + icono('play') + t('hoy_boton') + '</button>';
+  return '<div class="encabezado"><div><div class="subtitulo">' + e(fecha) + '</div><h1>' + t('hola') + '</h1></div></div>' +
+    '<section class="tarjeta hero"><div class="texto"><h2>' + t('hoy_titulo') + '</h2><p>' + t('hoy_texto') + '</p></div>' + accion + '</section>' +
+    '<section class="rejilla r4 pasos">' +
+      paso(1, '', c.hoy, t('paso1'), t('paso1_p'), 'inicio') +
+      paso(2, c.grabar ? 'naranja' : '', c.grabar, t('paso2'), t('paso2_p'), 'grabar') +
+      paso(3, c.subir ? 'verde' : '', c.subir, t('paso3'), t('paso3_p'), 'subir') +
+      paso(4, '', c.publicados_mes, t('paso4'), t('paso4_p'), 'subir') +
+    '</section>' +
+    '<section class="col"><div class="fila entre"><h2 style="margin:0;font-size:20px">' + t('tus_canales') + '</h2><a href="#canales">' + t('ver_todos') + '</a></div>' +
+    '<div class="rejilla r3">' + est.canales.slice().sort((a, b) => b.activo - a.activo).map((ca, i) => {
+      const total = Math.max(ca.temas_total, 1), pct = Math.round(ca.pendientes / total * 100);
+      return '<a class="tarjeta canal" href="#canales" data-accion="abrir-canal" data-canal="' + e(ca.id) + '" style="color:var(--texto);text-decoration:none">' +
+        '<div class="cabeza"><div class="avatar" style="background:' + colorCanal(i) + '">' + e(iniciales(ca.nombre)) + '</div><div style="min-width:0"><div style="font-weight:600">' + e(ca.nombre) + '</div><div class="subtitulo">' + e(ca.nicho) + '</div></div></div>' +
+        '<div class="fila" style="gap:8px"><span class="chip">' + t(ca.modo_voz === 'grabacion' ? 'mi_voz' : 'voz_ia') + '</span><span class="chip ' + (ca.activo ? 'verde' : '') + '">' + t(ca.activo ? 'activo' : 'pausado') + '</span></div>' +
+        '<div><div class="fila entre subtitulo" style="margin-bottom:6px"><span>' + t('temas_restantes') + '</span><strong style="color:var(--texto)">' + ca.pendientes + ' / ' + ca.temas_total + '</strong></div>' +
+        '<div class="barra"><div style="width:' + pct + '%;background:' + colorCanal(i) + '"></div></div></div></a>';
+    }).join('') + '</div></section>';
+}
+
+async function paginaGrabar() {
+  const lista = (await api('/api/paquetes?estado=esperando_voz')).reverse();
+  if (!lista.length) return '<div class="encabezado"><div><h1>' + t('grabar_titulo') + '</h1></div></div><div class="tarjeta vacio"><h2>' + t('grabar_vacio') + '</h2><p>' + t('grabar_vacio_p') + '</p></div>';
+  let sel = lista.find((p) => S.grabar.sel && p.carpeta === S.grabar.sel.carpeta && p.canal === S.grabar.sel.canal) || lista[0];
+  S.grabar.sel = sel;
+  const micOk = window.isSecureContext && navigator.mediaDevices && window.MediaRecorder;
+  const g = S.grabar;
+  const grabando = g.grabador && g.grabador.state === 'recording';
+  let opcionA = '<div class="tarjeta col" style="align-items:flex-start"><strong>' + t('opcion_a') + '</strong><div class="subtitulo">' + t('opcion_a_p') + '</div>';
+  if (!micOk) opcionA += '<span class="chip naranja">' + t('mic_no_disponible') + '</span>';
+  else if (grabando) opcionA += '<button class="btn grabar" data-accion="detener-grabacion"><span class="punto" style="background:currentColor"></span>' + t('detener') + '</button>';
+  else if (g.blob) opcionA += '<audio controls src="' + g.url + '" style="width:100%"></audio><div class="fila"><button class="btn primario" data-accion="usar-grabacion">' + t('usar_grabacion') + '</button><button class="btn" data-accion="descartar-grabacion">' + t('descartar') + '</button></div>';
+  else opcionA += '<button class="btn grabar" data-accion="empezar-grabacion"><span class="punto" style="background:currentColor"></span>' + t('empezar_grabar') + '</button>';
+  opcionA += '</div>';
+  const vozUrl = '/api/paquetes/' + encodeURIComponent(sel.canal) + '/' + encodeURIComponent(sel.carpeta) + '/voz';
+  return '<div class="encabezado"><div><h1>' + t('grabar_titulo') + '</h1><p>' + t('grabar_sub', { n: lista.length }) + '</p></div></div>' +
+    '<div class="fila" style="align-items:flex-start;gap:20px">' +
+      '<div class="col" style="flex:1 1 260px;max-width:320px;gap:10px">' + lista.map((p, i) =>
+        '<button class="lista-item" data-accion="elegir-grabar" data-canal="' + e(p.canal) + '" data-carpeta="' + e(p.carpeta) + '" aria-current="' + (p === sel) + '">' +
+        '<div class="meta" style="color:' + (p === sel ? 'var(--naranja)' : 'var(--tenue)') + '">' + e(p.canal_nombre) + ' · ' + t(i === 0 ? 'ahora' : 'siguiente') + '</div>' +
+        '<div class="nombre">' + e(p.tema) + '</div><div class="subtitulo">' + t('lectura', { s: segundosLectura(p.guion) }) + (p.tiene_voz ? ' · ✓' : '') + '</div></button>').join('') + '</div>' +
+      '<section class="col" style="flex:999 1 480px;min-width:0;gap:16px">' +
+        '<div class="tarjeta" style="--letra-guion:' + g.letra + 'px"><div class="fila entre"><span class="etiqueta">' + t('guion_leer') + '</span><div class="fila" style="gap:8px">' +
+          '<button class="icono-btn" data-accion="letra" data-valor="-2" aria-label="' + t('letra_menos') + '">A−</button><button class="icono-btn" data-accion="letra" data-valor="2" aria-label="' + t('letra_mas') + '">A+</button>' +
+          '<button class="btn chico" data-accion="teleprompter">' + t('teleprompter') + '</button></div></div>' +
+          '<p class="guion">' + e(sel.guion) + '</p></div>' +
+        '<div class="rejilla r2">' + opcionA +
+          '<label class="tarjeta col zona-subida" id="zona-subida" style="align-items:flex-start;cursor:pointer"><strong>' + t('opcion_b') + '</strong><div class="subtitulo">' + t('opcion_b_p') + '</div>' +
+          '<span class="btn contorno">' + t('elegir_archivo') + '</span><input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.webm,.aac" class="oculto" data-cambio="subir-voz"></label></div>' +
+        (sel.tiene_voz ? '<div class="tarjeta fila entre"><div class="fila"><span class="chip verde">' + t('voz_lista', { f: e(sel.voz_archivo) }) + '</span><audio controls preload="none" src="' + vozUrl + '?v=' + Date.now() + '"></audio></div></div>' : '') +
+        '<div class="tarjeta fila entre" style="padding:16px 20px"><div class="subtitulo">' + t('consejo') + '</div>' +
+          '<button class="btn primario grande" data-accion="armar"' + (sel.tiene_voz ? '' : ' disabled') + '>' + t('armar_video') + ' →</button></div>' +
+      '</section></div>';
+}
+
+async function paginaSubir() {
+  const todos = await api('/api/paquetes');
+  const lista = todos.filter((p) => p.estado === 'listo_para_subir').reverse();
+  const publicados = todos.filter((p) => p.estado === 'publicado').slice(0, 6);
+  const recientes = publicados.length ? '<section class="tarjeta col"><span class="etiqueta">' + t('publicados_recientes').toUpperCase() + '</span>' +
+    publicados.map((p) => '<div class="fila entre"><span>' + e(p.titulo || p.tema) + ' <span class="subtitulo">· ' + e(p.canal_nombre) + '</span></span>' +
+      (p.link ? '<a href="' + e(p.link) + '" target="_blank" rel="noopener">' + t('ver_link') + '</a>' : '') + '</div>').join('') + '</section>' : '';
+  if (!lista.length) return '<div class="encabezado"><div><h1>' + t('subir_titulo') + '</h1></div></div><div class="tarjeta vacio"><h2>' + t('subir_vacio') + '</h2><p>' + t('subir_vacio_p') + '</p></div>' + recientes;
+  const sel = lista.find((p) => S.subir.sel && p.carpeta === S.subir.sel.carpeta && p.canal === S.subir.sel.canal) || lista[0];
+  S.subir.sel = sel;
+  const base = '/api/paquetes/' + encodeURIComponent(sel.canal) + '/' + encodeURIComponent(sel.carpeta);
+  return '<div class="encabezado"><div><h1>' + t('subir_titulo') + '</h1><p>' + t('subir_sub') + '</p></div></div>' +
+    '<div class="pestanas" role="tablist">' + lista.map((p) => '<button class="pestana" role="tab" data-accion="elegir-subir" data-canal="' + e(p.canal) + '" data-carpeta="' + e(p.carpeta) + '" aria-selected="' + (p === sel) + '">' + e(p.tema.length > 34 ? p.tema.slice(0, 32) + '…' : p.tema) + '</button>').join('') + '</div>' +
+    '<p class="subtitulo solo-movil" style="margin:0">' + t('pasos_movil') + '</p>' +
+    '<div class="fila" style="align-items:flex-start;gap:24px">' +
+      '<div class="col" style="flex:0 1 300px;align-items:center"><video class="video" controls playsinline preload="metadata" src="' + base + '/video"></video><div class="subtitulo">' + e(sel.canal_nombre) + '</div></div>' +
+      '<section class="col" style="flex:999 1 420px;min-width:0;gap:16px">' +
+        '<div class="tarjeta col"><div class="fila entre"><label class="etiqueta" for="campo-titulo">' + t('titulo') + '</label><button class="btn chico primario" data-accion="copiar" data-de="campo-titulo">' + t('copiar') + '</button></div>' +
+          '<input type="text" id="campo-titulo" value="' + e(sel.titulo) + '"></div>' +
+        '<div class="tarjeta col"><div class="fila entre"><label class="etiqueta" for="campo-desc">' + t('descripcion') + '</label><button class="btn chico primario" data-accion="copiar" data-de="campo-desc">' + t('copiar') + '</button></div>' +
+          '<textarea id="campo-desc" rows="5">' + e(sel.descripcion) + '</textarea></div>' +
+        '<div class="tarjeta col"><span class="etiqueta">' + t('antes_publicar') + '</span>' +
+          '<label class="check"><input type="checkbox">' + t('chk1') + '</label><label class="check"><input type="checkbox">' + t('chk2') + '</label>' +
+          '<label class="check"><input type="checkbox">' + t('chk3') + '</label>' +
+          (sel.voz_real ? '<div class="subtitulo" style="padding-left:32px">' + t('voz_real_nota') + '</div>' : '<label class="check"><input type="checkbox">' + t('chk_ia') + '</label>') + '</div>' +
+        '<div class="fila"><a class="btn" style="flex:1 1 200px" href="' + base + '/video" download="' + e(sel.carpeta) + '.mp4">' + t('descargar') + '</a>' +
+          '<button class="btn" style="flex:1 1 200px" data-accion="telegram">' + t('enviar_telegram') + '</button>' +
+          '<a class="btn youtube solo-movil" style="flex:1 1 200px" href="https://studio.youtube.com" target="_blank" rel="noopener">' + t('abrir_youtube') + '</a></div>' +
+        '<div class="tarjeta col"><label class="etiqueta" for="campo-link">' + t('link_youtube') + '</label>' +
+          '<div class="fila"><input type="url" id="campo-link" placeholder="https://youtube.com/shorts/…" style="flex:1 1 240px"><button class="btn primario" data-accion="publicado">' + t('marcar_publicado') + '</button></div>' +
+          '<div><button class="btn chico peligro" data-accion="descartar-video">' + icono('basura', 16) + t('descartar_video') + '</button></div></div>' +
+      '</section></div>' + recientes;
+}
+
+const FUENTES = ['BeVietnamPro-Bold.ttf', 'BeVietnamPro-Medium.ttf', 'UTM Kabel KT.ttf', 'Charm-Bold.ttf', 'MicrosoftYaHeiBold.ttc'];
+const COLORES_SUB = ['#FFFFFF', '#FFD54A', '#7CF7FF', '#FF8FC7', '#3DDC84'];
+const VOCES = ['es-BO-MarceloNeural-Male', 'es-BO-SofiaNeural-Female', 'es-MX-JorgeNeural-Male', 'es-MX-DaliaNeural-Female', 'es-US-AlonsoNeural-Male', 'es-US-PalomaNeural-Female', 'es-ES-AlvaroNeural-Male', 'es-ES-ElviraNeural-Female', 'es-AR-TomasNeural-Male', 'es-CO-SalomeNeural-Female', 'en-US-GuyNeural-Male', 'en-US-JennyNeural-Female'];
+const POSICIONES = { top: '12%', center: '45%', two_thirds_bottom: '62%', bottom: '78%' };
+
+async function paginaCanales() {
+  const lista = await api('/api/canales');
+  lista.sort((a, b) => (b.activo - a.activo));
+  S.canales.lista = lista;
+  const encabezado = '<div class="encabezado"><div><h1>' + t('canales_titulo') + '</h1><p>' + t('canales_sub') + '</p></div><button class="btn contorno" data-accion="nuevo-canal">' + t('nuevo_canal') + '</button></div>';
+  if (!lista.length) return encabezado;
+  if (!S.canales.edicion || !lista.find((c) => c.id === S.canales.edicion.id)) {
+    const base = lista.find((c) => c.id === S.canales.sel) || lista[0];
+    S.canales.edicion = JSON.parse(JSON.stringify(base));
+  }
+  const c = S.canales.edicion; S.canales.sel = c.id;
+  const sub = c.subtitulos || {}, mus = c.musica || {};
+  const opcionesVoz = VOCES.map((v) => '<option value="' + v + '"' + (v === c.voz ? ' selected' : '') + '>' + v.replace(/Neural-(Male|Female)/, ' ($1)') + '</option>').join('');
+  const visibles = S.canales.verTodos ? c.temas_pendientes : c.temas_pendientes.slice(0, 6);
+  const temas = c.temas_pendientes.length ? visibles.map((tm) => '<div class="tema"><span>' + e(tm) + '</span><button class="icono-btn" style="width:36px;height:36px" data-accion="quitar-tema" data-tema="' + e(tm) + '" aria-label="' + t('quitar') + '">' + icono('basura', 16) + '</button></div>').join('') + (c.temas_pendientes.length > 6 ? '<button class="btn chico" data-accion="ver-temas">' + (S.canales.verTodos ? t('ver_menos') : t('ver_todos_n', { n: c.temas_pendientes.length })) + '</button>' : '') : '<div class="subtitulo">' + t('sin_temas') + '</div>';
+  const sug = S.canales.sugerencias;
+  const bloqueSug = sug === 'cargando' ? '<div class="fila"><span class="girando"></span>' + t('sugiriendo') + '</div>' :
+    Array.isArray(sug) && sug.length ? '<div class="col" style="gap:8px;padding:14px;border:1px solid var(--verde);border-radius:12px"><div class="etiqueta">' + t('sugerencias') + '</div>' +
+      sug.map((s, i) => '<label class="check"><input type="checkbox" checked data-sug="' + i + '">' + e(s) + '</label>').join('') +
+      '<div><button class="btn chico primario" data-accion="agregar-sugerencias">' + t('agregar_seleccion') + '</button></div></div>' : '';
+  const top = POSICIONES[sub.posicion || 'bottom'] || '70%';
+  const tam = Math.round((sub.tamano || 64) / 3.4);
+  const palabras = t('texto_muestra').split(' ');
+  const muestra = sub.modo === 'word_by_word' ? e(palabras[0]) + ' <span style="color:#3DDC84">' + e(palabras.slice(1).join(' ')) + '</span>' : e(t('texto_muestra'));
+  return encabezado +
+    '<div class="pestanas" role="tablist">' + lista.map((x) => '<button class="pestana" role="tab" data-accion="elegir-canal" data-canal="' + e(x.id) + '" aria-selected="' + (x.id === c.id) + '">' + e(x.nombre) + ' · ' + t(x.activo ? 'activo' : 'pausado') + '</button>').join('') + '</div>' +
+    '<div class="fila" style="align-items:flex-start;gap:20px">' +
+    '<section class="tarjeta col" style="flex:999 1 440px;min-width:0;gap:18px">' +
+      '<div class="fila entre"><label class="check"><input type="checkbox" data-campo="activo"' + (c.activo ? ' checked' : '') + '>' + t('canal_activo') + '</label>' +
+        '<button class="btn chico" data-accion="generar-canal">' + icono('play', 16) + t('generar_canal') + '</button></div>' +
+      '<div class="rejilla r2"><div class="campo"><label for="c-nombre">' + t('nombre_canal') + '</label><input type="text" id="c-nombre" data-campo="nombre" value="' + e(c.nombre) + '"></div>' +
+        '<div class="campo"><label for="c-vpd">' + t('videos_dia') + '</label><input type="number" min="1" max="20" id="c-vpd" data-campo="videos_por_dia" value="' + c.videos_por_dia + '"></div></div>' +
+      '<div class="campo"><label for="c-nicho">' + t('nicho') + '</label><input type="text" id="c-nicho" data-campo="nicho" value="' + e(c.nicho) + '"></div>' +
+      '<div class="campo"><span class="etiqueta">' + t('voz') + '</span><div class="rejilla r2">' +
+        '<button class="opcion" data-accion="modo-voz" data-valor="grabacion" aria-pressed="' + (c.modo_voz === 'grabacion') + '"><div class="t">' + t('voz_grabada') + '</div><div class="d">' + t('voz_grabada_p') + '</div></button>' +
+        '<button class="opcion" data-accion="modo-voz" data-valor="tts" aria-pressed="' + (c.modo_voz === 'tts') + '"><div class="t">' + t('voz_auto') + '</div><div class="d">' + t('voz_auto_p') + '</div></button></div></div>' +
+      (c.modo_voz === 'tts' ? '<div class="rejilla r2"><div class="campo"><label for="c-voz">' + t('voz_elegir') + '</label><select id="c-voz" data-campo="voz">' + opcionesVoz + '</select></div>' +
+        '<div class="campo"><label for="c-vel">' + t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)</label><input type="range" id="c-vel" min="0.8" max="1.4" step="0.05" data-campo="velocidad_voz" value="' + c.velocidad_voz + '"></div></div>' : '') +
+      '<div class="campo"><label for="c-estilo">' + t('estilo_guion') + '</label><textarea id="c-estilo" rows="4" data-campo="instrucciones_guion">' + e(c.instrucciones_guion.trim()) + '</textarea></div>' +
+      '<div class="rejilla r2"><div class="campo"><label for="c-hash">' + t('hashtags') + '</label><input type="text" id="c-hash" data-campo="hashtags_fijos" value="' + e(c.hashtags_fijos.join(' ')) + '"></div>' +
+        '<div class="campo"><label for="c-firma">' + t('firma') + '</label><input type="text" id="c-firma" data-campo="firma" value="' + e(c.firma) + '"></div></div>' +
+      '<div class="col" style="gap:10px"><div class="fila entre"><span class="etiqueta">' + t('temas_pendientes', { n: c.temas_pendientes.length }) + '</span>' +
+        '<button class="btn chico" data-accion="sugerir"' + (sug === 'cargando' ? ' disabled' : '') + '>' + t('sugerir') + '</button></div>' + bloqueSug +
+        '<form class="fila" data-envio="agregar-tema"><input type="text" name="tema" placeholder="' + t('agregar_tema') + '" style="flex:1 1 240px" aria-label="' + t('agregar_tema') + '"><button class="btn" type="submit">' + t('agregar') + '</button></form>' +
+        '<div class="col" style="gap:6px">' + temas + '</div></div>' +
+    '</section>' +
+    '<aside class="col" style="flex:1 1 300px;max-width:360px;gap:16px">' +
+      '<div class="tarjeta col" style="align-items:center"><div class="etiqueta" style="align-self:stretch">' + t('estilo_sub') + '</div>' +
+        '<div class="previa-sub"><div class="texto-sub" style="top:' + top + ';font-size:' + tam + 'px;color:' + e(sub.color || '#FFFFFF') + ';-webkit-text-stroke:' + Math.min(2, (sub.grosor_borde || 2) / 1.5) + 'px ' + e(sub.color_borde || '#000') + ';paint-order:stroke fill">' + muestra + '</div></div>' +
+        '<div class="rejilla" style="grid-template-columns:repeat(5,minmax(0,1fr));align-self:stretch;gap:8px">' + COLORES_SUB.map((col) => '<button class="muestra" style="background:' + col + '" data-accion="color-sub" data-valor="' + col + '" aria-label="' + t('color') + ' ' + col + '" aria-pressed="' + ((sub.color || '').toUpperCase() === col) + '"></button>').join('') + '</div>' +
+        '<div class="col" style="align-self:stretch"><div class="campo"><label for="s-fuente">' + t('fuente') + '</label><select id="s-fuente" data-sub="fuente">' + FUENTES.map((f) => '<option' + (f === sub.fuente ? ' selected' : '') + ' value="' + f + '">' + f.replace(/\.(ttf|ttc)$/, '') + '</option>').join('') + '</select></div>' +
+          '<div class="campo"><label for="s-pos">' + t('posicion') + '</label><select id="s-pos" data-sub="posicion">' + [['top', 'pos_arriba'], ['center', 'pos_centro'], ['two_thirds_bottom', 'pos_dos_tercios'], ['bottom', 'pos_abajo']].map((p) => '<option value="' + p[0] + '"' + (p[0] === sub.posicion ? ' selected' : '') + '>' + t(p[1]) + '</option>').join('') + '</select></div></div>' +
+        '<div class="campo" style="align-self:stretch"><label for="s-tam">' + t('tamano') + ' (' + (sub.tamano || 64) + ')</label><input type="range" id="s-tam" min="40" max="100" step="2" data-sub="tamano" value="' + (sub.tamano || 64) + '"></div>' +
+        '<div class="segmentado" style="align-self:stretch"><button style="flex:1" data-accion="modo-sub" data-valor="word_by_word" aria-pressed="' + (sub.modo === 'word_by_word') + '">' + t('modo_palabra') + '</button><button style="flex:1" data-accion="modo-sub" data-valor="sentence" aria-pressed="' + (sub.modo !== 'word_by_word') + '">' + t('modo_frase') + '</button></div>' +
+        '<label class="check" style="align-self:stretch"><input type="checkbox" data-accion="animacion"' + (sub.animacion === 'pop_spring' ? ' checked' : '') + '>' + t('animacion') + '</label></div>' +
+      '<div class="tarjeta col"><div class="etiqueta">' + t('musica') + '</div><div class="subtitulo">' + t('musica_ayuda') + '</div><div>' + t('canciones', { n: c.canciones.length }) + '</div>' +
+        c.canciones.map((n) => '<div class="tema"><span style="overflow:hidden;text-overflow:ellipsis">' + e(n) + '</span><button class="icono-btn" style="width:36px;height:36px" data-accion="quitar-cancion" data-nombre="' + e(n) + '" aria-label="' + t('quitar') + '">' + icono('basura', 16) + '</button></div>').join('') +
+        '<label class="btn" style="cursor:pointer">' + t('agregar_canciones') + '<input type="file" class="oculto" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac" multiple data-cambio="subir-musica"></label></div>' +
+      '<button class="btn primario grande" data-accion="guardar-canal">' + t('guardar_cambios') + '</button>' +
+    '</aside></div>';
+}
+
+async function paginaAjustes() {
+  const a = S.ajustes = await api('/api/ajustes');
+  const fila = (id, titulo, clave, enlace) =>
+    '<div class="conexion"><div class="info"><div style="font-weight:600">' + titulo + '</div><div class="subtitulo">' + (clave ? t('clave_actual', { k: e(clave) }) : t('sin_clave')) +
+    ' · <a href="' + enlace + '" target="_blank" rel="noopener">' + t('como_conseguir') + '</a></div></div>' +
+    '<span class="chip ' + (clave ? 'verde' : 'naranja') + '">' + t(clave ? 'conectado' : 'sin_conectar') + '</span>' +
+    '<form class="fila" data-envio="clave" data-servicio="' + id + '" style="flex:1 1 100%"><input type="password" name="valor" autocomplete="off" placeholder="' + t('pega_clave') + '" style="flex:1 1 240px" aria-label="' + titulo + '">' +
+    '<button class="btn" type="submit">' + t('guardar') + '</button><button class="btn" type="button" data-accion="probar" data-servicio="' + id + '"' + (clave ? '' : ' disabled') + '>' + t('probar') + '</button></form></div>';
+  const prog = a.programacion;
+  return '<div class="encabezado"><div><h1>' + t('ajustes_titulo') + '</h1></div></div>' +
+    '<section class="tarjeta fila entre"><div><h2 style="font-size:18px">' + t('idioma_tema') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('idioma_tema_p') + '</p></div><div class="fila">' +
+      '<div class="segmentado"><button data-accion="idioma" data-valor="es" aria-pressed="' + (S.idioma === 'es') + '">Español</button><button data-accion="idioma" data-valor="en" aria-pressed="' + (S.idioma === 'en') + '">English</button></div>' +
+      '<div class="segmentado"><button data-accion="tema" data-valor="light" aria-pressed="' + (S.tema === 'light') + '">' + icono('sol', 16) + t('claro') + '</button><button data-accion="tema" data-valor="dark" aria-pressed="' + (S.tema === 'dark') + '">' + icono('luna', 16) + t('oscuro') + '</button></div></div></section>' +
+    '<section class="tarjeta"><h2 style="font-size:18px;margin-bottom:4px">' + t('conexiones') + '</h2>' +
+      fila('groq', t('groq_t'), a.groq, 'https://console.groq.com/keys') +
+      fila('pexels', t('pexels_t'), a.pexels, 'https://www.pexels.com/api/') +
+      '<div class="conexion"><div class="info"><div style="font-weight:600">' + t('telegram_t') + '</div><div class="subtitulo">' + t('telegram_paso1') + '<br>' + t('telegram_paso2') + '<br>' + t('telegram_paso3') + '</div></div>' +
+        '<span class="chip ' + (a.telegram ? 'verde' : 'naranja') + '">' + t(a.telegram ? 'conectado' : 'sin_conectar') + '</span>' +
+        '<form class="fila" data-envio="clave" data-servicio="telegram_token" style="flex:1 1 100%"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.telegram_token ? t('clave_actual', { k: e(a.telegram_token) }) : 'Token @BotFather') + '" style="flex:1 1 240px" aria-label="Token"><button class="btn" type="submit">' + t('guardar') + '</button>' +
+        '<button class="btn" type="button" data-accion="buscar-chat"' + (a.telegram_token ? '' : ' disabled') + '>' + t('buscar_chat') + '</button>' +
+        '<button class="btn" type="button" data-accion="probar" data-servicio="telegram"' + (a.telegram ? '' : ' disabled') + '>' + t('probar') + '</button></form></div></section>' +
+    '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
+      '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
+      '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
+    '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('carpeta') + '</h2><p class="subtitulo" style="margin:6px 0 0;word-break:break-all">' + e(a.carpeta_salida) + '</p></div>' +
+      (a.windows ? '<button class="btn" data-accion="abrir-carpeta">' + t('abrir_carpeta') + '</button>' : '') +
+      '<a class="btn" href="' + e(a.repo) + '" target="_blank" rel="noopener">' + t('actualizaciones') + ': ' + t('ver_github') + '</a></section>';
+}
+
+// ---------------------------------------------------------------------------
+// Render y navegación
+// ---------------------------------------------------------------------------
+async function render() {
+  const ruta = (location.hash || '#inicio').slice(1);
+  S.ruta = ['inicio', 'grabar', 'subir', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
+  document.documentElement.lang = S.idioma;
+  document.title = t('nav_' + S.ruta) + ' · TirsoGeneraDinero';
+  pintarLateral(); pintarTrabajo();
+  const vista = $('#vista');
+  try {
+    if (!S.estado) await cargarEstado();
+    const html = await ({ inicio: async () => paginaInicio(), grabar: paginaGrabar, subir: paginaSubir, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
+    vista.innerHTML = html;
+    pintarLateral();
+  } catch (err) {
+    vista.innerHTML = '<div class="tarjeta vacio"><h2>' + e(t('error', { m: err.message })) + '</h2></div>';
+  }
+}
+
+async function refrescar() { await cargarEstado(); await render(); }
+
+// ---------------------------------------------------------------------------
+// Acciones
+// ---------------------------------------------------------------------------
+function campoCanal(el) {
+  const c = S.canales.edicion; if (!c) return;
+  const campo = el.dataset.campo;
+  if (campo === 'activo') c.activo = el.checked;
+  else if (campo === 'videos_por_dia') c.videos_por_dia = parseInt(el.value || '1', 10);
+  else if (campo === 'velocidad_voz') { c.velocidad_voz = parseFloat(el.value); el.previousElementSibling.textContent = t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)'; }
+  else if (campo === 'hashtags_fijos') c.hashtags_fijos = el.value.split(/[\s,]+/).filter(Boolean);
+  else c[campo] = el.value;
+}
+
+async function subirVoz(archivo) {
+  const p = S.grabar.sel; if (!p || !archivo) return;
+  const datos = new FormData();
+  datos.append('archivo', archivo, archivo.name || 'grabacion.webm');
+  aviso(t('subiendo'));
+  try {
+    const r = await fetch('/api/paquetes/' + encodeURIComponent(p.canal) + '/' + encodeURIComponent(p.carpeta) + '/voz', { method: 'POST', body: datos });
+    if (!r.ok) throw new Error((await r.json()).detail || r.status);
+    limpiarGrabacion();
+    aviso(t('voz_lista', { f: (await r.json()).archivo }));
+    await refrescar();
+  } catch (err) { fallo(err); }
+}
+
+function limpiarGrabacion() {
+  const g = S.grabar;
+  if (g.url) URL.revokeObjectURL(g.url);
+  g.blob = null; g.url = null; g.trozos = [];
+}
+
+function abrirTeleprompter(texto) {
+  let velocidad = 40, pos = 0, corriendo = false, ultimo = 0;
+  const capa = $('#capa');
+  capa.innerHTML = '<div class="teleprompter" role="dialog" aria-label="' + t('teleprompter') + '"><div class="rollo"><div class="guia"></div><div class="letras" id="letras">' + e(texto) + '</div></div>' +
+    '<div class="controles"><button class="btn" id="tp-play">' + t('iniciar') + '</button><button class="btn" id="tp-menos">' + t('velocidad') + ' −</button><button class="btn" id="tp-mas">' + t('velocidad') + ' +</button><button class="btn" id="tp-cerrar">' + t('cerrar') + '</button></div></div>';
+  const letras = $('#letras');
+  const paso = (ahora) => {
+    if (!corriendo) return;
+    pos += (ahora - (ultimo || ahora)) / 1000 * velocidad; ultimo = ahora;
+    letras.style.transform = 'translateY(' + (-pos) + 'px)';
+    if (pos < letras.scrollHeight - innerHeight * 0.5) requestAnimationFrame(paso); else corriendo = false;
+  };
+  const cerrar = () => { corriendo = false; capa.innerHTML = ''; removeEventListener('keydown', tecla); };
+  const tecla = (ev) => { if (ev.key === 'Escape') cerrar(); if (ev.key === ' ') { ev.preventDefault(); $('#tp-play').click(); } };
+  addEventListener('keydown', tecla);
+  $('#tp-play').onclick = function () { corriendo = !corriendo; ultimo = 0; this.textContent = t(corriendo ? 'pausar' : 'iniciar'); if (corriendo) requestAnimationFrame(paso); };
+  $('#tp-menos').onclick = () => { velocidad = Math.max(10, velocidad - 10); };
+  $('#tp-mas').onclick = () => { velocidad = Math.min(160, velocidad + 10); };
+  $('#tp-cerrar').onclick = cerrar;
+  $('#tp-play').focus();
+}
+
+function dialogoNuevoCanal() {
+  const capa = $('#capa');
+  capa.innerHTML = '<div class="dialogo-fondo"><form class="tarjeta col dialogo" data-envio="crear-canal" role="dialog" aria-label="' + t('nuevo_canal_titulo') + '"><h2>' + t('nuevo_canal_titulo') + '</h2>' +
+    '<div class="campo"><label for="n-nombre">' + t('nombre_canal') + '</label><input type="text" id="n-nombre" name="nombre" required></div>' +
+    '<div class="campo"><label for="n-nicho">' + t('nicho') + '</label><input type="text" id="n-nicho" name="nicho" required></div>' +
+    '<div class="fila" style="justify-content:flex-end"><button class="btn" type="button" data-accion="cerrar-capa">' + t('cerrar') + '</button><button class="btn primario" type="submit">' + t('crear') + '</button></div></form></div>';
+  $('#n-nombre').focus();
+}
+
+const ACCIONES = {
+  async idioma(el) { S.idioma = el.dataset.valor; try { localStorage.setItem('tirso.idioma', S.idioma); } catch (err) {} await render(); },
+  async tema(el) { S.tema = el.dataset.valor; document.documentElement.dataset.theme = S.tema; try { localStorage.setItem('tirso.tema', S.tema); } catch (err) {} pintarLateral(); if (S.ruta === 'ajustes') await render(); },
+  'generar-hoy': () => iniciarTrabajo('/api/generar', {}),
+  'generar-canal': async () => { await ACCIONES['guardar-canal'](null, true); iniciarTrabajo('/api/generar', { canal: S.canales.edicion.id }); },
+  'cancelar-trabajo': async () => { await api('/api/trabajo/cancelar', { method: 'POST' }); sondear(); },
+  'cerrar-trabajo': () => { if (S.estado.trabajo) S.estado.trabajo.oculto = true; pintarTrabajo(); },
+  'abrir-canal': (el) => { S.canales.sel = el.dataset.canal; S.canales.edicion = null; },
+  // Grabar
+  'elegir-grabar': (el) => { limpiarGrabacion(); S.grabar.sel = { canal: el.dataset.canal, carpeta: el.dataset.carpeta }; render(); },
+  letra: (el) => { S.grabar.letra = Math.min(48, Math.max(16, S.grabar.letra + parseInt(el.dataset.valor, 10))); render(); },
+  teleprompter: () => abrirTeleprompter(S.grabar.sel.guion),
+  async 'empezar-grabacion'() {
+    try {
+      const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const g = S.grabar; limpiarGrabacion();
+      g.grabador = new MediaRecorder(flujo);
+      g.grabador.ondataavailable = (ev) => { if (ev.data.size) g.trozos.push(ev.data); };
+      g.grabador.onstop = () => { flujo.getTracks().forEach((x) => x.stop()); g.blob = new Blob(g.trozos, { type: g.grabador.mimeType || 'audio/webm' }); g.url = URL.createObjectURL(g.blob); render(); };
+      g.grabador.start(); render();
+    } catch (err) { aviso(t('mic_error'), 'error'); }
+  },
+  'detener-grabacion': () => { if (S.grabar.grabador) S.grabar.grabador.stop(); },
+  'descartar-grabacion': () => { limpiarGrabacion(); render(); },
+  'usar-grabacion': () => {
+    const g = S.grabar; const ext = (g.blob.type.includes('ogg') ? 'ogg' : g.blob.type.includes('mp4') ? 'm4a' : 'webm');
+    subirVoz(new File([g.blob], 'grabacion.' + ext, { type: g.blob.type }));
+  },
+  armar: () => iniciarTrabajo('/api/completar', { canal: S.grabar.sel.canal, carpeta: S.grabar.sel.carpeta }),
+  // Subir
+  'elegir-subir': (el) => { S.subir.sel = { canal: el.dataset.canal, carpeta: el.dataset.carpeta }; render(); },
+  copiar: (el) => copiar($('#' + el.dataset.de).value),
+  async telegram() {
+    const p = S.subir.sel;
+    try { await api('/api/paquetes/' + encodeURIComponent(p.canal) + '/' + encodeURIComponent(p.carpeta) + '/telegram', { method: 'POST' }); aviso(t('enviado')); }
+    catch (err) { if (err.message === 'telegram_no_configurado') aviso(t('telegram_falta'), 'error'); else fallo(err); }
+  },
+  async publicado() {
+    const p = S.subir.sel;
+    try { await api('/api/paquetes/' + encodeURIComponent(p.canal) + '/' + encodeURIComponent(p.carpeta) + '/publicado', { method: 'POST', json: { link: $('#campo-link').value } }); aviso(t('publicado_ok')); S.subir.sel = null; await refrescar(); }
+    catch (err) { fallo(err); }
+  },
+  async 'descartar-video'() {
+    if (!confirm(t('descartar_conf'))) return;
+    const p = S.subir.sel;
+    try { await api('/api/paquetes/' + encodeURIComponent(p.canal) + '/' + encodeURIComponent(p.carpeta), { method: 'DELETE' }); S.subir.sel = null; await refrescar(); }
+    catch (err) { fallo(err); }
+  },
+  // Canales
+  'elegir-canal': (el) => { S.canales.sel = el.dataset.canal; S.canales.edicion = null; S.canales.sugerencias = null; render(); },
+  'modo-voz': (el) => { S.canales.edicion.modo_voz = el.dataset.valor; render(); },
+  'color-sub': (el) => { S.canales.edicion.subtitulos.color = el.dataset.valor; render(); },
+  'modo-sub': (el) => { S.canales.edicion.subtitulos.modo = el.dataset.valor; render(); },
+  animacion: (el) => { S.canales.edicion.subtitulos.animacion = el.checked ? 'pop_spring' : 'none'; },
+  async 'guardar-canal'(el, silencioso) {
+    const c = S.canales.edicion;
+    const cuerpo = { nombre: c.nombre, nicho: c.nicho, activo: c.activo, videos_por_dia: c.videos_por_dia, modo_voz: c.modo_voz, voz: c.voz,
+      velocidad_voz: c.velocidad_voz, instrucciones_guion: c.instrucciones_guion, hashtags_fijos: c.hashtags_fijos, firma: c.firma, subtitulos: c.subtitulos, musica: c.musica };
+    try {
+      const r = await api('/api/canales/' + encodeURIComponent(c.id), { method: 'PUT', json: cuerpo });
+      S.canales.edicion = r;
+      if (!silencioso) { aviso(t('guardado')); await refrescar(); }
+    } catch (err) { fallo(err); throw err; }
+  },
+  async 'quitar-tema'(el) {
+    const c = S.canales.edicion;
+    try { const r = await api('/api/canales/' + encodeURIComponent(c.id) + '/temas?tema=' + encodeURIComponent(el.dataset.tema), { method: 'DELETE' }); c.temas_pendientes = r.temas_pendientes; c.temas_total = r.temas_total; render(); }
+    catch (err) { fallo(err); }
+  },
+  async sugerir() {
+    const c = S.canales.edicion; S.canales.sugerencias = 'cargando'; render();
+    try {
+      const r = await api('/api/canales/' + encodeURIComponent(c.id) + '/sugerir', { method: 'POST' });
+      if (!r.ok) throw new Error(r.mensaje || '');
+      S.canales.sugerencias = r.temas;
+    } catch (err) { S.canales.sugerencias = null; fallo(err); }
+    render();
+  },
+  async 'agregar-sugerencias'() {
+    const elegidas = Array.from(document.querySelectorAll('[data-sug]')).filter((x) => x.checked).map((x) => S.canales.sugerencias[+x.dataset.sug]);
+    const c = S.canales.edicion;
+    try { const r = await api('/api/canales/' + encodeURIComponent(c.id) + '/temas', { method: 'POST', json: { temas: elegidas } }); c.temas_pendientes = r.temas_pendientes; c.temas_total = r.temas_total; S.canales.sugerencias = null; render(); }
+    catch (err) { fallo(err); }
+  },
+  async 'quitar-cancion'(el) {
+    const c = S.canales.edicion;
+    try { const r = await api('/api/canales/' + encodeURIComponent(c.id) + '/musica?nombre=' + encodeURIComponent(el.dataset.nombre), { method: 'DELETE' }); c.canciones = r.canciones; render(); }
+    catch (err) { fallo(err); }
+  },
+  'ver-temas': () => { S.canales.verTodos = !S.canales.verTodos; render(); },
+  'nuevo-canal': () => dialogoNuevoCanal(),
+  'cerrar-capa': () => { $('#capa').innerHTML = ''; },
+  // Ajustes
+  async probar(el) {
+    const viejo = el.textContent; el.disabled = true; el.textContent = t('probando');
+    try { const r = await api('/api/ajustes/probar/' + el.dataset.servicio, { method: 'POST' }); aviso(r.ok ? t('prueba_ok') : t('prueba_mal', { m: r.mensaje }), r.ok ? '' : 'error'); }
+    catch (err) { fallo(err); }
+    el.disabled = false; el.textContent = viejo;
+  },
+  async 'buscar-chat'() {
+    try { const r = await api('/api/ajustes/telegram/buscar-chat', { method: 'POST' }); if (r.ok) { await api('/api/ajustes/probar/telegram', { method: 'POST' }); aviso(t('chat_ok')); render(); } else aviso(t('chat_mal'), 'error'); }
+    catch (err) { fallo(err); }
+  },
+  async programar(el) {
+    const activa = el.getAttribute('aria-checked') !== 'true';
+    try { const r = await api('/api/ajustes/programacion', { method: 'PUT', json: { activa: activa, hora: $('#hora').value || '07:30' } }); aviso(r.activa ? t('programado', { h: r.hora || $('#hora').value }) : t('desprogramado')); render(); }
+    catch (err) { fallo(err); }
+  },
+  'abrir-carpeta': () => api('/api/abrir-carpeta', { method: 'POST' }).catch(fallo)
+};
+
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-accion]');
+  if (!el || el.disabled) return;
+  const accion = ACCIONES[el.dataset.accion];
+  if (!accion) return;
+  if (el.tagName === 'BUTTON' || el.dataset.accion !== 'abrir-canal') {
+    if (el.tagName === 'BUTTON') ev.preventDefault();
+  }
+  Promise.resolve(accion(el, ev)).catch(() => {});
+});
+
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (el.dataset.campo) campoCanal(el);
+  if (el.dataset.sub && S.canales.edicion) {
+    const v = el.dataset.sub === 'tamano' ? parseInt(el.value, 10) : el.value;
+    S.canales.edicion.subtitulos[el.dataset.sub] = v;
+    if (ev.type === 'input' && el.type === 'range') el.previousElementSibling.textContent = t('tamano') + ' (' + v + ')';
+  }
+});
+document.addEventListener('change', async (ev) => {
+  const el = ev.target;
+  if (el.dataset.sub && S.canales.edicion) render();
+  if (el.dataset.campo === 'activo') campoCanal(el);
+  if (el.dataset.cambio === 'subir-voz' && el.files[0]) subirVoz(el.files[0]);
+  if (el.dataset.cambio === 'subir-musica' && el.files.length) {
+    const c = S.canales.edicion;
+    for (const archivo of el.files) {
+      const datos = new FormData(); datos.append('archivo', archivo);
+      try { const r = await fetch('/api/canales/' + encodeURIComponent(c.id) + '/musica', { method: 'POST', body: datos }); if (!r.ok) throw new Error((await r.json()).detail); c.canciones = (await r.json()).canciones; }
+      catch (err) { fallo(err); }
+    }
+    render();
+  }
+});
+document.addEventListener('submit', async (ev) => {
+  const form = ev.target; ev.preventDefault();
+  const tipo = form.dataset.envio;
+  try {
+    if (tipo === 'agregar-tema') {
+      const valor = form.tema.value.trim(); if (!valor) return;
+      const c = S.canales.edicion;
+      const r = await api('/api/canales/' + encodeURIComponent(c.id) + '/temas', { method: 'POST', json: { temas: [valor] } });
+      c.temas_pendientes = r.temas_pendientes; c.temas_total = r.temas_total; await render();
+      const campo = document.querySelector('[data-envio="agregar-tema"] input'); if (campo) campo.focus();
+    } else if (tipo === 'clave') {
+      const cuerpo = {}; cuerpo[form.dataset.servicio === 'telegram_token' ? 'telegram_token' : form.dataset.servicio] = form.valor.value;
+      if (!form.valor.value.trim()) return;
+      await api('/api/ajustes/claves', { method: 'PUT', json: cuerpo });
+      aviso(t('guardado')); await refrescar();
+    } else if (tipo === 'crear-canal') {
+      const nombre = form.nombre.value.trim();
+      const id = (nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'canal').slice(0, 30) + (nombre.length < 2 ? '_1' : '');
+      const r = await api('/api/canales', { method: 'POST', json: { id: id, nombre: nombre, nicho: form.nicho.value.trim() } });
+      $('#capa').innerHTML = ''; S.canales.sel = r.id; S.canales.edicion = null; await refrescar();
+    }
+  } catch (err) { fallo(err); }
+});
+
+// Arrastrar y soltar el audio en la opción B.
+document.addEventListener('dragover', (ev) => { const z = ev.target.closest && ev.target.closest('#zona-subida'); if (z) { ev.preventDefault(); z.classList.add('encima'); } });
+document.addEventListener('dragleave', (ev) => { const z = ev.target.closest && ev.target.closest('#zona-subida'); if (z) z.classList.remove('encima'); });
+document.addEventListener('drop', (ev) => { const z = ev.target.closest && ev.target.closest('#zona-subida'); if (z) { ev.preventDefault(); z.classList.remove('encima'); if (ev.dataTransfer.files[0]) subirVoz(ev.dataTransfer.files[0]); } });
+
+window.addEventListener('hashchange', () => { if (S.grabar.grabador && S.grabar.grabador.state === 'recording') S.grabar.grabador.stop(); refrescar(); });
+refrescar().then(sondear);

@@ -143,3 +143,67 @@ def elegir_musica(perfil: Perfil, azar) -> str:
         if p.is_file() and p.suffix.lower() in EXTENSIONES_MUSICA
     )
     return str(azar.choice(canciones)) if canciones else ""
+
+
+# ---------------------------------------------------------------------------
+# Escritura (usada por el panel)
+# ---------------------------------------------------------------------------
+
+def _toml(valor) -> str:
+    import json
+
+    if isinstance(valor, bool):
+        return "true" if valor else "false"
+    if isinstance(valor, (int, float)):
+        return repr(valor)
+    if isinstance(valor, list):
+        return "[" + ", ".join(_toml(v) for v in valor) + "]"
+    texto = str(valor)
+    if "\n" in texto:
+        return '"""\n' + texto.strip("\n").replace('"""', '\\"\\"\\"') + '\n"""'
+    return json.dumps(texto, ensure_ascii=False)
+
+
+def perfil_a_toml(perfil: Perfil) -> str:
+    secciones = {
+        "canal": {
+            "nombre": perfil.nombre, "nicho": perfil.nicho, "idioma": perfil.idioma,
+            "activo": perfil.activo, "videos_por_dia": perfil.videos_por_dia,
+        },
+        "voz": {"modo": perfil.modo_voz, "nombre": perfil.voz,
+                "velocidad": perfil.velocidad_voz},
+        "guion": {"parrafos": perfil.parrafos, "instrucciones": perfil.instrucciones_guion},
+        "video": {"fuente": perfil.fuente_videos, "formato": perfil.formato,
+                  "duracion_clip": perfil.duracion_clip, "transicion": perfil.transicion},
+        "subtitulos": dict(perfil.subtitulos),
+        "musica": dict(perfil.musica),
+        "publicacion": {"hashtags_fijos": list(perfil.hashtags_fijos), "firma": perfil.firma},
+    }
+    lineas = [
+        f"# Perfil del canal «{perfil.nombre}». Se puede editar aquí o desde el panel.",
+        '# voz.modo: "grabacion" (tu voz) o "tts" (voz automática).',
+        "",
+    ]
+    for nombre, valores in secciones.items():
+        lineas.append(f"[{nombre}]")
+        for clave, valor in valores.items():
+            if valor is None:
+                continue
+            lineas.append(f"{clave} = {_toml(valor)}")
+        lineas.append("")
+    return "\n".join(lineas)
+
+
+def guardar_perfil(perfil: Perfil) -> Path:
+    """Valida y guarda el perfil en tirso/canales/<id>.toml."""
+    archivo = CARPETA_CANALES / f"{perfil.id}.toml"
+    texto = perfil_a_toml(perfil)
+    temporal = archivo.with_suffix(".toml.tmp")
+    temporal.write_text(texto, encoding="utf-8")
+    try:
+        cargar_perfil(temporal)  # lanza PerfilInvalido si algo está mal
+    except PerfilInvalido as exc:
+        temporal.unlink(missing_ok=True)
+        raise PerfilInvalido(str(exc).replace(temporal.name, archivo.name)) from exc
+    temporal.replace(archivo)
+    return archivo

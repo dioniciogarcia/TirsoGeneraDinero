@@ -42,7 +42,7 @@ Cada canal es un archivo en `tirso/canales/` y su lista de temas está en `tirso
 | `tirso/canales/ejemplo_voz_ia.toml` | Plantilla de canal con voz automática (desactivado) |
 | `tirso/temas/<canal>.txt` | Un tema por línea |
 
-Ábrelos con el Bloc de notas. Lo más importante para cambiar:
+Lo más fácil es editarlos desde el panel, en **Canales**. También puedes abrirlos con el Bloc de notas. Lo más importante para cambiar:
 
 - `nicho`: de qué trata el canal.
 - `activo`: `true` o `false`.
@@ -56,16 +56,29 @@ Para crear un canal nuevo, copia un `.toml`, cámbiale el nombre (por ejemplo `c
 
 **Música:** lee `tirso/musica/LEEME.txt`. Descarga canciones de la *Biblioteca de audio* de YouTube Studio y ponlas en `tirso/musica/<canal>/`.
 
-## 3. Uso diario
+## 3. Uso diario: el panel
+
+Haz doble clic en **`INICIAR_PANEL.bat`**. Se abre el panel en tu navegador (en español o inglés, con modo claro u oscuro):
+
+| Pantalla | Para qué sirve |
+|---|---|
+| **Inicio** | Botón "Generar videos de hoy", los 4 pasos del día con sus contadores y tus canales |
+| **Grabar voz** | El guion en letra grande (con teleprompter). Graba con el micrófono de la PC o sube el audio del celular, y toca "Armar video" |
+| **Listo para subir** | Vista previa, copiar título y descripción, lista de revisión, enviar a Telegram, descargar y marcar como publicado |
+| **Canales** | Editar nicho, voz, estilo del guion, subtítulos (con vista previa), música y temas; sugerir temas con IA; crear canales |
+| **Ajustes** | Idioma, tema claro/oscuro, claves (con botón "Probar"), Telegram y la generación automática diaria |
+
+**Desde el celular:** abre **`PANEL_CELULAR.bat`** en la PC. La ventana muestra una dirección (por ejemplo `http://192.168.1.10:8600`) y un **PIN**. Abre esa dirección en el navegador del celular conectado al mismo Wi-Fi y escribe el PIN. Si Windows pregunta por el Firewall, permite el acceso en "Redes privadas". En el celular, grabar con el micrófono no está disponible: graba con la grabadora y sube el archivo.
+
+También existen los archivos de doble clic sin panel:
 
 | Doble clic en | Qué hace |
 |---|---|
 | `GENERAR.bat` | Genera los videos del día de todos los canales activos |
 | `COMPLETAR_GRABACIONES.bat` | Arma los videos que ya tienen tu grabación |
 | `ESTADO.bat` | Muestra cuántos temas quedan y qué grabaciones faltan |
-| `INICIAR_PANEL.bat` | Abre el panel visual original de MoneyPrinterTurbo (para pruebas) |
-| `PROGRAMAR_DIARIO.bat` | Hace que la PC genere sola todos los días a la hora que elijas |
-| `QUITAR_PROGRAMACION.bat` | Quita esa programación |
+| `PROGRAMAR_DIARIO.bat` / `QUITAR_PROGRAMACION.bat` | Generación automática diaria (también se activa desde Ajustes) |
+| `PANEL_AVANZADO.bat` | El panel original de MoneyPrinterTurbo, para pruebas |
 
 ### Flujo con tu voz (modo grabación)
 
@@ -100,6 +113,6 @@ En la página de tu fork en GitHub toca **Sync fork → Update branch**. Despué
 
 ## Para desarrolladores
 
-- La capa propia está en `tirso/`. No se modificó el código de `app/`, para que las actualizaciones del proyecto original no choquen.
-- Pruebas: `uv run python -m pytest test/test_tirso.py`
+- La capa propia está en `tirso/` (panel: `tirso/panel/`, FastAPI + HTML/JS sin compilación). No se modificó el código de `app/`, para que las actualizaciones del proyecto original no choquen.
+- Pruebas: `uv run python -m pytest test/test_tirso.py test/test_tirso_panel.py`
 - El generador llama a `cli.py` de MoneyPrinterTurbo; ver `tirso/generar.py`.

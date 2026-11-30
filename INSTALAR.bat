@@ -42,9 +42,9 @@ if errorlevel 1 goto fallo
 echo.
 echo ==================================================
 echo   Instalacion completa.
-echo   - GENERAR.bat            crea los videos del dia
-echo   - COMPLETAR_GRABACIONES.bat  arma los videos con tu voz
-echo   - INICIAR_PANEL.bat      abre el panel visual original
+echo   - INICIAR_PANEL.bat      abre el panel: generar, grabar y subir
+echo   - PANEL_CELULAR.bat      igual, y tambien desde el celular
+echo   - GENERAR.bat            genera sin abrir el panel
 echo ==================================================
 pause
 exit /b 0
