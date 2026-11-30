@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import os
 import random
 import re
 import shutil
@@ -34,6 +35,7 @@ from tirso.perfiles import (
     buscar_perfil,
     elegir_musica,
     listar_perfiles,
+    preparar_datos,
 )
 
 UMBRAL_PARECIDO = 0.85
@@ -117,7 +119,8 @@ def preparar_musica(perfil: Perfil, azar) -> str:
     cancion = elegir_musica(perfil, azar)
     if not cancion:
         return ""
-    destino_dir = RAIZ_PROYECTO / "storage" / "bgm"
+    raiz = Path(os.environ["MPT_HOME"]) if os.environ.get("MPT_HOME") else RAIZ_PROYECTO
+    destino_dir = raiz / "storage" / "bgm"
     destino_dir.mkdir(parents=True, exist_ok=True)
     origen = Path(cancion)
     destino = destino_dir / f"tirso_{perfil.id}_{slug(origen.stem, 60)}{origen.suffix.lower()}"
@@ -359,7 +362,7 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
         temas = temas_pendientes(perfil, historial)[:cantidad]
     if not temas:
         print(f"  ⚠ {perfil.nombre}: no quedan temas nuevos. "
-              f"Agrega más en {perfil.archivo_temas.relative_to(RAIZ_PROYECTO)}")
+              f"Agrega más en {perfil.archivo_temas}")
         return []
 
     hechos: list[Path] = []
@@ -463,6 +466,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--listar", action="store_true", help="mostrar canales y temas")
     parser.add_argument("--sin-telegram", action="store_true", help="no enviar nada a Telegram")
     args = parser.parse_args(argv)
+    preparar_datos()
 
     try:
         perfiles = [buscar_perfil(args.canal)] if args.canal else listar_perfiles()

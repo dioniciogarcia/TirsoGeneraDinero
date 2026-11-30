@@ -50,3 +50,5 @@ htmlcov/
 # TirsoGeneraDinero
 /salida/
 /tirso/musica/*/
+/panel.json
+/actualizacion/

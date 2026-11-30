@@ -17,7 +17,23 @@ No necesita tarjeta gráfica. Todo lo pesado (guion, voz, clips) se hace en serv
 
 ---
 
-## 1. Instalación (una sola vez)
+## 1. Instalación con el .exe (recomendado)
+
+1. Entra a **[Releases](https://github.com/dioniciogarcia/TirsoGeneraDinero/releases/latest)** y descarga **`TirsoGeneraDinero-windows-x64.zip`**.
+2. Descomprímelo completo donde quieras (por ejemplo `C:\TirsoGeneraDinero`).
+3. Abre **`TirsoGeneraDinero.exe`**. Si Windows muestra "Windows protegió su PC", toca **Más información → Ejecutar de todas formas**.
+4. Se abre el panel. En **Ajustes** pega tus claves gratuitas de Groq y Pexels.
+
+Ya trae todo incluido: Python, las dependencias y FFmpeg. No hay que instalar nada más.
+
+**Tus datos** (canales, temas, música, videos y claves) se guardan en **`Documentos\TirsoGeneraDinero`**, separados del programa.
+
+**Actualizar:** en el panel, **Ajustes → Actualizaciones → Buscar actualizaciones → Actualizar ahora**. Descarga la versión nueva desde GitHub, cierra el panel, la instala y lo vuelve a abrir solo. Si solo cambió el código, la descarga es de pocos MB; si cambiaron Python o las dependencias, baja el paquete completo. Tus datos nunca se tocan.
+
+**Publicar una versión nueva (para quien programa):** cambia el número en `tirso/VERSION` y súbelo a `main`. GitHub Actions compila el .exe, lo prueba y crea la versión en Releases automáticamente.
+
+## 1b. Instalación desde el código (alternativa)
+
 
 1. En GitHub, en esta página, toca el botón verde **Code → Download ZIP**.
 2. Descomprime el ZIP en una carpeta **sin espacios ni tildes**, por ejemplo `C:\TirsoGeneraDinero`.
@@ -33,7 +49,7 @@ Puedes cambiar las claves cuando quieras con **`CONFIGURAR.bat`**. Las claves se
 
 ## 2. Configurar tus canales
 
-Cada canal es un archivo en `tirso/canales/` y su lista de temas está en `tirso/temas/`:
+Cada canal es un archivo en `tirso/canales/` y su lista de temas está en `tirso/temas/` (con el .exe, en `Documentos\TirsoGeneraDinero\canales` y `...\temas`):
 
 | Archivo | Qué es |
 |---|---|
@@ -105,14 +121,14 @@ También existen los archivos de doble clic sin panel:
 
 ## 5. ¿Por qué no se genera en GitHub?
 
-El código vive en GitHub, pero **los videos se generan en tu PC**. Las condiciones de GitHub Actions prohíben usar sus servidores para tareas que no sean desarrollar, probar o publicar el propio software, y generar videos para monetizar quedaría fuera de eso. Hacerlo arriesgaría tu cuenta de GitHub, donde tienes tus otros proyectos. `PROGRAMAR_DIARIO.bat` consigue lo mismo con la PC encendida.
+El código vive en GitHub, pero **los videos se generan en tu PC**. Las condiciones de GitHub Actions prohíben usar sus servidores para tareas que no sean desarrollar, probar o publicar el propio software, y generar videos para monetizar quedaría fuera de eso. Hacerlo arriesgaría tu cuenta de GitHub, donde tienes tus otros proyectos. `PROGRAMAR_DIARIO.bat` consigue lo mismo con la PC encendida. GitHub solo se usa para compilar y publicar el programa (.exe), que es justamente para lo que sirve.
 
-## 6. Actualizar con las mejoras del proyecto original
+## 6. Traer las mejoras del proyecto original (MoneyPrinterTurbo)
 
 En la página de tu fork en GitHub toca **Sync fork → Update branch**. Después descarga el ZIP de nuevo y copia a la carpeta nueva tu `config.toml`, la carpeta `salida` y tus canciones de `tirso/musica`.
 
 ## Para desarrolladores
 
-- La capa propia está en `tirso/` (panel: `tirso/panel/`, FastAPI + HTML/JS sin compilación). No se modificó el código de `app/`, para que las actualizaciones del proyecto original no choquen.
-- Pruebas: `uv run python -m pytest test/test_tirso.py test/test_tirso_panel.py`
+- La capa propia está en `tirso/` (panel: `tirso/panel/`, FastAPI + HTML/JS sin compilación; lanzador del .exe: `tirso/lanzador.py`; empaquetado: `tirso/empaquetar.py`; actualizaciones: `tirso/actualizar.py`; flujo de compilación: `.github/workflows/tirso-windows.yml`). No se modificó el código de `app/`, para que las actualizaciones del proyecto original no choquen.
+- Pruebas: `uv run python -m pytest test/test_tirso.py test/test_tirso_panel.py test/test_tirso_actualizar.py`
 - El generador llama a `cli.py` de MoneyPrinterTurbo; ver `tirso/generar.py`.

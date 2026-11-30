@@ -2,15 +2,47 @@
 
 from __future__ import annotations
 
+import os
+import shutil
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
 RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
-CARPETA_CANALES = RAIZ_PROYECTO / "tirso" / "canales"
-CARPETA_TEMAS = RAIZ_PROYECTO / "tirso" / "temas"
-CARPETA_MUSICA = RAIZ_PROYECTO / "tirso" / "musica"
-CARPETA_SALIDA = RAIZ_PROYECTO / "salida"
+CANALES_INCLUIDOS = RAIZ_PROYECTO / "tirso" / "canales"
+TEMAS_INCLUIDOS = RAIZ_PROYECTO / "tirso" / "temas"
+
+# Versión instalada (TirsoGeneraDinero.exe): los datos del usuario viven fuera
+# del programa (por defecto Documentos\TirsoGeneraDinero) para que las
+# actualizaciones puedan reemplazar el programa sin tocar nada del usuario.
+CARPETA_DATOS = Path(os.environ["TIRSO_DATOS"]) if os.environ.get("TIRSO_DATOS") else None
+
+if CARPETA_DATOS:
+    CARPETA_CANALES = CARPETA_DATOS / "canales"
+    CARPETA_TEMAS = CARPETA_DATOS / "temas"
+    CARPETA_MUSICA = CARPETA_DATOS / "musica"
+    CARPETA_SALIDA = CARPETA_DATOS / "salida"
+else:
+    CARPETA_CANALES = CANALES_INCLUIDOS
+    CARPETA_TEMAS = TEMAS_INCLUIDOS
+    CARPETA_MUSICA = RAIZ_PROYECTO / "tirso" / "musica"
+    CARPETA_SALIDA = RAIZ_PROYECTO / "salida"
+
+
+def raiz_ejecucion() -> Path:
+    """Carpeta de config.toml y storage/ de MoneyPrinterTurbo (MPT_HOME)."""
+    return Path(os.environ["MPT_HOME"]) if os.environ.get("MPT_HOME") else RAIZ_PROYECTO
+
+
+def preparar_datos() -> None:
+    """Primera ejecución de la versión instalada: copia los canales de ejemplo."""
+    if not CARPETA_DATOS:
+        return
+    for origen, destino in ((CANALES_INCLUIDOS, CARPETA_CANALES), (TEMAS_INCLUIDOS, CARPETA_TEMAS)):
+        if not destino.exists():
+            shutil.copytree(origen, destino)
+    for carpeta in (CARPETA_MUSICA, CARPETA_SALIDA):
+        carpeta.mkdir(parents=True, exist_ok=True)
 
 MODOS_VOZ = ("tts", "grabacion")
 POSICIONES_SUBTITULO = ("top", "center", "bottom", "two_thirds_bottom", "custom")

@@ -76,6 +76,19 @@ const TEXTOS = {
     diario: 'Generar automáticamente cada día', diario_p: 'La PC debe estar encendida a esa hora.',
     hora: 'Hora', solo_windows: 'Disponible solo en Windows.', programado: 'Programado todos los días a las {h}', desprogramado: 'Generación automática desactivada',
     carpeta: 'Carpeta de videos', abrir_carpeta: 'Abrir carpeta', actualizaciones: 'Actualizaciones', ver_github: 'Ver en GitHub',
+    version: 'Versión {v}', act_titulo: 'Actualizaciones', act_buscar: 'Buscar actualizaciones', act_buscando: 'Buscando…',
+    act_al_dia: 'Tienes la última versión ({v}).', act_nueva: 'Nueva versión disponible: {v}', act_ahora: 'Actualizar ahora',
+    act_rapida: 'Actualización rápida · {mb} MB', act_completa: 'Actualización completa · {mb} MB',
+    act_nota: 'Tus canales, videos y claves no se tocan. El panel se cerrará y volverá a abrirse solo.',
+    act_fuente: 'Estás usando la versión de código. Descarga la versión nueva desde GitHub.', act_ver_github: 'Abrir GitHub',
+    act_sin_versiones: 'Todavía no hay versiones publicadas en GitHub.', act_sin_conexion: 'No se pudo conectar con GitHub. Revisa tu internet.',
+    act_descargando: 'Descargando actualización… {p}%', act_verificando: 'Verificando archivo…', act_preparando: 'Preparando…',
+    act_reiniciando: 'Instalando y reiniciando… esta página se recargará sola.', act_error: 'La actualización falló: {m}', act_listo: '¡Actualizado a la versión {v}!',
+    celular_titulo: 'Acceso desde el celular', celular_p: 'Abre el panel desde el celular conectado al mismo Wi-Fi, protegido con PIN.',
+    celular_dir: 'Dirección: {u}', celular_pin: 'PIN: {p}', celular_reiniciar: 'Reinicia el panel para aplicar el cambio.', reiniciar: 'Reiniciar panel',
+    reinicio_manual: 'Cierra el panel y vuelve a abrirlo (PANEL_CELULAR.bat para el celular).', reiniciando: 'Reiniciando el panel…',
+    cerrar_panel: 'Cerrar panel', cerrar_conf: '¿Cerrar el panel? Para volver, abre TirsoGeneraDinero otra vez.', panel_cerrado: 'Panel cerrado',
+    panel_cerrado_p: 'Ya puedes cerrar esta pestaña. Para volver, abre TirsoGeneraDinero.', datos_en: 'Tus datos: {d}',
     error: 'Algo salió mal: {m}', cargando: 'Cargando…'
   },
   en: {
@@ -145,6 +158,19 @@ const TEXTOS = {
     diario: 'Generate automatically every day', diario_p: 'The PC must be on at that time.',
     hora: 'Time', solo_windows: 'Only available on Windows.', programado: 'Scheduled every day at {h}', desprogramado: 'Automatic generation turned off',
     carpeta: 'Video folder', abrir_carpeta: 'Open folder', actualizaciones: 'Updates', ver_github: 'View on GitHub',
+    version: 'Version {v}', act_titulo: 'Updates', act_buscar: 'Check for updates', act_buscando: 'Checking…',
+    act_al_dia: 'You have the latest version ({v}).', act_nueva: 'New version available: {v}', act_ahora: 'Update now',
+    act_rapida: 'Quick update · {mb} MB', act_completa: 'Full update · {mb} MB',
+    act_nota: "Your channels, videos and keys are not touched. The panel will close and reopen by itself.",
+    act_fuente: 'You are running the source version. Download the new version from GitHub.', act_ver_github: 'Open GitHub',
+    act_sin_versiones: 'No versions published on GitHub yet.', act_sin_conexion: "Couldn't reach GitHub. Check your internet.",
+    act_descargando: 'Downloading update… {p}%', act_verificando: 'Verifying file…', act_preparando: 'Preparing…',
+    act_reiniciando: 'Installing and restarting… this page will reload by itself.', act_error: 'Update failed: {m}', act_listo: 'Updated to version {v}!',
+    celular_titulo: 'Phone access', celular_p: 'Open the panel from your phone on the same Wi-Fi, protected with a PIN.',
+    celular_dir: 'Address: {u}', celular_pin: 'PIN: {p}', celular_reiniciar: 'Restart the panel to apply the change.', reiniciar: 'Restart panel',
+    reinicio_manual: 'Close the panel and open it again (PANEL_CELULAR.bat for phone access).', reiniciando: 'Restarting the panel…',
+    cerrar_panel: 'Close panel', cerrar_conf: 'Close the panel? To come back, open TirsoGeneraDinero again.', panel_cerrado: 'Panel closed',
+    panel_cerrado_p: 'You can close this tab now. To come back, open TirsoGeneraDinero.', datos_en: 'Your data: {d}',
     error: 'Something went wrong: {m}', cargando: 'Loading…'
   }
 };
@@ -158,6 +184,7 @@ const S = {
   subir: { sel: null },
   canales: { sel: null, edicion: null, lista: [], sugerencias: null },
   ajustes: null,
+  actualizacion: null,
   sondeo: null
 };
 
@@ -223,7 +250,9 @@ const ICONOS = {
   luna: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
   atras: '<path d="M15 18l-6-6 6-6"/>',
-  basura: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+  basura: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  salir: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  descargar: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'
 };
 const icono = (n, tam) => '<svg width="' + (tam || 20) + '" height="' + (tam || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[n] + '</svg>';
 const COLORES_CANAL = ['#3DDC84', '#FFB547', '#7CC4FF', '#FF8FC7', '#C4A7FF', '#FFE066'];
@@ -251,7 +280,8 @@ function pintarLateral() {
       '<div class="segmentado"><button data-accion="idioma" data-valor="es" aria-pressed="' + (S.idioma === 'es') + '">Español</button><button data-accion="idioma" data-valor="en" aria-pressed="' + (S.idioma === 'en') + '">English</button></div>' +
       '<div class="segmentado"><button data-accion="tema" data-valor="light" aria-pressed="' + (S.tema === 'light') + '">' + icono('sol', 16) + t('claro') + '</button><button data-accion="tema" data-valor="dark" aria-pressed="' + (S.tema === 'dark') + '">' + icono('luna', 16) + t('oscuro') + '</button></div>' +
     '</div>' +
-    '<div class="estado-pc"><span class="punto' + (listo ? '' : ' naranja') + '"></span>' + t(listo ? 'pc_lista' : 'pc_faltan') + '</div>';
+    '<div class="estado-pc"><span class="punto' + (listo ? '' : ' naranja') + '"></span>' + t(listo ? 'pc_lista' : 'pc_faltan') + '</div>' +
+    '<button class="nav preferencias" data-accion="salir" style="color:var(--tenue);font-size:14px">' + icono('salir', 18) + '<span class="etq">' + t('cerrar_panel') + '</span></button>';
 }
 
 // ---------------------------------------------------------------------------
@@ -462,6 +492,61 @@ async function paginaCanales() {
     '</aside></div>';
 }
 
+function tarjetaCelular(a) {
+  const c = a.celular || {};
+  return '<section class="tarjeta col"><div class="fila entre"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('celular_titulo') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('celular_p') + '</p></div>' +
+    '<button class="interruptor" role="switch" aria-label="' + t('celular_titulo') + '" aria-checked="' + !!c.activo + '" data-accion="celular"></button></div>' +
+    (c.activo && c.en_uso ? '<div class="fila"><span class="chip verde">' + t('celular_dir', { u: e(c.url) }) + '</span>' + (c.pin ? '<span class="chip verde">' + t('celular_pin', { p: e(c.pin) }) + '</span>' : '') + '</div>' : '') +
+    (!!c.activo !== !!c.en_uso ? '<div class="fila"><span class="chip naranja">' + t('celular_reiniciar') + '</span><button class="btn chico" data-accion="reiniciar">' + t('reiniciar') + '</button></div>' : '') +
+    '</section>';
+}
+
+function tarjetaActualizacion(a) {
+  const u = S.actualizacion;
+  let cuerpo = '';
+  if (u === 'buscando') cuerpo = '<div class="fila"><span class="girando"></span>' + t('act_buscando') + '</div>';
+  else if (u && u.fase) {
+    const textos = { descargando: t('act_descargando', { p: u.progreso || 0 }), verificando: t('act_verificando'), preparando: t('act_preparando'), reiniciando: t('act_reiniciando'), error: t('act_error', { m: u.mensaje }) };
+    cuerpo = '<div class="col"><div class="fila">' + (u.fase === 'error' ? '' : '<span class="girando"></span>') + '<strong>' + e(textos[u.fase] || u.fase) + '</strong></div>' +
+      (u.fase === 'descargando' ? '<div class="barra" style="height:10px"><div style="width:' + (u.progreso || 0) + '%;background:var(--verde)"></div></div>' : '') + '</div>';
+  } else if (u && u.ok === false) {
+    cuerpo = '<div><span class="chip naranja">' + t(u.mensaje === 'sin_versiones' ? 'act_sin_versiones' : 'act_sin_conexion') + '</span></div>';
+  } else if (u && u.hay_nueva) {
+    const plan = u.plan || {}, mb = Math.max(1, Math.round((plan.tamano || 0) / 1048576));
+    cuerpo = '<div class="col"><span class="chip verde" style="align-self:flex-start">' + t('act_nueva', { v: e(u.ultima) }) + '</span>' +
+      (u.notas ? '<div class="registro" style="max-height:140px;font-family:inherit">' + e(u.notas) + '</div>' : '') +
+      (u.instalado && plan.tipo ? '<div class="subtitulo">' + t(plan.tipo === 'rapida' ? 'act_rapida' : 'act_completa', { mb: mb }) + ' · ' + t('act_nota') + '</div>' +
+        '<div><button class="btn primario" data-accion="actualizar">' + icono('descargar', 18) + t('act_ahora') + '</button></div>'
+        : '<div class="subtitulo">' + t('act_fuente') + '</div><div><a class="btn" href="' + e(u.pagina) + '" target="_blank" rel="noopener">' + t('act_ver_github') + '</a></div>') + '</div>';
+  } else if (u) cuerpo = '<div><span class="chip verde">' + t('act_al_dia', { v: e(u.actual) }) + '</span></div>';
+  return '<section class="tarjeta col"><div class="fila entre"><div><h2 style="font-size:18px">' + t('act_titulo') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('version', { v: e(a.version) }) + ' · ' + t('datos_en', { d: e(a.datos) }) + '</p></div>' +
+    '<button class="btn" data-accion="buscar-actualizacion"' + (u === 'buscando' || (u && u.fase && u.fase !== 'error') ? ' disabled' : '') + '>' + t('act_buscar') + '</button></div>' + cuerpo + '</section>';
+}
+
+async function seguirActualizacion(versionAnterior) {
+  let caido = false;
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1500));
+    try {
+      const est = await api('/api/actualizacion/estado');
+      S.actualizacion = est;
+      if (S.ruta === 'ajustes') await render();
+      if (est.fase === 'error') return;
+    } catch (err) {
+      caido = true;
+      S.actualizacion = { fase: 'reiniciando' };
+      if (S.ruta === 'ajustes') { try { await render(); } catch (e2) { /* servidor reiniciando */ } }
+    }
+    if (caido) {
+      try {
+        const v = await api('/api/version');
+        if (v.version && v.version !== versionAnterior) { aviso(t('act_listo', { v: v.version })); setTimeout(() => location.reload(), 1200); return; }
+        if (v.version) { location.reload(); return; }
+      } catch (err) { /* sigue esperando */ }
+    }
+  }
+}
+
 async function paginaAjustes() {
   const a = S.ajustes = await api('/api/ajustes');
   const fila = (id, titulo, clave, enlace) =>
@@ -486,9 +571,10 @@ async function paginaAjustes() {
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
       '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
       '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
+    tarjetaCelular(a) + tarjetaActualizacion(a) +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('carpeta') + '</h2><p class="subtitulo" style="margin:6px 0 0;word-break:break-all">' + e(a.carpeta_salida) + '</p></div>' +
       (a.windows ? '<button class="btn" data-accion="abrir-carpeta">' + t('abrir_carpeta') + '</button>' : '') +
-      '<a class="btn" href="' + e(a.repo) + '" target="_blank" rel="noopener">' + t('actualizaciones') + ': ' + t('ver_github') + '</a></section>';
+      '</section>';
 }
 
 // ---------------------------------------------------------------------------
@@ -512,6 +598,13 @@ async function render() {
 }
 
 async function refrescar() { await cargarEstado(); await render(); }
+
+async function esperarRegreso() {
+  await new Promise((r) => setTimeout(r, 2500));
+  for (let i = 0; i < 60; i++) {
+    try { await api('/api/version'); location.reload(); return; } catch (err) { await new Promise((r) => setTimeout(r, 1500)); }
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Acciones
@@ -685,7 +778,31 @@ const ACCIONES = {
     try { const r = await api('/api/ajustes/programacion', { method: 'PUT', json: { activa: activa, hora: $('#hora').value || '07:30' } }); aviso(r.activa ? t('programado', { h: r.hora || $('#hora').value }) : t('desprogramado')); render(); }
     catch (err) { fallo(err); }
   },
-  'abrir-carpeta': () => api('/api/abrir-carpeta', { method: 'POST' }).catch(fallo)
+  'abrir-carpeta': () => api('/api/abrir-carpeta', { method: 'POST' }).catch(fallo),
+  async 'buscar-actualizacion'() {
+    S.actualizacion = 'buscando'; await render();
+    try { S.actualizacion = await api('/api/actualizacion'); } catch (err) { S.actualizacion = { ok: false, mensaje: err.message }; }
+    await render();
+  },
+  async actualizar() {
+    const anterior = S.ajustes && S.ajustes.version;
+    try { await api('/api/actualizacion', { method: 'POST' }); S.actualizacion = { fase: 'descargando', progreso: 0 }; await render(); seguirActualizacion(anterior); }
+    catch (err) { fallo(err); }
+  },
+  async celular(el) {
+    const activo = el.getAttribute('aria-checked') !== 'true';
+    try { await api('/api/ajustes/celular', { method: 'PUT', json: { activo: activo } }); await render(); } catch (err) { fallo(err); }
+  },
+  async reiniciar() {
+    try { await api('/api/reiniciar', { method: 'POST' }); aviso(t('reiniciando')); esperarRegreso(); }
+    catch (err) { if (err.message === 'reinicio_manual') aviso(t('reinicio_manual'), 'error'); else fallo(err); }
+  },
+  async salir() {
+    if (!confirm(t('cerrar_conf'))) return;
+    try { await api('/api/salir', { method: 'POST' }); } catch (err) { /* ya se cerró */ }
+    clearTimeout(S.sondeo);
+    document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px"><div class="tarjeta vacio"><h2>' + t('panel_cerrado') + '</h2><p>' + t('panel_cerrado_p') + '</p></div></main>';
+  }
 };
 
 document.addEventListener('click', (ev) => {

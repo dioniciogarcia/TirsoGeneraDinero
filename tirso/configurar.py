@@ -18,9 +18,9 @@ import tomllib
 
 import requests
 
-from tirso.perfiles import RAIZ_PROYECTO
+from tirso.perfiles import RAIZ_PROYECTO, raiz_ejecucion
 
-CONFIG = RAIZ_PROYECTO / "config.toml"
+CONFIG = raiz_ejecucion() / "config.toml"
 EJEMPLO = RAIZ_PROYECTO / "config.example.toml"
 
 
@@ -101,6 +101,7 @@ def buscar_chat_id(token: str) -> str:
 def main() -> int:
     print("=== Configuración de TirsoGeneraDinero ===\n")
     if not CONFIG.exists():
+        CONFIG.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(EJEMPLO, CONFIG)
         print("✓ Se creó config.toml\n")
 

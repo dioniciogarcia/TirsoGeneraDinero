@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import secrets
 import socket
 import threading
 import webbrowser
@@ -28,16 +27,23 @@ def main(argv: list[str] | None = None) -> int:
 
     import uvicorn
 
-    from tirso.panel.servidor import crear_app
+    from tirso.panel import servidor
 
-    host = "0.0.0.0" if args.celular else "127.0.0.1"
-    pin = f"{secrets.randbelow(10**6):06d}" if args.celular else ""
+    preferencias = servidor.leer_preferencias()
+    if args.celular and not preferencias.get("pin"):
+        preferencias = servidor.guardar_preferencias({})
+    celular = args.celular or bool(preferencias.get("celular"))
+    if celular and not preferencias.get("pin"):
+        preferencias = servidor.guardar_preferencias({})
+    host = "0.0.0.0" if celular else "127.0.0.1"
+    pin = preferencias.get("pin", "") if celular else ""
+    servidor.PUERTO = args.puerto
     url = f"http://127.0.0.1:{args.puerto}"
 
     print("=" * 56)
     print("  TirsoGeneraDinero — Panel")
     print(f"  En esta PC:      {url}")
-    if args.celular:
+    if celular:
         print(f"  En el celular:   http://{ip_local()}:{args.puerto}")
         print(f"  PIN:             {pin}")
         print("  (el celular debe estar en el mismo Wi-Fi)")
@@ -46,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.sin_navegador:
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
-    uvicorn.run(crear_app(pin=pin), host=host, port=args.puerto, log_level="warning")
+    uvicorn.run(servidor.crear_app(pin=pin), host=host, port=args.puerto, log_level="warning")
     return 0
 
 
