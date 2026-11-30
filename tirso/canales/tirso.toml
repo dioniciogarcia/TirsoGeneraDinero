@@ -1,0 +1,54 @@
+# Perfil del canal de Tirso.
+# Cambia los textos entre comillas y guarda. Cada canal es un archivo en esta
+# carpeta; el nombre del archivo (sin .toml) es el id del canal.
+
+[canal]
+nombre = "Canal de Tirso"
+nicho = "curiosidades y datos sorprendentes del mundo, la ciencia y la vida diaria"
+idioma = "es"
+activo = true
+videos_por_dia = 3
+
+[voz]
+# "grabacion" = tú grabas el guion con el celular (recomendado: voz real, canal único)
+# "tts"       = voz automática gratuita de Microsoft Edge
+modo = "grabacion"
+# Solo se usa si modo = "tts". Voces bolivianas: es-BO-MarceloNeural-Male, es-BO-SofiaNeural-Female
+nombre = "es-BO-MarceloNeural-Male"
+velocidad = 1.1
+
+[guion]
+parrafos = 1
+instrucciones = """
+Escribe en español latino neutro, tono cercano y entusiasta, frases cortas.
+Empieza con una pregunta o dato que enganche en los primeros 3 segundos.
+Solo usa datos verificables; si algo es dudoso, no lo incluyas.
+Duración para leer en voz alta: entre 35 y 50 segundos.
+Termina invitando a seguir el canal para más curiosidades.
+"""
+
+[video]
+fuente = "pexels"
+formato = "9:16"
+duracion_clip = 3
+transicion = "fade-in"
+
+[subtitulos]
+activados = true
+fuente = "BeVietnamPro-Bold.ttf"
+tamano = 70
+color = "#FFFFFF"
+color_borde = "#000000"
+grosor_borde = 2.5
+posicion = "two_thirds_bottom"
+modo = "word_by_word"
+animacion = "pop_spring"
+
+[musica]
+# Pon canciones libres de derechos en tirso/musica/tirso/ (ver tirso/musica/LEEME.txt).
+activada = true
+volumen = 0.15
+
+[publicacion]
+hashtags_fijos = ["#curiosidades", "#sabiasque", "#shorts"]
+firma = "Sígueme para una curiosidad nueva cada día 🧠"

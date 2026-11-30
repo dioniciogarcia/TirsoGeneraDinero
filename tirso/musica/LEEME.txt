@@ -1,0 +1,18 @@
+MÚSICA DE FONDO POR CANAL
+=========================
+
+Se borró la música que traía el proyecto original porque venía de videos de
+YouTube y podía causar reclamos de derechos de autor (Content ID), que quitan
+la monetización.
+
+Cómo agregar música segura:
+1. Entra a YouTube Studio → Biblioteca de audio (menú de la izquierda).
+2. Filtra por "Atribución no requerida" y descarga canciones (MP3).
+3. Crea una carpeta con el id del canal dentro de esta carpeta y pon ahí las
+   canciones. Ejemplo:
+       tirso/musica/tirso/cancion1.mp3
+       tirso/musica/ege/otra.mp3
+4. Cada video elige una canción al azar de la carpeta de su canal.
+   Si la carpeta está vacía, el video sale sin música.
+
+Usar música distinta en cada canal ayuda a que cada uno tenga su propio estilo.

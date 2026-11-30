@@ -1,0 +1,17 @@
+# Un tema por línea. Las líneas que empiezan con # se ignoran.
+# El programa usa los temas en orden y nunca repite uno ya usado (ni uno muy parecido).
+Por qué los flamencos son rosados
+El animal que puede sobrevivir en el espacio: el tardígrado
+Por qué el cielo es azul y los atardeceres naranjas
+Cuánto pesa realmente una nube
+Por qué la miel nunca se echa a perder
+El origen del símbolo de pausa y play
+Por qué bostezamos y por qué es contagioso
+El metal que se derrite en la mano: el galio
+Por qué los gatos ronronean
+Cuántos rayos caen en la Tierra cada segundo
+Por qué el Salar de Uyuni parece un espejo
+Qué pasaría si la Luna desapareciera
+Por qué los pulpos tienen tres corazones
+El sonido más fuerte jamás registrado: el volcán Krakatoa
+Por qué cortar cebolla nos hace llorar

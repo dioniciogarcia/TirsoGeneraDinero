@@ -1,0 +1,47 @@
+# Perfil del canal de Ege (desactivado hasta que Ege lo configure).
+# Para activarlo: cambia activo = true y ajusta el nicho y los temas.
+
+[canal]
+nombre = "Canal de Ege"
+nicho = "historia contada en menos de un minuto: hechos, personajes y misterios"
+idioma = "es"
+activo = false
+videos_por_dia = 3
+
+[voz]
+modo = "grabacion"
+nombre = "es-MX-JorgeNeural-Male"
+velocidad = 1.0
+
+[guion]
+parrafos = 1
+instrucciones = """
+Narra como una historia con suspenso: contexto, giro y cierre sorprendente.
+Usa fechas y nombres reales y verificables. Nada inventado.
+Duración para leer en voz alta: entre 40 y 55 segundos.
+"""
+
+[video]
+fuente = "pexels"
+formato = "9:16"
+duracion_clip = 4
+transicion = "zoom-in"
+
+[subtitulos]
+activados = true
+fuente = "UTM Kabel KT.ttf"
+tamano = 64
+color = "#FFD54A"
+color_borde = "#1A1A1A"
+grosor_borde = 2
+posicion = "bottom"
+modo = "sentence"
+animacion = "none"
+
+[musica]
+activada = true
+volumen = 0.12
+
+[publicacion]
+hashtags_fijos = ["#historia", "#shorts"]
+firma = "Una historia nueva cada día. ¡Sígueme! 📜"
