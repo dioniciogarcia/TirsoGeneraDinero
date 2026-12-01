@@ -60,6 +60,16 @@ def armar(director: dict, palabras: list[dict], duracion: float, imagenes: dict,
                            "en": palabras[k]["ini"] if k is not None else e["ini"] + 0.3 * (len(iconos) + 1)})
         if e.get("tipo") == "iconos":
             e["iconos"] = iconos
+        if e.get("tipo") == "comparacion":
+            if e.get("izquierda") in imagenes and e.get("derecha") in imagenes:
+                e["izquierda"], e["derecha"] = imagenes[e["izquierda"]], imagenes[e["derecha"]]
+            else:
+                e["tipo"] = "texto"
+                e["texto"] = " / ".join(e.get("etiquetas") or [])
+        if e.get("tipo") == "lista":
+            for n, it in enumerate(e.get("items", [])):
+                k = buscar(palabras, it.get("palabra", ""), i) if it.get("palabra") else None
+                it["en"] = palabras[k]["ini"] if k is not None else e["ini"] + 0.6 * (n + 1)
         if isinstance(e.get("capa"), dict):
             capa = dict(e["capa"])
             if capa.get("objeto") in imagenes:
@@ -92,6 +102,10 @@ def armar(director: dict, palabras: list[dict], duracion: float, imagenes: dict,
             sonidos.append({"en": it["en"], "archivo": "sfx/pop.mp3", "volumen": 0.35})
         if e.get("numero"):
             sonidos.append({"en": e["ini"] + 0.15, "archivo": "sfx/tic.mp3", "volumen": 0.3})
+        for it in e.get("items", []) if e.get("tipo") == "lista" else []:
+            sonidos.append({"en": it["en"], "archivo": "sfx/pop.mp3", "volumen": 0.3})
+        if e.get("tipo") == "impacto":
+            sonidos.append({"en": e["ini"] + 0.05, "archivo": "sfx/whoosh.mp3", "volumen": 0.45})
         if e.get("enfasis_en"):
             sonidos.append({"en": e["enfasis_en"], "archivo": "sfx/pop.mp3", "volumen": 0.22})
         if e.get("etiqueta"):

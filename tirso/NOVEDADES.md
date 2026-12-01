@@ -1,5 +1,12 @@
 # Novedades / What's new
 
+## 1.6.0
+- **Animación 2D (nuevo, viene por defecto en el motor Estudio):** colores planos, contornos gruesos, rayos que giran, objetos que rebotan, giran, tiemblan, laten, cruzan o caen, y subtítulos tipo karaoke. El 3D sigue disponible (Canales → Animación).
+- **Escenas nuevas (2D y 3D):** comparación con "VS", lista con palomitas que aparecen al decirlas, gráfico de barras con números del guion, y palabras gigantes que golpean la pantalla.
+- **Tiempo estimado:** en Inicio y en cada canal ves cuánto va a tardar; mientras genera, ves el tiempo transcurrido, lo que falta y una barra de progreso. El programa mide cada video y se ajusta a la velocidad de tu PC.
+- **Acceso desde cualquier lugar:** en Ajustes, un interruptor crea un enlace seguro (túnel gratis de Cloudflare) para abrir el panel desde el celular fuera de casa, con un PIN de 8 dígitos que se bloquea tras 5 intentos. La primera vez descarga cloudflared (unos 50 MB).
+- **ElevenLabs:** voces premium por canal (por ejemplo «Jaider»), con el tiempo exacto de cada palabra para los subtítulos. Funciona con los dos motores.
+
 ## 1.5.0
 - **Arreglado:** «response was cut off at the output token limit» con Groq. El modelo gastaba su espacio pensando; ahora piensa breve, tiene más espacio y, si aun así se corta, se reintenta una vez.
 - **Ideas virales (nueva página):** la IA mira lo que está pegando hoy (Google Trends, lo más leído de Wikipedia, Reddit y, con clave gratis, los Shorts de tu nicho con muchas más vistas que suscriptores) y propone temas con un dato sorprendente, puntuados por sorpresa, curiosidad y ganas de compartir. Un clic los agrega a tus temas.

@@ -217,3 +217,29 @@ def test_lanzador_panel_viejo_sin_carpeta():
     from tirso import lanzador
 
     assert not lanzador.es_mismo_panel({"version": "1.2.0"}, Path("."))
+
+
+def test_tunel_exige_pin_y_bloquea():
+    from tirso.panel import remoto
+
+    remoto.TUNEL.pin = "12345678"
+    remoto.TUNEL.fallos.clear()
+    try:
+        cliente = TestClient(servidor.crear_app())
+        afuera = {"cf-ray": "x", "cf-connecting-ip": "8.8.8.8"}
+        assert cliente.get("/api/estado", headers=afuera).status_code == 401
+        assert cliente.get("/api/remoto", headers=afuera).status_code in (401, 403)
+        for _ in range(5):
+            r = cliente.post("/pin", data={"pin": "00000000"}, headers=afuera, follow_redirects=False)
+            assert "error" in r.headers["location"]
+        r = cliente.post("/pin", data={"pin": "12345678"}, headers=afuera, follow_redirects=False)
+        assert "bloqueado" in r.headers["location"]  # bloqueado aunque el PIN sea correcto
+        remoto.TUNEL.fallos.clear()
+        r = cliente.post("/pin", data={"pin": "12345678"}, headers={**afuera, "cf-connecting-ip": "1.1.1.1"}, follow_redirects=False)
+        assert r.headers["location"] == "/" and "tirso_remoto" in r.headers.get("set-cookie", "")
+        cliente.cookies.set("tirso_remoto", "12345678")
+        assert cliente.get("/api/estado", headers=afuera).status_code == 200
+        assert cliente.post("/api/salir", headers=afuera).status_code == 403  # nada de apagar la PC desde afuera
+    finally:
+        remoto.TUNEL.pin = ""
+        remoto.TUNEL.fallos.clear()

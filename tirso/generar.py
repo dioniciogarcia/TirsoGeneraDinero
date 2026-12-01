@@ -16,6 +16,7 @@ el video desde el celular.
 from __future__ import annotations
 
 import argparse
+import time
 import difflib
 import json
 import os
@@ -427,8 +428,17 @@ def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
         guion_final = guion
     else:
         musica = preparar_musica(perfil, azar)
+        audio_mpt = audio
+        if not audio and perfil.voz_proveedor == "elevenlabs" and perfil.modo_voz == "tts":
+            from tirso import estudio
+            from tirso.estudio import voz as voz_estudio
+
+            audio_mpt = str(voz_estudio.voz_elevenlabs(guion, estudio.ajustes_imagenes().get("elevenlabs_clave", ""),
+                                                       perfil.voz_elevenlabs, _subcarpeta(carpeta, "elevenlabs"),
+                                                       perfil.idioma,
+                                                       perfil.velocidad_voz)[0])
         resultado = ejecutar_mpt(construir_argumentos(
-            perfil, tema, guion=guion, audio=audio, musica=musica,
+            perfil, tema, guion=guion, audio=audio_mpt, musica=musica,
         ))
         videos = resultado.get("videos") or []
         if not videos:
@@ -482,8 +492,11 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
         return []
 
     hechos: list[Path] = []
+    from tirso import tiempos
+
     for tema in temas:
-        print(f"  → {perfil.nombre}: «{tema}»")
+        print(f"  → {perfil.nombre}: «{tema}» (tiempo estimado {tiempos.texto(tiempos.estimar(perfil)['por_video'])})")
+        inicio = time.monotonic()
         carpeta = nueva_carpeta(perfil, tema, datetime.now())
         try:
             if perfil.modo_voz == "grabacion":
@@ -505,8 +518,9 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
                     avisar.texto(f"🎙 {perfil.nombre}: nuevo guion para grabar\n\n"
                                  f"TEMA: {tema}\n\n{guion}")
             else:
-                terminar_video(perfil, carpeta, tema, "", "", azar)
-                print(f"    ✓ Video listo: {carpeta}")
+                video = terminar_video(perfil, carpeta, tema, "", "", azar)
+                tiempos.registrar(perfil, time.monotonic() - inicio, duracion_de(video, perfil))
+                print(f"    ✓ Video listo en {tiempos.texto(time.monotonic() - inicio)}: {carpeta}")
                 if avisar:
                     avisar.paquete(carpeta)
             hechos.append(carpeta)
@@ -515,6 +529,22 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
             ERRORES.append(str(exc))
             shutil.rmtree(carpeta, ignore_errors=True)
     return hechos
+
+
+def _subcarpeta(carpeta: Path, nombre: str) -> Path:
+    destino = carpeta / nombre
+    destino.mkdir(parents=True, exist_ok=True)
+    return destino
+
+
+def duracion_de(video: Path, perfil: Perfil) -> float:
+    """Duración real del video (para medir la velocidad de la PC)."""
+    try:
+        import imageio_ffmpeg
+
+        return float(imageio_ffmpeg.count_frames_and_secs(str(video))[1])
+    except Exception:
+        return float(perfil.duracion)
 
 
 def buscar_voz(carpeta: Path) -> Path | None:

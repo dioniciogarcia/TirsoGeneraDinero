@@ -17,7 +17,7 @@ const TEXTOS = {
     drive_conectado: 'Conectado: {p} · bot @{b}', drive_canales: 'Canales: {c}', drive_canal_defecto: 'Canal por defecto', drive_auto: 'Guardar cada video nuevo automáticamente',
     drive_auto_p: 'Si el nombre de un canal de TirsoDrive coincide con el de un canal de video (por ejemplo "Tirso"), se usa ese; si no, el de por defecto.',
     drive_guardado: 'Guardado en TirsoDrive', drive_guardar: 'Guardar en TirsoDrive', drive_subiendo: 'Subiendo a TirsoDrive…', drive_solo_pc: 'Solo se puede cargar desde la PC.',
-    nav_inicio: 'Inicio', nav_ideas: 'Ideas virales', ideas_titulo: 'Ideas virales', ideas_sub: 'La IA mira lo que está pegando hoy (Google Trends, Wikipedia, Reddit y YouTube) y propone temas con un dato sorprendente, puntuados para tu canal.', ideas_buscar: 'Buscar ideas nuevas', ideas_vacio: 'Todavía no hay ideas para este canal. Pulsa «Buscar ideas nuevas».', ideas_agregar: '+ Agregar a temas', ideas_agregada: 'En la lista de temas', ideas_descartar: 'Descartar', ideas_gancho: 'Gancho', ideas_dato: 'Dato clave', ideas_porque: 'Por qué funciona', ideas_yt: 'Tip: con una clave gratis de YouTube (Ajustes) también verás qué Shorts de tu nicho están explotando y cuántas vistas tienen tus videos.', rend_titulo: 'Tus videos con más vistas', rend_vacio: 'Cuando publiques y pegues el link de cada video, aquí verás sus vistas.', rend_actualizar: 'Actualizar vistas', vistas: 'vistas', youtube_t: 'YouTube Data API · ideas y vistas (opcional)', nav_grabar: 'Grabar voz', nav_subir: 'Listo para subir', nav_canales: 'Canales', nav_ajustes: 'Ajustes',
+    nav_inicio: 'Inicio', prov_voz: 'Servicio de voz', prov_edge: 'Edge (gratis)', prov_eleven: 'ElevenLabs', eleven_voz: 'Voz de ElevenLabs', eleven_sin: 'Agrega tu clave de ElevenLabs en Ajustes y, en elevenlabs.io, añade las voces que quieras (por ejemplo «Jaider») a «My Voices».', eleven_t: 'ElevenLabs · voces premium (plan gratis sin uso comercial)', est_total: 'Tiempo estimado: {t} ({n} videos, unos {v} cada uno)', est_uno: 'Tiempo estimado por video: {t}', est_aprox: ' · aproximado; se ajusta solo a tu PC después de 2 videos', transcurrido: 'Transcurrido {t}', quedan: 'quedan {t}', casi: 'ya casi', remoto_t: 'Acceso desde cualquier lugar (internet)', remoto_p: 'Crea un enlace seguro (túnel gratis de Cloudflare) para abrir el panel desde el celular aunque no estés en casa. La PC debe quedar encendida con el programa abierto. El enlace cambia cada vez y pide un PIN de 8 dígitos.', remoto_url: 'Enlace', remoto_pin: 'PIN', remoto_aviso: 'Apágalo cuando no lo uses. Tras 5 PIN incorrectos se bloquea 15 minutos.', remoto_abriendo: 'Abriendo el túnel…', copiar: 'Copiar', copiado: 'Copiado', estilo_vis: 'Animación', estilo_2d: '2D caricatura', estilo_2d_p: 'Colores planos, rebotes, listas, comparaciones y palabras que golpean', estilo_3d: '3D', estilo_3d_p: 'Ilustraciones con luz, brillo y profundidad', nav_ideas: 'Ideas virales', ideas_titulo: 'Ideas virales', ideas_sub: 'La IA mira lo que está pegando hoy (Google Trends, Wikipedia, Reddit y YouTube) y propone temas con un dato sorprendente, puntuados para tu canal.', ideas_buscar: 'Buscar ideas nuevas', ideas_vacio: 'Todavía no hay ideas para este canal. Pulsa «Buscar ideas nuevas».', ideas_agregar: '+ Agregar a temas', ideas_agregada: 'En la lista de temas', ideas_descartar: 'Descartar', ideas_gancho: 'Gancho', ideas_dato: 'Dato clave', ideas_porque: 'Por qué funciona', ideas_yt: 'Tip: con una clave gratis de YouTube (Ajustes) también verás qué Shorts de tu nicho están explotando y cuántas vistas tienen tus videos.', rend_titulo: 'Tus videos con más vistas', rend_vacio: 'Cuando publiques y pegues el link de cada video, aquí verás sus vistas.', rend_actualizar: 'Actualizar vistas', vistas: 'vistas', youtube_t: 'YouTube Data API · ideas y vistas (opcional)', nav_grabar: 'Grabar voz', nav_subir: 'Listo para subir', nav_canales: 'Canales', nav_ajustes: 'Ajustes',
     idioma: 'Idioma', tema: 'Tema', claro: 'Claro', oscuro: 'Oscuro',
     pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
     hola: 'Hola', hoy_titulo: 'Videos de hoy',
@@ -116,7 +116,7 @@ const TEXTOS = {
     drive_conectado: 'Connected: {p} · bot @{b}', drive_canales: 'Channels: {c}', drive_canal_defecto: 'Default channel', drive_auto: 'Save every new video automatically',
     drive_auto_p: 'If a TirsoDrive channel name matches a video channel (for example "Tirso"), that one is used; otherwise the default.',
     drive_guardado: 'Saved in TirsoDrive', drive_guardar: 'Save to TirsoDrive', drive_subiendo: 'Uploading to TirsoDrive…', drive_solo_pc: 'Can only be loaded from the PC.',
-    nav_inicio: 'Home', nav_ideas: 'Viral ideas', ideas_titulo: 'Viral ideas', ideas_sub: 'The AI looks at what is trending today (Google Trends, Wikipedia, Reddit and YouTube) and proposes topics with a surprising fact, scored for your channel.', ideas_buscar: 'Find new ideas', ideas_vacio: 'No ideas for this channel yet. Press “Find new ideas”.', ideas_agregar: '+ Add to topics', ideas_agregada: 'In the topic list', ideas_descartar: 'Dismiss', ideas_gancho: 'Hook', ideas_dato: 'Key fact', ideas_porque: 'Why it works', ideas_yt: 'Tip: with a free YouTube key (Settings) you will also see which Shorts in your niche are exploding and how many views your videos get.', rend_titulo: 'Your most viewed videos', rend_vacio: 'When you publish and paste each video link, you will see its views here.', rend_actualizar: 'Refresh views', vistas: 'views', youtube_t: 'YouTube Data API · ideas and views (optional)', nav_grabar: 'Record voice', nav_subir: 'Ready to upload', nav_canales: 'Channels', nav_ajustes: 'Settings',
+    nav_inicio: 'Home', prov_voz: 'Voice service', prov_edge: 'Edge (free)', prov_eleven: 'ElevenLabs', eleven_voz: 'ElevenLabs voice', eleven_sin: 'Add your ElevenLabs key in Settings and, on elevenlabs.io, add the voices you want (e.g. “Jaider”) to “My Voices”.', eleven_t: 'ElevenLabs · premium voices (free plan has no commercial use)', est_total: 'Estimated time: {t} ({n} videos, about {v} each)', est_uno: 'Estimated time per video: {t}', est_aprox: ' · approximate; it adapts to your PC after 2 videos', transcurrido: 'Elapsed {t}', quedan: '{t} left', casi: 'almost done', remoto_t: 'Access from anywhere (internet)', remoto_p: 'Creates a secure link (free Cloudflare tunnel) to open the panel from your phone even when you are away. The PC must stay on with the program open. The link changes each time and asks for an 8-digit PIN.', remoto_url: 'Link', remoto_pin: 'PIN', remoto_aviso: 'Turn it off when not in use. After 5 wrong PINs it locks for 15 minutes.', remoto_abriendo: 'Opening the tunnel…', copiar: 'Copy', copiado: 'Copied', estilo_vis: 'Animation', estilo_2d: '2D cartoon', estilo_2d_p: 'Flat colors, bounces, lists, comparisons and words that hit', estilo_3d: '3D', estilo_3d_p: 'Illustrations with light, glow and depth', nav_ideas: 'Viral ideas', ideas_titulo: 'Viral ideas', ideas_sub: 'The AI looks at what is trending today (Google Trends, Wikipedia, Reddit and YouTube) and proposes topics with a surprising fact, scored for your channel.', ideas_buscar: 'Find new ideas', ideas_vacio: 'No ideas for this channel yet. Press “Find new ideas”.', ideas_agregar: '+ Add to topics', ideas_agregada: 'In the topic list', ideas_descartar: 'Dismiss', ideas_gancho: 'Hook', ideas_dato: 'Key fact', ideas_porque: 'Why it works', ideas_yt: 'Tip: with a free YouTube key (Settings) you will also see which Shorts in your niche are exploding and how many views your videos get.', rend_titulo: 'Your most viewed videos', rend_vacio: 'When you publish and paste each video link, you will see its views here.', rend_actualizar: 'Refresh views', vistas: 'views', youtube_t: 'YouTube Data API · ideas and views (optional)', nav_grabar: 'Record voice', nav_subir: 'Ready to upload', nav_canales: 'Channels', nav_ajustes: 'Settings',
     idioma: 'Language', tema: 'Theme', claro: 'Light', oscuro: 'Dark',
     pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
     hola: 'Hi', hoy_titulo: "Today's videos",
@@ -328,6 +328,9 @@ function pintarTrabajo() {
     '<div class="fila entre"><div class="fila">' + (corriendo ? '<span class="girando" aria-hidden="true"></span>' : '<span class="punto' + (tr.estado === 'error' ? ' naranja' : '') + '"></span>') +
     '<strong>' + e(titulo) + '</strong></div>' +
     (corriendo ? '<button class="btn chico" data-accion="cancelar-trabajo">' + t('cancelar') + '</button>' : '<button class="btn chico" data-accion="cerrar-trabajo">' + t('cerrar') + '</button>') + '</div>' +
+    (tr.transcurrido !== undefined ? '<div class="subtitulo">⏱ ' + e(t('transcurrido', { t: reloj(tr.transcurrido) })) +
+      (corriendo && tr.estimado ? ' · ' + e(tr.estimado > tr.transcurrido ? t('quedan', { t: duracionTexto(tr.estimado - tr.transcurrido) }) : t('casi')) : '') + '</div>' +
+      (corriendo && tr.estimado ? '<div style="height:8px;border-radius:8px;background:var(--borde);overflow:hidden"><div style="height:100%;width:' + Math.min(97, 100 * tr.transcurrido / tr.estimado) + '%;background:var(--verde)"></div></div>' : '') : '') +
     '<div class="registro" id="registro">' + e((tr.lineas || []).join('\n') || t('trabajando')) + '</div></section>';
   const reg = $('#registro'); if (reg) reg.scrollTop = reg.scrollHeight;
 }
@@ -360,6 +363,21 @@ async function iniciarTrabajo(ruta, cuerpo) {
 // ---------------------------------------------------------------------------
 async function cargarEstado() { S.estado = await api('/api/estado'); }
 
+function duracionTexto(seg) {
+  const m = seg / 60;
+  if (m < 1) return S.idioma === 'en' ? 'under 1 min' : 'menos de 1 min';
+  if (m < 90) return '~' + Math.round(m) + ' min';
+  return '~' + (m / 60).toFixed(1).replace('.', S.idioma === 'en' ? '.' : ',') + ' h';
+}
+function reloj(seg) { seg = Math.max(0, Math.round(seg)); const m = Math.floor(seg / 60), s = seg % 60; return m + ':' + String(s).padStart(2, '0'); }
+function textoEstimacion(est) {
+  if (!est || !est.canales || !est.canales.length) return '';
+  const n = est.canales.reduce((a, c) => a + c.videos, 0);
+  const prom = est.total / Math.max(1, n);
+  const aprox = est.canales.some((c) => c.fuente === 'aproximado');
+  return '<div class="subtitulo" style="margin-top:8px">⏱ ' + e(n > 1 ? t('est_total', { t: duracionTexto(est.total), n: n, v: duracionTexto(prom) }) : t('est_uno', { t: duracionTexto(est.total) })) + (aprox ? e(t('est_aprox')) : '') + '</div>';
+}
+
 function paginaInicio() {
   const est = S.estado, c = est.contadores;
   const activos = est.canales.filter((x) => x.activo);
@@ -370,7 +388,7 @@ function paginaInicio() {
   let accion;
   if (!est.listo_para_generar) accion = '<div class="col" style="align-items:flex-start"><span class="chip naranja">' + t('faltan_claves') + '</span><a class="btn primario grande" href="#ajustes">' + t('ir_ajustes') + '</a></div>';
   else if (!activos.length) accion = '<a class="btn primario grande" href="#canales">' + t('sin_canales_activos') + '</a>';
-  else accion = '<button class="btn primario grande" data-accion="generar-hoy"' + (corriendo ? ' disabled' : '') + '>' + icono('play') + t('hoy_boton') + '</button>';
+  else accion = '<div class="col" style="align-items:flex-start"><button class="btn primario grande" data-accion="generar-hoy"' + (corriendo ? ' disabled' : '') + '>' + icono('play') + t('hoy_boton') + '</button>' + textoEstimacion(S.estimacion) + '</div>';
   return '<div class="encabezado"><div><div class="subtitulo">' + e(fecha) + '</div><h1>' + t('hola') + '</h1></div></div>' +
     '<section class="tarjeta hero"><div class="texto"><h2>' + t('hoy_titulo') + '</h2><p>' + t('hoy_texto') + '</p></div>' + accion + '</section>' +
     '<section class="rejilla r4 pasos">' +
@@ -469,6 +487,9 @@ const POSICIONES = { top: '12%', center: '45%', two_thirds_bottom: '62%', bottom
 async function paginaCanales() {
   const lista = await api('/api/canales');
   lista.sort((a, b) => (b.activo - a.activo));
+  const elegido = (S.canales.edicion && S.canales.edicion.id) || S.canales.sel || (lista[0] && lista[0].id);
+  try { if (elegido) { const est = await api('/api/estimacion?canal=' + encodeURIComponent(elegido)); S.estimacionCanal = est.canales[0]; } } catch (err) { S.estimacionCanal = null; }
+  if (!S.vocesEleven && lista.some((x) => x.voz_proveedor === 'elevenlabs')) { try { S.vocesEleven = (await api('/api/elevenlabs/voces')).voces; } catch (err) { S.vocesEleven = []; } }
   S.canales.lista = lista;
   const encabezado = '<div class="encabezado"><div><h1>' + t('canales_titulo') + '</h1><p>' + t('canales_sub') + '</p></div><button class="btn contorno" data-accion="nuevo-canal">' + t('nuevo_canal') + '</button></div>';
   if (!lista.length) return encabezado;
@@ -495,7 +516,8 @@ async function paginaCanales() {
     '<div class="fila" style="align-items:flex-start;gap:20px">' +
     '<section class="tarjeta col" style="flex:999 1 440px;min-width:0;gap:18px">' +
       '<div class="fila entre"><label class="check"><input type="checkbox" data-campo="activo"' + (c.activo ? ' checked' : '') + '>' + t('canal_activo') + '</label>' +
-        '<button class="btn chico" data-accion="generar-canal">' + icono('play', 16) + t('generar_canal') + '</button></div>' +
+        '<div class="col" style="align-items:flex-end;gap:2px"><button class="btn chico" data-accion="generar-canal">' + icono('play', 16) + t('generar_canal') + '</button>' +
+        (S.estimacionCanal && S.estimacionCanal.canal === c.id ? '<span class="subtitulo" style="font-size:13px">⏱ ' + e(t('est_uno', { t: duracionTexto(S.estimacionCanal.por_video) })) + '</span>' : '') + '</div></div>' +
       '<div class="rejilla r2"><div class="campo"><label for="c-nombre">' + t('nombre_canal') + '</label><input type="text" id="c-nombre" data-campo="nombre" value="' + e(c.nombre) + '"></div>' +
         '<div class="campo"><label for="c-vpd">' + t('videos_dia') + '</label><input type="number" min="1" max="20" id="c-vpd" data-campo="videos_por_dia" value="' + c.videos_por_dia + '"></div></div>' +
       '<div class="campo"><label for="c-nicho">' + t('nicho') + '</label><input type="text" id="c-nicho" data-campo="nicho" value="' + e(c.nicho) + '"></div>' +
@@ -505,6 +527,9 @@ async function paginaCanales() {
       '<div class="campo"><span class="etiqueta">' + t('motor') + '</span><div class="rejilla r2">' +
         '<button class="opcion" data-accion="motor" data-valor="clasico" aria-pressed="' + (c.motor !== 'estudio') + '"><div class="t">' + t('motor_clasico') + '</div><div class="d">' + t('motor_clasico_p') + '</div></button>' +
         '<button class="opcion" data-accion="motor" data-valor="estudio" aria-pressed="' + (c.motor === 'estudio') + '"><div class="t">' + t('motor_estudio') + '</div><div class="d">' + t('motor_estudio_p') + '</div></button></div>' +
+        (c.motor === 'estudio' ? '<div class="campo" style="margin-top:10px"><span class="etiqueta">' + t('estilo_vis') + '</span><div class="rejilla r2">' +
+          '<button class="opcion" data-accion="estilo-visual" data-valor="2d" aria-pressed="' + (c.estilo_visual !== '3d') + '"><div class="t">' + t('estilo_2d') + '</div><div class="d">' + t('estilo_2d_p') + '</div></button>' +
+          '<button class="opcion" data-accion="estilo-visual" data-valor="3d" aria-pressed="' + (c.estilo_visual === '3d') + '"><div class="t">' + t('estilo_3d') + '</div><div class="d">' + t('estilo_3d_p') + '</div></button></div></div>' : '') +
         (c.motor === 'estudio' && S.estudio && !S.estudio.ok ? '<div class="d" style="font-size:13px;color:#e8833a;margin-top:6px">' + e(t('motor_no', { m: S.estudio.motivo })) + '</div>' : '') + '</div>' +
       '<div class="campo"><span class="etiqueta">' + t('logo') + '</span><div class="fila" style="gap:14px;align-items:center">' +
         (c.logo ? '<img src="/api/canales/' + encodeURIComponent(c.id) + '/logo?v=' + Date.now() + '" alt="logo" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#20242c;padding:4px">' : '') +
@@ -515,7 +540,14 @@ async function paginaCanales() {
       '<div class="campo"><span class="etiqueta">' + t('voz') + '</span><div class="rejilla r2">' +
         '<button class="opcion" data-accion="modo-voz" data-valor="grabacion" aria-pressed="' + (c.modo_voz === 'grabacion') + '"><div class="t">' + t('voz_grabada') + '</div><div class="d">' + t('voz_grabada_p') + '</div></button>' +
         '<button class="opcion" data-accion="modo-voz" data-valor="tts" aria-pressed="' + (c.modo_voz === 'tts') + '"><div class="t">' + t('voz_auto') + '</div><div class="d">' + t('voz_auto_p') + '</div></button></div></div>' +
-      (c.modo_voz === 'tts' ? '<div class="rejilla r2"><div class="campo"><label for="c-voz">' + t('voz_elegir') + '</label><select id="c-voz" data-campo="voz">' + opcionesVoz + '</select></div>' +
+      (c.modo_voz === 'tts' ? '<div class="campo"><span class="etiqueta">' + t('prov_voz') + '</span><div class="segmentado">' +
+        '<button data-accion="proveedor-voz" data-valor="edge" aria-pressed="' + (c.voz_proveedor !== 'elevenlabs') + '">' + t('prov_edge') + '</button>' +
+        '<button data-accion="proveedor-voz" data-valor="elevenlabs" aria-pressed="' + (c.voz_proveedor === 'elevenlabs') + '">' + t('prov_eleven') + '</button></div></div>' : '') +
+      (c.modo_voz === 'tts' ? '<div class="rejilla r2"><div class="campo">' + (c.voz_proveedor === 'elevenlabs'
+        ? ((S.vocesEleven && S.vocesEleven.length) ? '<label for="c-eleven">' + t('eleven_voz') + '</label><select id="c-eleven" data-campo="voz_elevenlabs"><option value="">—</option>' +
+            S.vocesEleven.map((v) => '<option value="' + e(v.id) + '"' + (v.id === c.voz_elevenlabs ? ' selected' : '') + '>' + e(v.nombre + (v.detalle ? ' · ' + v.detalle : '')) + '</option>').join('') + '</select>'
+          : '<div class="subtitulo" style="font-size:13px">' + t('eleven_sin') + ' <a href="#ajustes">' + t('ir_ajustes') + '</a></div>')
+        : '<label for="c-voz">' + t('voz_elegir') + '</label><select id="c-voz" data-campo="voz">' + opcionesVoz + '</select>') + '</div>' +
         '<div class="campo"><label for="c-vel">' + t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)</label><input type="range" id="c-vel" min="0.8" max="1.4" step="0.05" data-campo="velocidad_voz" value="' + c.velocidad_voz + '"></div></div>' : '') +
       '<div class="campo"><label for="c-estilo">' + t('estilo_guion') + '</label><textarea id="c-estilo" rows="4" data-campo="instrucciones_guion">' + e(c.instrucciones_guion.trim()) + '</textarea></div>' +
       '<div class="rejilla r2"><div class="campo"><label for="c-hash">' + t('hashtags') + '</label><input type="text" id="c-hash" data-campo="hashtags_fijos" value="' + e(c.hashtags_fijos.join(' ')) + '"></div>' +
@@ -640,6 +672,18 @@ function dialogoVideo(v) {
   video.addEventListener('loadeddata', quitar); video.addEventListener('error', quitar);
 }
 
+function tarjetaRemoto(r) {
+  r = r || {};
+  if (!S.ventana && r.activo === undefined) return '';
+  return '<section class="tarjeta col"><div class="fila entre"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('remoto_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('remoto_p') + '</p></div>' +
+    '<button class="interruptor" role="switch" aria-label="' + t('remoto_t') + '" aria-checked="' + !!r.activo + '" data-accion="remoto"' + (r.disponible === false ? ' disabled' : '') + '></button></div>' +
+    (r.activo && r.url ? '<div class="fila" style="gap:10px;flex-wrap:wrap"><span class="etiqueta">' + t('remoto_url') + '</span><code style="word-break:break-all">' + e(r.url) + '</code>' +
+      '<button class="btn chico" data-accion="copiar" data-texto="' + e(r.url) + '">' + t('copiar') + '</button></div>' +
+      '<div class="fila" style="gap:10px"><span class="etiqueta">' + t('remoto_pin') + '</span><b style="font-size:26px;letter-spacing:4px">' + e(r.pin || '') + '</b></div>' +
+      '<div class="subtitulo" style="color:#e8833a">' + t('remoto_aviso') + '</div>' : '') +
+    (r.error ? '<div class="subtitulo" style="color:#e8833a">' + e(r.error) + '</div>' : '') + '</section>';
+}
+
 function tarjetaCelular(a) {
   const c = a.celular || {};
   return '<section class="tarjeta col"><div class="fila entre"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('celular_titulo') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('celular_p') + '</p></div>' +
@@ -698,6 +742,7 @@ async function seguirActualizacion(versionAnterior) {
 async function paginaAjustes() {
   const a = S.ajustes = await api('/api/ajustes');
   S.estudio = a.estudio;
+  try { S.remoto = await api('/api/remoto'); } catch (err) { S.remoto = null; }
   S.driveConfig = await api('/api/tirsodrive');
   const fila = (id, titulo, clave, enlace) =>
     '<div class="conexion"><div class="info"><div style="font-weight:600">' + titulo + '</div><div class="subtitulo">' + (clave ? t('clave_actual', { k: e(clave) }) : t('sin_clave')) +
@@ -714,6 +759,7 @@ async function paginaAjustes() {
       fila('groq', t('groq_t'), a.groq, 'https://console.groq.com/keys') +
       fila('pixabay', t('pixabay_t'), a.pixabay, 'https://pixabay.com/api/docs/') +
       fila('youtube_clave', t('youtube_t'), a.youtube_clave, 'https://developers.google.com/youtube/v3/getting-started') +
+      fila('elevenlabs_clave', t('eleven_t'), a.elevenlabs_clave, 'https://elevenlabs.io/app/settings/api-keys') +
       fila('pexels', t('pexels_t'), a.pexels, 'https://www.pexels.com/api/') +
       '<div class="conexion"><div class="info"><div style="font-weight:600">' + t('telegram_t') + '</div><div class="subtitulo">' + t('telegram_paso1') + '<br>' + t('telegram_paso2') + '<br>' + t('telegram_paso3') + '</div></div>' +
         '<span class="chip ' + (a.telegram ? 'verde' : 'naranja') + '">' + t(a.telegram ? 'conectado' : 'sin_conectar') + '</span>' +
@@ -734,7 +780,7 @@ async function paginaAjustes() {
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
       '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
       '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
-    tarjetaDrive(S.driveConfig) + tarjetaCelular(a) + tarjetaActualizacion(a) +
+    tarjetaDrive(S.driveConfig) + tarjetaCelular(a) + tarjetaRemoto(S.remoto) + tarjetaActualizacion(a) +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('carpeta') + '</h2><p class="subtitulo" style="margin:6px 0 0;word-break:break-all">' + e(a.carpeta_salida) + '</p></div>' +
       (a.windows ? '<button class="btn" data-accion="abrir-carpeta">' + t('abrir_carpeta') + '</button>' : '') +
       (a.windows && a.instalado ? '<button class="btn" data-accion="accesos-directos">' + t('accesos') + '</button>' : '') +
@@ -753,7 +799,7 @@ async function render() {
   const vista = $('#vista');
   try {
     if (!S.estado) await cargarEstado();
-    const html = await ({ inicio: async () => paginaInicio(), grabar: paginaGrabar, subir: paginaSubir, drive: paginaDrive, ideas: paginaIdeas, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
+    const html = await ({ inicio: async () => { try { S.estimacion = await api('/api/estimacion'); } catch (err) { S.estimacion = null; } return paginaInicio(); }, grabar: paginaGrabar, subir: paginaSubir, drive: paginaDrive, ideas: paginaIdeas, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
     vista.innerHTML = html;
     pintarLateral();
   } catch (err) {
@@ -912,6 +958,18 @@ const ACCIONES = {
     if (!S.estudio) { try { S.estudio = (await api('/api/ajustes')).estudio; } catch (err) { S.estudio = null; } }
     render();
   },
+  'proveedor-voz': async (el) => {
+    S.canales.edicion.voz_proveedor = el.dataset.valor;
+    if (el.dataset.valor === 'elevenlabs' && !S.vocesEleven) { try { S.vocesEleven = (await api('/api/elevenlabs/voces')).voces; } catch (err) { S.vocesEleven = []; } }
+    render();
+  },
+  'estilo-visual': (el) => { S.canales.edicion.estilo_visual = el.dataset.valor; render(); },
+  'remoto': async (el) => {
+    const activar = el.getAttribute('aria-checked') !== 'true';
+    if (activar) aviso(t('remoto_abriendo'));
+    try { S.remoto = await api('/api/remoto', { method: 'POST', json: { activo: activar } }); if (S.remoto.error) aviso(S.remoto.error, 'error'); render(); } catch (err) { fallo(err); }
+  },
+  'copiar': async (el) => { try { await navigator.clipboard.writeText(el.dataset.texto); aviso(t('copiado')); } catch (err) { fallo(err); } },
   'quitar-logo': async () => {
     const c = S.canales.edicion;
     try { const r = await api('/api/canales/' + encodeURIComponent(c.id) + '/logo', { method: 'DELETE' }); c.logo = r.logo; render(); } catch (err) { fallo(err); }
@@ -925,7 +983,7 @@ const ACCIONES = {
   async 'guardar-canal'(el, silencioso) {
     const c = S.canales.edicion;
     const cuerpo = { nombre: c.nombre, nicho: c.nicho, activo: c.activo, videos_por_dia: c.videos_por_dia, modo_voz: c.modo_voz, voz: c.voz,
-      velocidad_voz: c.velocidad_voz, instrucciones_guion: c.instrucciones_guion, duracion: c.duracion, motor: c.motor || 'clasico', logo_palabras: c.logo_palabras || [], hashtags_fijos: c.hashtags_fijos, firma: c.firma, subtitulos: c.subtitulos, musica: c.musica };
+      velocidad_voz: c.velocidad_voz, instrucciones_guion: c.instrucciones_guion, duracion: c.duracion, motor: c.motor || 'clasico', estilo_visual: c.estilo_visual || '2d', voz_proveedor: c.voz_proveedor || 'edge', voz_elevenlabs: c.voz_elevenlabs || '', logo_palabras: c.logo_palabras || [], hashtags_fijos: c.hashtags_fijos, firma: c.firma, subtitulos: c.subtitulos, musica: c.musica };
     try {
       const r = await api('/api/canales/' + encodeURIComponent(c.id), { method: 'PUT', json: cuerpo });
       S.canales.edicion = r;
