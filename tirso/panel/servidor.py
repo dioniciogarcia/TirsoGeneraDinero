@@ -392,7 +392,7 @@ class PedidoCanal(BaseModel):
     velocidad_voz: float = 1.0
     instrucciones_guion: str = ""
     duracion: int = 60
-    motor: str = Field("clasico", pattern="^(clasico|estudio)$")
+    motor: str = Field("clasico", pattern="^(clasico|estudio|claude)$")
     estilo_visual: str = Field("2d", pattern="^(2d|3d)$")
     voz_proveedor: str = Field("edge", pattern="^(edge|elevenlabs)$")
     voz_elevenlabs: str = ""
@@ -415,6 +415,12 @@ class PedidoTemas(BaseModel):
 
 class PedidoPublicado(BaseModel):
     link: str = ""
+
+
+class PedidoClaude(BaseModel):
+    modelo: str | None = Field(None, pattern="^(|opus|sonnet|fable)$")
+    revisiones: int | None = Field(None, ge=0, le=3)
+    respaldo: bool | None = None
 
 
 class PedidoClaves(BaseModel):
@@ -523,7 +529,7 @@ def crear_app(pin: str = "") -> FastAPI:
             "canales": canales,
             "listo_para_generar": bool(app_cfg.get("groq_api_key")) and (
                 bool((app_cfg.get("pexels_api_keys") or [""])[0]) or bool((app_cfg.get("pixabay_api_keys") or [""])[0])
-                or any(c.get("motor") == "estudio" for c in canales if c.get("activo", True))),
+                or any(c.get("motor") in ("estudio", "claude") for c in canales if c.get("activo", True))),
             "trabajo": TRABAJOS.resumen(),
             "tirsodrive": tirsodrive.resumen_config(),
         }
@@ -1008,6 +1014,51 @@ def crear_app(pin: str = "") -> FastAPI:
         if proceso.returncode != 0 and pedido.activa:
             raise HTTPException(500, proceso.stderr.strip() or proceso.stdout.strip())
         return estado_programacion()
+
+    # --- Motor Claude (tu Claude Pro) ----------------------------------------
+
+    @app.get("/api/claude")
+    def estado_claude():
+        from tirso import claude
+        from tirso.claude import cli as claude_cli
+
+        config = claude.ajustes()
+        return {**claude_cli.estado(config["cli"]), "modelo": config["modelo"], "revisiones": config["revisiones"],
+                "respaldo": config["respaldo"], "motor": estado_estudio(), "windows": es_windows()}
+
+    @app.put("/api/claude")
+    def guardar_claude(pedido: PedidoClaude):
+        cambios = []
+        if pedido.modelo is not None:
+            cambios.append(("tirso", "claude_modelo", pedido.modelo))
+        if pedido.revisiones is not None:
+            cambios.append(("tirso", "claude_revisiones", pedido.revisiones))
+        if pedido.respaldo is not None:
+            cambios.append(("tirso", "claude_respaldo", pedido.respaldo))
+        if cambios:
+            guardar_config(cambios)
+        return estado_claude()
+
+    @app.post("/api/claude/{accion}")
+    def accion_claude(accion: str, request: Request):
+        from tirso import claude
+        from tirso.claude import cli as claude_cli
+
+        if accion == "probar":
+            config = claude.ajustes()
+            return claude_cli.probar(config["cli"], config["modelo"])
+        if not es_local(request):  # abrir ventanas en la PC solo desde la propia PC
+            raise HTTPException(403, "solo_en_la_pc")
+        try:
+            if accion == "instalar":
+                claude_cli.abrir_instalador()
+            elif accion == "sesion":
+                claude_cli.abrir_inicio_sesion(claude.ajustes()["cli"])
+            else:
+                raise HTTPException(404, "accion")
+        except claude_cli.ErrorClaude as exc:
+            return {"ok": False, "mensaje": str(exc)}
+        return {"ok": True}
 
     @app.post("/api/abrir-carpeta")
     def abrir_carpeta(canal: str = "", carpeta: str = ""):

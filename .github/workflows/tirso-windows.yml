@@ -104,7 +104,7 @@ jobs:
           $env:PYTHONNOUSERSITE = "1"
           $env:PATH = "$base\tools;$env:PATH"
           $py = "$base\python\python.exe"
-          & $py -c "import app.config, tirso.panel.servidor, tirso.panel.ventana, moviepy, edge_tts, telethon, tirso.tirsodrive, webview, clr, num2words, onnxruntime, tirso.estudio; print('imports OK')"
+          & $py -c "import app.config, tirso.panel.servidor, tirso.panel.ventana, moviepy, edge_tts, telethon, tirso.tirsodrive, webview, clr, num2words, onnxruntime, tirso.estudio, tirso.claude; print('imports OK')"
           if ($LASTEXITCODE -ne 0) { throw "imports" }
           & $py -m tirso.generar --listar
           if ($LASTEXITCODE -ne 0) { throw "generar --listar" }
@@ -148,6 +148,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "motor Estudio" }
           & $py -c "from tirso.estudio import render; ok, m = render.disponible(); print('Estudio', ok, m); assert ok"
           if ($LASTEXITCODE -ne 0) { throw "motor Estudio no disponible" }
+          # Motor Claude sin gastar Claude: un ejemplo, fotogramas de revisión y render (junction de node_modules).
+          & $py -m tirso.claude.prueba "$env:RUNNER_TEMP\claude.mp4"
+          if ($LASTEXITCODE -ne 0) { throw "motor Claude" }
+          & $py -c "from tirso.claude import cli; print('Claude Code:', cli.estado())"
 
       - name: Probar el .exe y el actualizador
         shell: pwsh

@@ -46,6 +46,10 @@ def aproximado(perfil) -> float:
     dur = perfil.duracion
     guion = 75 if perfil.viral else 20  # investigación, ganchos, crítica y verificación
     voz = {"edge": 10, "elevenlabs": 15, "grabacion": 8 + dur * 0.5}.get(voz_de(perfil), 10)
+    if perfil.motor == "claude":
+        claude = 10 * 60  # Claude escribe las escenas y las revisa con fotogramas
+        dibujo = dur * min(20.0, 24.0 / nucleos)
+        return guion + voz + claude + 90 + dibujo + 20
     if perfil.motor == "estudio":
         imagenes = 8 * 20  # unas 8 ilustraciones con su recorte
         dibujo = dur * min(20.0, 24.0 / nucleos)

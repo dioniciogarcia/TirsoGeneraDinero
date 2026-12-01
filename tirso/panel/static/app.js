@@ -61,7 +61,12 @@ const TEXTOS = {
     publicados_recientes: 'Publicados recientemente', ver_link: 'Ver en YouTube',
     // Canales
     canales_titulo: 'Canales', canales_sub: 'Cada canal tiene su propio estilo para que ninguno se parezca a otro.',
-    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)', duracion: 'Duración del video', motor: 'Estilo del video', motor_clasico: 'Clásico', motor_clasico_p: 'Clips de stock (Pixabay/Pexels) · rápido', motor_estudio: 'Estudio', motor_estudio_p: 'Ilustraciones animadas, números y subtítulos palabra por palabra',
+    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)', duracion: 'Duración del video', motor: 'Estilo del video', motor_clasico: 'Clásico', motor_clasico_p: 'Clips de stock (Pixabay/Pexels) · rápido', motor_estudio: 'Estudio', motor_estudio_p: 'Ilustraciones animadas, números y subtítulos palabra por palabra', motor_claude: 'Claude', motor_claude_p: 'Tu Claude Pro dibuja cada video a la medida: mundo continuo, personajes y revisión de fotogramas', claude_no: 'El motor Claude no está listo: {m}',
+    claude_t: 'Claude · motor de videos a la medida', claude_p: 'Usa tu suscripción de Claude (Pro o Max) con Claude Code instalado en esta PC. No necesita clave: inicias sesión una vez con tu cuenta. Cada video usa parte del límite de tu plan.',
+    claude_instalado: 'Claude Code {v}', claude_no_instalado: 'Claude Code no está instalado', claude_sesion: 'Sesión iniciada', claude_sin_sesion: 'Sin sesión', claude_instalar: '1. Instalar Claude Code', claude_iniciar: '2. Iniciar sesión',
+    claude_instalar_p: 'Se abre una ventana azul (PowerShell) que lo instala. Cuando diga que terminó, ciérrala y pulsa «Iniciar sesión».', claude_iniciar_p: 'Se abre una ventana y tu navegador: entra con tu cuenta de Claude y vuelve aquí.',
+    claude_actualizar: 'Revisar de nuevo', claude_modelo: 'Modelo', claude_modelo_def: 'El de tu plan (recomendado)', claude_revisiones: 'Revisiones con fotogramas', claude_rev_0: 'Ninguna (más rápido)', claude_rev_n: '{n} ronda(s)',
+    claude_respaldo: 'Si Claude falla (límite del plan, sin sesión…), hacer el video con el motor Estudio', claude_solo_pc: 'Esto solo se puede hacer desde la PC.',
     motor_no: 'El motor Estudio no está listo en esta PC: {m}', logo: 'Logo en el video', logo_subir: 'Subir logo (PNG)', logo_quitar: 'Quitar', logo_palabras: 'Solo en temas con estas palabras (vacío = siempre)', logo_p: 'Va en una esquina y al final del video (motor Estudio).',
     imagenes_t: 'Ilustraciones (motor Estudio)', imagenes_p: 'Gratis. Cloudflare da mejor calidad (cuenta gratis, unas 230 imágenes al día). Pollinations funciona sin cuenta pero es más lento.', proveedor: 'Servicio', cf_cuenta: 'Account ID de Cloudflare', cf_token: 'Token de Workers AI', poll_clave: 'Clave de Pollinations (opcional)', dur_short: 'Short / Reel · unas {p} palabras', dur_largo: 'Más de 3 min: en YouTube ya no cuenta como Short (video normal) · unas {p} palabras', seg: 's',
     canal_activo: 'Canal activo', voz: 'Voz', voz_grabada: 'Mi voz (grabada)', voz_grabada_p: 'Recomendado: canal más auténtico',
@@ -157,7 +162,12 @@ const TEXTOS = {
     abrir_youtube: 'Open YouTube to upload', pasos_movil: 'From your phone: 1) download the video, 2) copy the title, 3) copy the description, 4) open YouTube.',
     publicados_recientes: 'Recently published', ver_link: 'View on YouTube',
     canales_titulo: 'Channels', canales_sub: 'Each channel has its own style so none looks like another.',
-    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)', duracion: 'Video length', motor: 'Video style', motor_clasico: 'Classic', motor_clasico_p: 'Stock clips (Pixabay/Pexels) · fast', motor_estudio: 'Studio', motor_estudio_p: 'Animated illustrations, numbers and word-by-word captions',
+    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)', duracion: 'Video length', motor: 'Video style', motor_clasico: 'Classic', motor_clasico_p: 'Stock clips (Pixabay/Pexels) · fast', motor_estudio: 'Studio', motor_estudio_p: 'Animated illustrations, numbers and word-by-word captions', motor_claude: 'Claude', motor_claude_p: 'Your Claude Pro draws each video to measure: continuous world, characters and frame review', claude_no: 'The Claude engine is not ready: {m}',
+    claude_t: 'Claude · custom video engine', claude_p: 'Uses your Claude subscription (Pro or Max) with Claude Code installed on this PC. No key needed: sign in once with your account. Each video uses part of your plan limit.',
+    claude_instalado: 'Claude Code {v}', claude_no_instalado: 'Claude Code is not installed', claude_sesion: 'Signed in', claude_sin_sesion: 'Not signed in', claude_instalar: '1. Install Claude Code', claude_iniciar: '2. Sign in',
+    claude_instalar_p: 'A blue window (PowerShell) opens and installs it. When it says it finished, close it and press “Sign in”.', claude_iniciar_p: 'A window and your browser open: sign in with your Claude account and come back here.',
+    claude_actualizar: 'Check again', claude_modelo: 'Model', claude_modelo_def: 'Your plan default (recommended)', claude_revisiones: 'Frame reviews', claude_rev_0: 'None (faster)', claude_rev_n: '{n} round(s)',
+    claude_respaldo: 'If Claude fails (plan limit, not signed in…), make the video with the Studio engine', claude_solo_pc: 'This can only be done from the PC.',
     motor_no: 'The Studio engine is not ready on this PC: {m}', logo: 'Logo in the video', logo_subir: 'Upload logo (PNG)', logo_quitar: 'Remove', logo_palabras: 'Only for topics with these words (empty = always)', logo_p: 'Shown in a corner and at the end of the video (Studio engine).',
     imagenes_t: 'Illustrations (Studio engine)', imagenes_p: 'Free. Cloudflare gives better quality (free account, about 230 images a day). Pollinations works without an account but is slower.', proveedor: 'Service', cf_cuenta: 'Cloudflare Account ID', cf_token: 'Workers AI token', poll_clave: 'Pollinations key (optional)', dur_short: 'Short / Reel · about {p} words', dur_largo: 'Over 3 min: on YouTube it is no longer a Short (regular video) · about {p} words', seg: 's',
     canal_activo: 'Channel active', voz: 'Voice', voz_grabada: 'My voice (recorded)', voz_grabada_p: 'Recommended: more authentic channel',
@@ -524,9 +534,11 @@ async function paginaCanales() {
       '<div class="campo"><label for="c-dur">' + t('duracion') + '</label><select id="c-dur" data-campo="duracion">' +
         DURACIONES.map((d) => '<option value="' + d + '"' + (d === c.duracion ? ' selected' : '') + '>' + nombreDuracion(d) + '</option>').join('') +
         '</select><div class="d" id="c-dur-ayuda" style="font-size:13px;opacity:.75;margin-top:4px">' + ayudaDuracion(c) + '</div></div>' +
-      '<div class="campo"><span class="etiqueta">' + t('motor') + '</span><div class="rejilla r2">' +
-        '<button class="opcion" data-accion="motor" data-valor="clasico" aria-pressed="' + (c.motor !== 'estudio') + '"><div class="t">' + t('motor_clasico') + '</div><div class="d">' + t('motor_clasico_p') + '</div></button>' +
-        '<button class="opcion" data-accion="motor" data-valor="estudio" aria-pressed="' + (c.motor === 'estudio') + '"><div class="t">' + t('motor_estudio') + '</div><div class="d">' + t('motor_estudio_p') + '</div></button></div>' +
+      '<div class="campo"><span class="etiqueta">' + t('motor') + '</span><div class="rejilla r3">' +
+        '<button class="opcion" data-accion="motor" data-valor="clasico" aria-pressed="' + (c.motor !== 'estudio' && c.motor !== 'claude') + '"><div class="t">' + t('motor_clasico') + '</div><div class="d">' + t('motor_clasico_p') + '</div></button>' +
+        '<button class="opcion" data-accion="motor" data-valor="estudio" aria-pressed="' + (c.motor === 'estudio') + '"><div class="t">' + t('motor_estudio') + '</div><div class="d">' + t('motor_estudio_p') + '</div></button>' +
+        '<button class="opcion" data-accion="motor" data-valor="claude" aria-pressed="' + (c.motor === 'claude') + '"><div class="t">' + t('motor_claude') + ' ✦</div><div class="d">' + t('motor_claude_p') + '</div></button></div>' +
+        (c.motor === 'claude' && S.claude && !S.claude.ok ? '<div class="d" style="font-size:13px;color:#e8833a;margin-top:6px">' + e(t('claude_no', { m: !S.claude.instalado ? t('claude_no_instalado') : t('claude_sin_sesion') })) + ' · <a href="#ajustes">' + t('ir_ajustes') + '</a></div>' : '') +
         (c.motor === 'estudio' ? '<div class="campo" style="margin-top:10px"><span class="etiqueta">' + t('estilo_vis') + '</span><div class="rejilla r2">' +
           '<button class="opcion" data-accion="estilo-visual" data-valor="2d" aria-pressed="' + (c.estilo_visual !== '3d') + '"><div class="t">' + t('estilo_2d') + '</div><div class="d">' + t('estilo_2d_p') + '</div></button>' +
           '<button class="opcion" data-accion="estilo-visual" data-valor="3d" aria-pressed="' + (c.estilo_visual === '3d') + '"><div class="t">' + t('estilo_3d') + '</div><div class="d">' + t('estilo_3d_p') + '</div></button></div></div>' : '') +
@@ -672,6 +684,26 @@ function dialogoVideo(v) {
   video.addEventListener('loadeddata', quitar); video.addEventListener('error', quitar);
 }
 
+function tarjetaClaude(c) {
+  if (!c) return '';
+  const chip = (ok, si, no) => '<span class="chip ' + (ok ? 'verde' : 'naranja') + '">' + (ok ? si : no) + '</span>';
+  const modelos = [['', t('claude_modelo_def')], ['opus', 'Opus'], ['sonnet', 'Sonnet']];
+  return '<section class="tarjeta col" style="gap:12px"><div><h2 style="font-size:18px">' + t('claude_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('claude_p') + '</p></div>' +
+    '<div class="fila" style="gap:8px;flex-wrap:wrap">' + chip(c.instalado, e(t('claude_instalado', { v: c.version || '' })), t('claude_no_instalado')) +
+      (c.instalado ? chip(c.sesion, t('claude_sesion') + (c.cuenta ? ' · ' + e(c.cuenta) : ''), t('claude_sin_sesion')) : '') + '</div>' +
+    '<div class="fila" style="gap:10px;flex-wrap:wrap">' +
+      (c.windows ? '<button class="btn' + (c.instalado ? '' : ' primario') + '" data-accion="claude-accion" data-valor="instalar">' + t('claude_instalar') + '</button>' : '') +
+      '<button class="btn' + (c.instalado && !c.sesion ? ' primario' : '') + '" data-accion="claude-accion" data-valor="sesion"' + (c.instalado ? '' : ' disabled') + '>' + t('claude_iniciar') + '</button>' +
+      '<button class="btn" data-accion="claude-revisar">' + t('claude_actualizar') + '</button>' +
+      '<button class="btn" data-accion="claude-accion" data-valor="probar"' + (c.sesion ? '' : ' disabled') + '>' + t('probar') + '</button></div>' +
+    '<div class="rejilla r2"><div class="campo"><label for="claude-modelo">' + t('claude_modelo') + '</label><select id="claude-modelo" data-cambio="claude-modelo">' +
+      modelos.map(([v, n]) => '<option value="' + v + '"' + (v === (c.modelo || '') ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+      '<div class="campo"><label for="claude-rev">' + t('claude_revisiones') + '</label><select id="claude-rev" data-cambio="claude-revisiones">' +
+      [0, 1, 2, 3].map((n) => '<option value="' + n + '"' + (n === c.revisiones ? ' selected' : '') + '>' + (n ? t('claude_rev_n', { n }) : t('claude_rev_0')) + '</option>').join('') + '</select></div></div>' +
+    '<div class="fila entre"><span class="subtitulo" style="flex:1 1 260px">' + t('claude_respaldo') + '</span><button class="interruptor" role="switch" aria-label="' + t('claude_respaldo') + '" aria-checked="' + !!c.respaldo + '" data-accion="claude-respaldo"></button></div>' +
+    '</section>';
+}
+
 function tarjetaRemoto(r) {
   r = r || {};
   if (!S.ventana && r.activo === undefined) return '';
@@ -743,6 +775,7 @@ async function paginaAjustes() {
   const a = S.ajustes = await api('/api/ajustes');
   S.estudio = a.estudio;
   try { S.remoto = await api('/api/remoto'); } catch (err) { S.remoto = null; }
+  try { S.claude = await api('/api/claude'); } catch (err) { S.claude = null; }
   S.driveConfig = await api('/api/tirsodrive');
   const fila = (id, titulo, clave, enlace) =>
     '<div class="conexion"><div class="info"><div style="font-weight:600">' + titulo + '</div><div class="subtitulo">' + (clave ? t('clave_actual', { k: e(clave) }) : t('sin_clave')) +
@@ -780,7 +813,7 @@ async function paginaAjustes() {
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
       '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
       '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
-    tarjetaDrive(S.driveConfig) + tarjetaCelular(a) + tarjetaRemoto(S.remoto) + tarjetaActualizacion(a) +
+    tarjetaClaude(S.claude) + tarjetaDrive(S.driveConfig) + tarjetaCelular(a) + tarjetaRemoto(S.remoto) + tarjetaActualizacion(a) +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('carpeta') + '</h2><p class="subtitulo" style="margin:6px 0 0;word-break:break-all">' + e(a.carpeta_salida) + '</p></div>' +
       (a.windows ? '<button class="btn" data-accion="abrir-carpeta">' + t('abrir_carpeta') + '</button>' : '') +
       (a.windows && a.instalado ? '<button class="btn" data-accion="accesos-directos">' + t('accesos') + '</button>' : '') +
@@ -956,7 +989,21 @@ const ACCIONES = {
   'motor': async (el) => {
     S.canales.edicion.motor = el.dataset.valor;
     if (!S.estudio) { try { S.estudio = (await api('/api/ajustes')).estudio; } catch (err) { S.estudio = null; } }
+    if (el.dataset.valor === 'claude') { try { S.claude = await api('/api/claude'); } catch (err) { S.claude = null; } }
     render();
+  },
+  'claude-accion': async (el) => {
+    const accion = el.dataset.valor;
+    try {
+      const r = await api('/api/claude/' + accion, { method: 'POST' });
+      if (accion === 'probar') aviso(r.mensaje, r.ok ? undefined : 'error');
+      else if (r.ok === false) aviso(r.mensaje, 'error');
+      else aviso(t(accion === 'instalar' ? 'claude_instalar_p' : 'claude_iniciar_p'));
+    } catch (err) { fallo(String(err).includes('403') ? new Error(t('claude_solo_pc')) : err); }
+  },
+  'claude-revisar': async () => { try { S.claude = await api('/api/claude'); render(); } catch (err) { fallo(err); } },
+  'claude-respaldo': async (el) => {
+    try { S.claude = await api('/api/claude', { method: 'PUT', json: { respaldo: el.getAttribute('aria-checked') !== 'true' } }); render(); } catch (err) { fallo(err); }
   },
   'proveedor-voz': async (el) => {
     S.canales.edicion.voz_proveedor = el.dataset.valor;
@@ -1129,6 +1176,12 @@ document.addEventListener('change', async (ev) => {
       const j = await r.json(); if (!r.ok) throw new Error(r.status === 403 ? t('drive_solo_pc') : j.detail);
       aviso(t('conectado')); S.drive.datos = null; await refrescar();
     } catch (err) { fallo(err); }
+  }
+  if (el.dataset.cambio === 'claude-modelo') {
+    try { S.claude = await api('/api/claude', { method: 'PUT', json: { modelo: el.value } }); aviso(t('guardado')); } catch (err) { fallo(err); }
+  }
+  if (el.dataset.cambio === 'claude-revisiones') {
+    try { S.claude = await api('/api/claude', { method: 'PUT', json: { revisiones: Number(el.value) } }); aviso(t('guardado')); } catch (err) { fallo(err); }
   }
   if (el.dataset.cambio === 'drive-defecto') {
     try { await api('/api/tirsodrive/ajustes', { method: 'PUT', json: { canal_defecto: el.value } }); aviso(t('guardado')); } catch (err) { fallo(err); }
