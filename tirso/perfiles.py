@@ -72,6 +72,7 @@ class Perfil:
     formato: str = "9:16"
     transicion: str = ""
     duracion_clip: int = 3
+    duracion: int = 60
     subtitulos: dict = field(default_factory=dict)
     musica: dict = field(default_factory=dict)
     archivo: Path | None = None
@@ -125,6 +126,7 @@ def cargar_perfil(archivo: Path) -> Perfil:
         formato=str(video.get("formato", "9:16")),
         transicion=str(video.get("transicion", "")),
         duracion_clip=int(video.get("duracion_clip", 3)),
+        duracion=int(video.get("duracion", 60)),
         subtitulos=dict(datos.get("subtitulos", {})),
         musica=dict(datos.get("musica", {})),
         archivo=archivo,
@@ -136,6 +138,10 @@ def cargar_perfil(archivo: Path) -> Perfil:
     _exigir(1 <= perfil.videos_por_dia <= 20, archivo,
             "videos_por_dia debe estar entre 1 y 20")
     _exigir(1 <= perfil.parrafos <= 10, archivo, "parrafos debe estar entre 1 y 10")
+    from tirso.guiones import DURACIONES
+
+    _exigir(perfil.duracion in DURACIONES, archivo,
+            f"video.duracion debe ser uno de {DURACIONES} (segundos)")
     _exigir(0.5 <= perfil.velocidad_voz <= 2.0, archivo,
             "velocidad de voz debe estar entre 0.5 y 2.0")
     _exigir(perfil.formato in ("9:16", "16:9", "1:1"), archivo,
@@ -205,7 +211,7 @@ def perfil_a_toml(perfil: Perfil) -> str:
         "voz": {"modo": perfil.modo_voz, "nombre": perfil.voz,
                 "velocidad": perfil.velocidad_voz},
         "guion": {"parrafos": perfil.parrafos, "instrucciones": perfil.instrucciones_guion},
-        "video": {"fuente": perfil.fuente_videos, "formato": perfil.formato,
+        "video": {"duracion": perfil.duracion, "fuente": perfil.fuente_videos, "formato": perfil.formato,
                   "duracion_clip": perfil.duracion_clip, "transicion": perfil.transicion},
         "subtitulos": dict(perfil.subtitulos),
         "musica": dict(perfil.musica),

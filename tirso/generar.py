@@ -329,8 +329,18 @@ def registrar(perfil: Perfil, tema: str, carpeta: Path, estado: str) -> None:
 # Flujos principales
 # ---------------------------------------------------------------------------
 
+def escribir_guion(perfil: Perfil, tema: str) -> str:
+    """Guion a la medida de la duración elegida para el canal."""
+    from tirso import guiones
+
+    return guiones.escribir_guion(tema, perfil.nicho, perfil.duracion, perfil.idioma,
+                                  perfil.instrucciones_guion, perfil.velocidad_voz)
+
+
 def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                    audio: str, azar) -> Path:
+    if not guion:
+        guion = escribir_guion(perfil, tema)
     musica = preparar_musica(perfil, azar)
     resultado = ejecutar_mpt(construir_argumentos(
         perfil, tema, guion=guion, audio=audio, musica=musica,
@@ -390,8 +400,7 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
         carpeta = nueva_carpeta(perfil, tema, datetime.now())
         try:
             if perfil.modo_voz == "grabacion":
-                resultado = ejecutar_mpt(construir_argumentos(perfil, tema, solo_guion=True))
-                guion = resultado.get("script", "").strip()
+                guion = escribir_guion(perfil, tema)
                 (carpeta / "GUION_PARA_GRABAR.txt").write_text(
                     f"TEMA: {tema}\n\nLee este texto en voz alta y graba con el celular.\n"
                     "Guarda la grabación en esta carpeta con el nombre voz "

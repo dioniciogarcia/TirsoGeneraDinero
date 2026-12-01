@@ -16,7 +16,7 @@ velocidad = 1.15
 
 [guion]
 parrafos = 1
-instrucciones = "Un solo truco por video, explicado paso a paso en menos de 40 segundos."
+instrucciones = "Un solo truco por video, explicado paso a paso."
 
 [video]
 fuente = "pexels"

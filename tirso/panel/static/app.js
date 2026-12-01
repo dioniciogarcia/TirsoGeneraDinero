@@ -61,7 +61,7 @@ const TEXTOS = {
     publicados_recientes: 'Publicados recientemente', ver_link: 'Ver en YouTube',
     // Canales
     canales_titulo: 'Canales', canales_sub: 'Cada canal tiene su propio estilo para que ninguno se parezca a otro.',
-    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)',
+    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)', duracion: 'Duración del video', dur_short: 'Short / Reel · unas {p} palabras', dur_largo: 'Más de 3 min: en YouTube ya no cuenta como Short (video normal) · unas {p} palabras', seg: 's',
     canal_activo: 'Canal activo', voz: 'Voz', voz_grabada: 'Mi voz (grabada)', voz_grabada_p: 'Recomendado: canal más auténtico',
     voz_auto: 'Voz automática', voz_auto_p: 'Gratis · marcar "contenido sintético"', voz_elegir: 'Voz automática', velocidad_voz: 'Velocidad',
     estilo_guion: 'Estilo del guion', hashtags: 'Hashtags fijos (separados por espacio)', firma: 'Firma al final de la descripción',
@@ -155,7 +155,7 @@ const TEXTOS = {
     abrir_youtube: 'Open YouTube to upload', pasos_movil: 'From your phone: 1) download the video, 2) copy the title, 3) copy the description, 4) open YouTube.',
     publicados_recientes: 'Recently published', ver_link: 'View on YouTube',
     canales_titulo: 'Channels', canales_sub: 'Each channel has its own style so none looks like another.',
-    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)',
+    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)', duracion: 'Video length', dur_short: 'Short / Reel · about {p} words', dur_largo: 'Over 3 min: on YouTube it is no longer a Short (regular video) · about {p} words', seg: 's',
     canal_activo: 'Channel active', voz: 'Voice', voz_grabada: 'My voice (recorded)', voz_grabada_p: 'Recommended: more authentic channel',
     voz_auto: 'Automatic voice', voz_auto_p: 'Free · mark as "synthetic content"', voz_elegir: 'Automatic voice', velocidad_voz: 'Speed',
     estilo_guion: 'Script style', hashtags: 'Fixed hashtags (space separated)', firma: 'Signature at the end of the description',
@@ -493,6 +493,9 @@ async function paginaCanales() {
       '<div class="rejilla r2"><div class="campo"><label for="c-nombre">' + t('nombre_canal') + '</label><input type="text" id="c-nombre" data-campo="nombre" value="' + e(c.nombre) + '"></div>' +
         '<div class="campo"><label for="c-vpd">' + t('videos_dia') + '</label><input type="number" min="1" max="20" id="c-vpd" data-campo="videos_por_dia" value="' + c.videos_por_dia + '"></div></div>' +
       '<div class="campo"><label for="c-nicho">' + t('nicho') + '</label><input type="text" id="c-nicho" data-campo="nicho" value="' + e(c.nicho) + '"></div>' +
+      '<div class="campo"><label for="c-dur">' + t('duracion') + '</label><select id="c-dur" data-campo="duracion">' +
+        DURACIONES.map((d) => '<option value="' + d + '"' + (d === c.duracion ? ' selected' : '') + '>' + nombreDuracion(d) + '</option>').join('') +
+        '</select><div class="d" id="c-dur-ayuda" style="font-size:13px;opacity:.75;margin-top:4px">' + ayudaDuracion(c) + '</div></div>' +
       '<div class="campo"><span class="etiqueta">' + t('voz') + '</span><div class="rejilla r2">' +
         '<button class="opcion" data-accion="modo-voz" data-valor="grabacion" aria-pressed="' + (c.modo_voz === 'grabacion') + '"><div class="t">' + t('voz_grabada') + '</div><div class="d">' + t('voz_grabada_p') + '</div></button>' +
         '<button class="opcion" data-accion="modo-voz" data-valor="tts" aria-pressed="' + (c.modo_voz === 'tts') + '"><div class="t">' + t('voz_auto') + '</div><div class="d">' + t('voz_auto_p') + '</div></button></div></div>' +
@@ -708,11 +711,23 @@ async function esperarRegreso() {
 // ---------------------------------------------------------------------------
 // Acciones
 // ---------------------------------------------------------------------------
+const DURACIONES = [30, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600];
+function nombreDuracion(d) {
+  if (d < 60) return d + ' ' + t('seg');
+  const m = d / 60;
+  return (S.idioma === 'en' ? String(m) : String(m).replace('.', ',')) + ' min';
+}
+function ayudaDuracion(c) {
+  const p = Math.round(c.duracion * ((c.idioma || 'es').startsWith('en') ? 2.5 : 2.6) * (c.modo_voz === 'tts' ? c.velocidad_voz : 1));
+  return t(c.duracion > 180 ? 'dur_largo' : 'dur_short', { p: p });
+}
+
 function campoCanal(el) {
   const c = S.canales.edicion; if (!c) return;
   const campo = el.dataset.campo;
   if (campo === 'activo') c.activo = el.checked;
   else if (campo === 'videos_por_dia') c.videos_por_dia = parseInt(el.value || '1', 10);
+  else if (campo === 'duracion') { c.duracion = parseInt(el.value, 10); const a = document.getElementById('c-dur-ayuda'); if (a) a.textContent = ayudaDuracion(c); }
   else if (campo === 'velocidad_voz') { c.velocidad_voz = parseFloat(el.value); el.previousElementSibling.textContent = t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)'; }
   else if (campo === 'hashtags_fijos') c.hashtags_fijos = el.value.split(/[\s,]+/).filter(Boolean);
   else c[campo] = el.value;
@@ -826,7 +841,7 @@ const ACCIONES = {
   async 'guardar-canal'(el, silencioso) {
     const c = S.canales.edicion;
     const cuerpo = { nombre: c.nombre, nicho: c.nicho, activo: c.activo, videos_por_dia: c.videos_por_dia, modo_voz: c.modo_voz, voz: c.voz,
-      velocidad_voz: c.velocidad_voz, instrucciones_guion: c.instrucciones_guion, hashtags_fijos: c.hashtags_fijos, firma: c.firma, subtitulos: c.subtitulos, musica: c.musica };
+      velocidad_voz: c.velocidad_voz, instrucciones_guion: c.instrucciones_guion, duracion: c.duracion, hashtags_fijos: c.hashtags_fijos, firma: c.firma, subtitulos: c.subtitulos, musica: c.musica };
     try {
       const r = await api('/api/canales/' + encodeURIComponent(c.id), { method: 'PUT', json: cuerpo });
       S.canales.edicion = r;

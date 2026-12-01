@@ -252,7 +252,7 @@ def perfil_a_dict(perfil: perfiles.Perfil, historial: dict | None = None) -> dic
         "instrucciones_guion": perfil.instrucciones_guion, "parrafos": perfil.parrafos,
         "hashtags_fijos": perfil.hashtags_fijos, "firma": perfil.firma,
         "formato": perfil.formato, "transicion": perfil.transicion,
-        "duracion_clip": perfil.duracion_clip,
+        "duracion_clip": perfil.duracion_clip, "duracion": perfil.duracion,
         "subtitulos": perfil.subtitulos, "musica": perfil.musica,
         "canciones": canciones,
         "temas_pendientes": pendientes, "temas_total": len(generar.leer_temas(perfil)),
@@ -351,6 +351,7 @@ class PedidoCanal(BaseModel):
     voz: str = "es-BO-MarceloNeural-Male"
     velocidad_voz: float = 1.0
     instrucciones_guion: str = ""
+    duracion: int = 60
     hashtags_fijos: list[str] = []
     firma: str = ""
     subtitulos: dict = {}

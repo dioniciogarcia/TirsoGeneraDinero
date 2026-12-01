@@ -1,5 +1,11 @@
 # Novedades / What's new
 
+## 1.3.0
+- **Duración del video:** en cada canal eliges cuánto dura: 30 s, 1, 1,5, 2, 3, 4, 5, 6, 7, 8, 9 o 10 minutos. El guion se escribe a la medida (unas 156 palabras por minuto en español) y se ajusta solo si queda corto o largo.
+- Aviso cuando pasa de 3 minutos: en YouTube ya no cuenta como Short.
+- **Guiones con estructura de retención:** gancho con un dato real en la primera frase, frases cortas en "tú", imágenes cotidianas, el porqué explicado con ciencia sencilla, un reto práctico y "Sígueme" al final. Los videos largos se arman por bloques con mini-ganchos.
+- Si la IA falla, ya no se usa el mensaje de error como guion.
+
 ## 1.2.1
 - **Arreglado "Internal Server Error":** pasaba al abrir el .exe directamente desde dentro del ZIP (WinRAR/Windows borran esa carpeta temporal). Ahora el programa te avisa que primero hay que extraer el ZIP.
 - Si quedó abierto un panel viejo o dañado, el programa lo cierra solo y abre el bueno.
