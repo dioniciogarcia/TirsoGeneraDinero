@@ -1,5 +1,13 @@
 # Novedades / What's new
 
+## 1.7.0
+- **Motor Claude (nuevo):** tu suscripción de Claude (Pro o Max) dibuja cada video a la medida, con la calidad de los ejemplos que hicimos (procesador, sal, galletas, parodia): un mundo continuo donde la cámara viaja, personajes con cara, un "hilo" que conecta la historia (medidor, carrera, contador), todo sincronizado con cada palabra de la voz y unos 50 efectos de sonido. Se elige por canal en Canales → Estilo del video → **Claude**.
+- **Claude se revisa solo:** después de dibujar, el programa compila el video y le manda hojas con fotogramas; Claude corrige lo que se vea mal (texto encimado, escenas vacías, cosas fuera de pantalla). De 0 a 3 rondas (2 por defecto).
+- **Ajustes → Claude:** botones para instalar Claude Code y para iniciar sesión con tu cuenta (sin claves), probar la conexión, elegir el modelo y las rondas de revisión.
+- **Respaldo:** si Claude no puede (sin sesión, o llegaste al límite de tu plan), el video se hace con el motor Estudio para no perderlo (se puede apagar).
+- Funciona con las voces de ElevenLabs, la voz gratis de Microsoft y tu voz grabada. El volumen final queda a −14 LUFS (el estándar de las redes).
+- Cada video con Claude tarda unos 10–20 minutos y usa parte del límite de tu plan de Claude (se recupera solo cada pocas horas).
+
 ## 1.6.0
 - **Animación 2D (nuevo, viene por defecto en el motor Estudio):** colores planos, contornos gruesos, rayos que giran, objetos que rebotan, giran, tiemblan, laten, cruzan o caen, y subtítulos tipo karaoke. El 3D sigue disponible (Canales → Animación).
 - **Escenas nuevas (2D y 3D):** comparación con "VS", lista con palomitas que aparecen al decirlas, gráfico de barras con números del guion, y palabras gigantes que golpean la pantalla.

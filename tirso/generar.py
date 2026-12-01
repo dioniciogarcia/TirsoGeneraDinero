@@ -317,7 +317,7 @@ def escribir_paquete(perfil: Perfil, carpeta: Path, tema: str, guion: str,
         f"CANAL: {perfil.nombre}\n"
         f"TEMA: {tema}\n\n"
         f"=== TÍTULO ===\n{textos['titulo']}\n\n"
-        + (f"=== OTROS TÍTULOS (para probar) ===\n" + "\n".join(titulos[1:]) + "\n\n" if len(titulos) > 1 else "")
+        + ("=== OTROS TÍTULOS (para probar) ===\n" + "\n".join(titulos[1:]) + "\n\n" if len(titulos) > 1 else "")
         + resumen_verificacion(investigacion) +
         f"=== DESCRIPCIÓN (copiar todo) ===\n{descripcion_completa}\n\n"
         "=== ANTES DE PUBLICAR ===\n"
@@ -416,11 +416,31 @@ def leer_investigacion(carpeta: Path) -> dict:
         return {}
 
 
+def video_con_claude(perfil: Perfil, tema: str, guion: str, carpeta: Path, audio: str, azar) -> Path:
+    """Motor Claude; si falla (sin sesión, límite del plan…) y está permitido, usa el motor Estudio."""
+    from tirso import claude
+
+    try:
+        return claude.hacer_video(perfil, tema, guion, carpeta, audio=audio)
+    except Exception as exc:
+        if not claude.ajustes()["respaldo"]:
+            raise
+        print(f"    ⚠ motor Claude: {str(exc)[:300]}")
+        print("    … se usa el motor Estudio para no perder el video")
+        from tirso import estudio
+
+        cancion = elegir_musica(perfil, azar)
+        return estudio.hacer_video(perfil, tema, guion, carpeta, audio=audio, musica_propia=cancion or "")
+
+
 def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                    audio: str, azar) -> Path:
     if not guion:
         guion = escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
-    if perfil.motor == "estudio":
+    if perfil.motor == "claude":
+        videos = [str(video_con_claude(perfil, tema, guion, carpeta, audio, azar))]
+        guion_final = guion
+    elif perfil.motor == "estudio":
         from tirso import estudio
 
         cancion = elegir_musica(perfil, azar)
@@ -447,7 +467,7 @@ def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
     textos = generar_textos(tema, guion_final, perfil.idioma)
     video = escribir_paquete(perfil, carpeta, tema, guion_final, Path(videos[0]),
                              textos, uso_ia_voz=not audio)
-    if perfil.motor == "estudio":  # el paquete ya tiene su copia (video.mp4)
+    if perfil.motor in ("estudio", "claude"):  # el paquete ya tiene su copia (video.mp4)
         (carpeta / "render.mp4").unlink(missing_ok=True)
     info = leer_info(carpeta) if (carpeta / "info.json").is_file() else {}
     info.setdefault("creado", datetime.now().isoformat(timespec="seconds"))
