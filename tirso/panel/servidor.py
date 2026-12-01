@@ -25,7 +25,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from tirso import actualizar, configurar, generar, perfiles
+from tirso import actualizar, configurar, generar, perfiles, tirsodrive
 from tirso.perfiles import PerfilInvalido
 
 ESTATICOS = Path(__file__).resolve().parent / "static"
@@ -94,6 +94,26 @@ class Trabajos:
 
 TRABAJOS = Trabajos()
 ACTUALIZADOR = actualizar.Actualizador()
+_PUENTE: tirsodrive.Puente | None = None
+
+
+def puente() -> tirsodrive.Puente:
+    global _PUENTE
+    if _PUENTE is None:
+        _PUENTE = tirsodrive.Puente()
+    return _PUENTE
+
+
+def con_tirsodrive(funcion, tiempo: float = 600):
+    if not tirsodrive.leer_config():
+        raise HTTPException(400, "tirsodrive_sin_conexion")
+    try:
+        with puente().lock:
+            return puente().correr(funcion, tiempo=tiempo)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(502, f"tirsodrive: {exc}") from exc
 PUERTO = 8600
 
 
@@ -194,6 +214,7 @@ def leer_paquetes(canal: str | None = None) -> list[dict]:
                 "tiene_voz": bool(voz), "voz_archivo": voz.name if voz else "",
                 "tiene_video": (carpeta / "video.mp4").is_file(),
                 "link": info.get("link", ""), "publicado": info.get("publicado", ""),
+                "tirsodrive": info.get("tirsodrive"),
             })
     return resultado
 
@@ -348,6 +369,11 @@ class PedidoClaves(BaseModel):
     telegram_token: str | None = None
 
 
+class PedidoTirsoDrive(BaseModel):
+    auto: bool | None = None
+    canal_defecto: str | None = None
+
+
 class PedidoCelular(BaseModel):
     activo: bool
 
@@ -418,6 +444,7 @@ def crear_app(pin: str = "") -> FastAPI:
             "listo_para_generar": bool(app_cfg.get("groq_api_key")) and bool(
                 (app_cfg.get("pexels_api_keys") or [""])[0]),
             "trabajo": TRABAJOS.resumen(),
+            "tirsodrive": tirsodrive.resumen_config(),
         }
 
     # --- Trabajos -----------------------------------------------------------
@@ -506,7 +533,34 @@ def crear_app(pin: str = "") -> FastAPI:
             (ruta / "link.txt").write_text(pedido.link.strip(), encoding="utf-8")
         perfil = perfiles.buscar_perfil(canal)
         generar.registrar(perfil, info.get("tema", ""), ruta, generar.ESTADO_PUBLICADO)
+        td = info.get("tirsodrive")
+        if td and tirsodrive.leer_config():
+            texto = tirsodrive.armar_texto(tirsodrive.info_de_paquete(ruta, perfil))
+            try:
+                con_tirsodrive(lambda d: d.editar(td["chat_id"], td["mensaje_id"], texto), tiempo=60)
+                tirsodrive.registrar_en_indice(td["chat_id"], td.get("canal", ""), td["mensaje_id"],
+                                               tirsodrive.info_de_paquete(ruta, perfil),
+                                               (ruta / "video.mp4").stat().st_size)
+            except HTTPException as exc:
+                return {"ok": True, "tirsodrive": False, "mensaje": exc.detail}
         return {"ok": True}
+
+    @app.post("/api/paquetes/{canal}/{carpeta}/tirsodrive")
+    def subir_a_tirsodrive(canal: str, carpeta: str):
+        ruta = buscar_carpeta(canal, carpeta)
+        if not (ruta / "video.mp4").is_file():
+            raise HTTPException(400, "sin video")
+        perfil = perfiles.buscar_perfil(canal)
+        if not (ruta / "miniatura.jpg").is_file():
+            tirsodrive.guardar_miniatura(ruta / "video.mp4")
+        return con_tirsodrive(lambda d: tirsodrive.subir_paquete(d, ruta, perfil))
+
+    @app.get("/api/paquetes/{canal}/{carpeta}/miniatura")
+    def miniatura_paquete(canal: str, carpeta: str):
+        archivo = buscar_carpeta(canal, carpeta) / "miniatura.jpg"
+        if not archivo.is_file():
+            raise HTTPException(404, "sin miniatura")
+        return FileResponse(archivo, media_type="image/jpeg")
 
     @app.post("/api/paquetes/{canal}/{carpeta}/telegram")
     def enviar_telegram(canal: str, carpeta: str):
@@ -716,6 +770,88 @@ def crear_app(pin: str = "") -> FastAPI:
         if not es_windows():
             raise HTTPException(400, "solo_windows")
         os.startfile(str(ruta))  # type: ignore[attr-defined]
+        return {"ok": True}
+
+    # --- TirsoDrive -----------------------------------------------------------
+
+    @app.get("/api/tirsodrive")
+    def estado_tirsodrive():
+        return tirsodrive.resumen_config()
+
+    @app.post("/api/tirsodrive/conexion")
+    async def cargar_conexion(request: Request, archivo: UploadFile = File(...)):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        try:
+            datos = json.loads((await archivo.read()).decode("utf-8-sig"))
+            return tirsodrive.resumen_config(tirsodrive.guardar_config(datos))
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise HTTPException(400, str(exc) if str(exc).startswith("archivo_invalido") else "archivo_invalido") from exc
+
+    @app.put("/api/tirsodrive/ajustes")
+    def ajustes_tirsodrive(pedido: PedidoTirsoDrive):
+        cambios = {k: v for k, v in pedido.model_dump().items() if v is not None}
+        try:
+            return tirsodrive.resumen_config(tirsodrive.ajustar(cambios))
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.delete("/api/tirsodrive/conexion")
+    def quitar_conexion(request: Request):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        tirsodrive.desconectar()
+        return tirsodrive.resumen_config()
+
+    @app.post("/api/tirsodrive/probar")
+    def probar_tirsodrive():
+        return {"ok": True, **con_tirsodrive(lambda d: d.probar(), tiempo=90)}
+
+    @app.get("/api/biblioteca")
+    def biblioteca():
+        indice = tirsodrive.leer_indice()
+        return {"videos": [{k: v for k, v in x.items() if k != "texto"} for x in tirsodrive.lista_biblioteca(indice)],
+                "actualizado": indice.get("actualizado", ""), **tirsodrive.resumen_config()}
+
+    @app.post("/api/biblioteca/sincronizar")
+    def sincronizar_biblioteca():
+        indice = con_tirsodrive(lambda d: tirsodrive.sincronizar(d), tiempo=300)
+        return {"ok": True, "total": len(tirsodrive.lista_biblioteca(indice)), "actualizado": indice.get("actualizado")}
+
+    def _video_biblioteca(chat_id: int, mensaje_id: int) -> dict:
+        for video in tirsodrive.lista_biblioteca():
+            if video["chat_id"] == chat_id and video["mensaje_id"] == mensaje_id:
+                return video
+        raise HTTPException(404, "no_encontrado")
+
+    @app.get("/api/biblioteca/{chat_id}/{mensaje_id}/miniatura")
+    def miniatura_biblioteca(chat_id: int, mensaje_id: int):
+        _video_biblioteca(chat_id, mensaje_id)
+        destino = tirsodrive.carpeta_cache() / f"{chat_id}_{mensaje_id}.jpg"
+        if not destino.is_file():
+            ruta = con_tirsodrive(lambda d: d.descargar(chat_id, mensaje_id, destino, miniatura=True), tiempo=60)
+            if not ruta:
+                raise HTTPException(404, "sin miniatura")
+        return FileResponse(destino, media_type="image/jpeg")
+
+    @app.get("/api/biblioteca/{chat_id}/{mensaje_id}/video")
+    def video_biblioteca(chat_id: int, mensaje_id: int):
+        video = _video_biblioteca(chat_id, mensaje_id)
+        destino = tirsodrive.carpeta_cache() / f"{chat_id}_{mensaje_id}.mp4"
+        if not destino.is_file():
+            ruta = con_tirsodrive(lambda d: d.descargar(chat_id, mensaje_id, destino), tiempo=900)
+            if not ruta:
+                raise HTTPException(404, "sin video")
+        return FileResponse(destino, media_type="video/mp4", content_disposition_type="inline",
+                            filename=tirsodrive.nombre_archivo(video["titulo"]))
+
+    @app.post("/api/biblioteca/{chat_id}/{mensaje_id}/publicado")
+    def publicado_biblioteca(chat_id: int, mensaje_id: int, pedido: PedidoPublicado):
+        video = _video_biblioteca(chat_id, mensaje_id)
+        nuevo = {**video, "estado": "publicado", "link": pedido.link.strip() or video.get("link", "")}
+        texto = tirsodrive.armar_texto(nuevo)
+        con_tirsodrive(lambda d: d.editar(chat_id, mensaje_id, texto), tiempo=60)
+        tirsodrive.registrar_en_indice(chat_id, video["canal_td"], mensaje_id, nuevo, video.get("tamano", 0))
         return {"ok": True}
 
     # --- Versión, actualizaciones y ciclo de vida ----------------------------

@@ -349,7 +349,26 @@ def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                  "listo": datetime.now().isoformat(timespec="seconds")})
     guardar_info(carpeta, info)
     registrar(perfil, tema, carpeta, ESTADO_LISTO)
+    guardar_en_tirsodrive(perfil, carpeta)
     return video
+
+
+def guardar_en_tirsodrive(perfil: Perfil, carpeta: Path) -> None:
+    """Sube el video con su título, descripción y hashtags al canal de TirsoDrive."""
+    from tirso import tirsodrive
+
+    try:
+        tirsodrive.guardar_miniatura(carpeta / "video.mp4")
+    except Exception:
+        pass
+    datos = tirsodrive.leer_config()
+    if not datos or not datos.get("tgd", {}).get("auto", True):
+        return
+    try:
+        destino = tirsodrive.ejecutar(lambda d: tirsodrive.subir_paquete(d, carpeta, perfil), datos)
+        print(f"    ✓ Guardado en TirsoDrive ({destino['canal']})")
+    except Exception as exc:  # el video queda listo igual; se puede reintentar desde el panel
+        print(f"    ⚠ No se pudo guardar en TirsoDrive: {exc}")
 
 
 def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
