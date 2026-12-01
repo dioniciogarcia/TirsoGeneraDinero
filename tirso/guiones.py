@@ -12,11 +12,11 @@ from __future__ import annotations
 import re
 
 # Duraciones que se pueden elegir (segundos).
-DURACIONES = (30, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600)
+DURACIONES = (30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600)
 LIMITE_SHORT = 180  # YouTube: más de 3 min ya no cuenta como Short
 
 # Palabras por segundo de una narración natural (con pausas entre frases).
-PALABRAS_POR_SEGUNDO = {"es": 2.6, "en": 2.5}
+PALABRAS_POR_SEGUNDO = {"es": 2.8, "en": 2.7}  # ritmo de Shorts que retienen
 
 IDIOMAS = {"es": "español neutro latinoamericano", "en": "natural American English"}
 

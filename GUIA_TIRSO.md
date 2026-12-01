@@ -146,6 +146,16 @@ gratis → números, etiquetas, efectos y música → video final.
 **Tiempo:** sin tarjeta gráfica, cuenta con unos 5 a 15 minutos de dibujo por cada
 minuto de video. La primera vez descarga un modelo de 179 MB para recortar las imágenes.
 
+## 3d. Ideas virales y guiones que enganchan
+
+- **Ideas virales** (menú izquierdo): pulsa **Buscar ideas nuevas**. Cada idea trae su gancho, el dato
+  clave, el formato y un puntaje. **+ Agregar a temas** la pone en la lista del canal.
+- **Clave gratis de YouTube (opcional, recomendada):** en Google Cloud Console crea un proyecto, activa
+  *YouTube Data API v3* y crea una *API key*. Pégala en **Ajustes**. Con ella verás qué Shorts de tu
+  nicho están explotando y cuántas vistas tienen tus videos (pega el link de cada video al publicarlo).
+- Cada guion pasa por: investigación → 10 ganchos → guion → editor IA → verificación de datos → 5 títulos.
+  Revisa siempre el resumen de datos en **PARA_SUBIR.txt** antes de publicar.
+
 ## 4. Reglas para no perder la monetización
 
 - YouTube no monetiza contenido "inauténtico": videos repetitivos o hechos con plantilla y poca variación. Por eso cada canal tiene su propio nicho, voz, estilo de subtítulos y música, y conviene **revisar cada video antes de subirlo**.

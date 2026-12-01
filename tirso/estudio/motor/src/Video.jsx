@@ -91,8 +91,10 @@ const Numero = ({ valor, prefijo = '', sufijo = '', decimales = 0, y = 0.36, idi
   const { fps, width, height } = useVideoConfig();
   const entra = spring({ frame: f - 4, fps, config: { damping: 14 } });
   const avance = interpolate(f, [4, 4 + fps * 0.9], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: (t) => 1 - Math.pow(1 - t, 3) });
+  const llega = 4 + Math.round(fps * 0.9);
+  const sacudida = f >= llega && f < llega + 8 ? Math.sin((f - llega) * 2.6) * (8 - (f - llega)) * 1.6 : 0;
   return (
-    <div style={{ position: 'absolute', top: height * y, width, display: 'flex', justifyContent: 'center' }}>
+    <div style={{ position: 'absolute', top: height * y, width, display: 'flex', justifyContent: 'center', transform: `translateX(${sacudida}px)` }}>
       <div style={{
         transform: `scale(${0.7 + 0.3 * entra})`, opacity: entra, padding: '10px 34px 16px', borderRadius: 26,
         background: 'rgba(18,12,8,0.78)', border: '1.5px solid rgba(255,255,255,0.12)',
@@ -102,6 +104,20 @@ const Numero = ({ valor, prefijo = '', sufijo = '', decimales = 0, y = 0.36, idi
         <span style={{ fontSize: 128, letterSpacing: -2 }}>{prefijo}{formatear(valor * avance, decimales, idioma)}</span>
         {sufijo ? <span style={{ fontSize: 58 }}>{sufijo}</span> : null}
       </div>
+    </div>
+  );
+};
+
+// Capa: un segundo objeto que brota encima del principal (por ejemplo, un hongo sobre una hormiga).
+const Capa = ({ src, x = 0.5, y = 0.42, tam = 0.35, retraso = 0 }) => {
+  const f = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const crece = spring({ frame: f - retraso, fps, config: { damping: 12, mass: 1.2 } });
+  const lado = Math.min(width, height) * tam;
+  return (
+    <div style={{ position: 'absolute', left: width * x - lado / 2, top: height * y - lado, width: lado, height: lado,
+      transformOrigin: '50% 100%', transform: `scale(${crece}) rotate(${Math.sin(f / 18) * 2}deg)`, opacity: Math.min(1, crece * 2) }}>
+      <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 30px rgba(255,150,60,0.55))' }} />
     </div>
   );
 };
@@ -194,11 +210,19 @@ const Escena = ({ e, plan, indice }) => {
   const { fps } = useVideoConfig();
   const duracion = seg(e.fin - e.ini, fps) + ENTRADA;
   const entra = interpolate(f, [0, ENTRADA], [0, 1], { extrapolateRight: 'clamp' });
-  const zoom = interpolate(f, [0, ENTRADA], [1.06, 1], { extrapolateRight: 'clamp' });
+  // El gancho entra con un zoom rápido; las demás escenas, con uno suave.
+  const zoom = indice === 0
+    ? interpolate(f, [0, 12], [1.28, 1], { extrapolateRight: 'clamp', easing: (t) => 1 - Math.pow(1 - t, 3) })
+    : interpolate(f, [0, ENTRADA], [1.06, 1], { extrapolateRight: 'clamp' });
+  // Golpe de cámara en la palabra más fuerte.
+  const inicioEscena = indice === 0 ? e.ini : e.ini - ENTRADA / fps;
+  const golpeF = e.enfasis_en !== undefined ? seg(e.enfasis_en - inicioEscena, fps) : -999;
+  const golpe = interpolate(f, [golpeF, golpeF + 3, golpeF + 16], [1, 1.075, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const flash = indice === 0 ? interpolate(f, [0, 5], [0.85, 0], { extrapolateRight: 'clamp' }) : 0;
   const conNumero = e.numero && e.numero.valor !== undefined;
   const yObjeto = conNumero || e.etiqueta ? 0.62 : 0.58;
   return (
-    <AbsoluteFill style={{ opacity: indice === 0 ? 1 : entra, transform: `scale(${zoom})` }}>
+    <AbsoluteFill style={{ opacity: indice === 0 ? 1 : entra, transform: `scale(${zoom * golpe})` }}>
       <Fondo paleta={e.fondo} semilla={indice + 1} />
       {e.efecto === 'brillo' ? <Brillo y={yObjeto} /> : null}
       {e.grafico === 'cerebro' ? <Cerebro resaltar={e.resaltar} duracion={duracion} /> : null}
@@ -207,6 +231,8 @@ const Escena = ({ e, plan, indice }) => {
         <Objeto src={e.objeto} variante={e.variante} camara={e.camara} duracion={duracion}
           tam={e.grafico === 'termometro' ? 0.5 : (e.tam || 0.7)} x={e.grafico === 'termometro' ? 0.62 : 0.5} y={yObjeto} />
       ) : null}
+      {e.capa && e.capa.objeto ? <Capa src={e.capa.objeto} x={e.capa.x || 0.5} y={e.capa.y || yObjeto - 0.06} tam={e.capa.tam || 0.34}
+        retraso={seg(e.capa.en !== undefined ? e.capa.en - (indice === 0 ? e.ini : e.ini - ENTRADA / fps) : 0.4, fps)} /> : null}
       {e.tipo === 'iconos' ? <Iconos items={(e.iconos || []).map((it) => ({ ...it, en: it.en - e.ini }))} /> : null}
       {e.efecto === 'vapor' ? <Vapor y={yObjeto} /> : null}
       {e.efecto === 'moleculas' || e.grafico === 'moleculas' ? <Moleculas y={yObjeto} /> : null}
@@ -215,6 +241,7 @@ const Escena = ({ e, plan, indice }) => {
       {conNumero ? <Numero {...e.numero} idioma={plan.idioma} y={e.grafico === 'termometro' ? 0.3 : 0.36} /> : null}
       {e.etiqueta ? <Etiqueta texto={e.etiqueta} retraso={seg(e.etiqueta_en ? e.etiqueta_en - e.ini : 0.2, fps)} y={conNumero ? 0.47 : 0.36} /> : null}
       {e.tipo === 'texto' ? <TextoGrande texto={e.texto} /> : null}
+      {flash > 0 ? <AbsoluteFill style={{ background: '#fff', opacity: flash }} /> : null}
       {e.tipo === 'cierre' ? <Cierre logo={plan.logo && plan.logo.archivo} texto={e.texto || 'Sígueme'} subtitulo={e.subtitulo} credito={plan.credito} /> : null}
     </AbsoluteFill>
   );

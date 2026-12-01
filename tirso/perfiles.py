@@ -24,6 +24,7 @@ if CARPETA_DATOS:
     CARPETA_SALIDA = CARPETA_DATOS / "salida"
     CARPETA_LOGOS = CARPETA_DATOS / "logos"
     CARPETA_ESTUDIO = CARPETA_DATOS / "estudio"
+    CARPETA_IDEAS = CARPETA_DATOS / "ideas"
 else:
     CARPETA_CANALES = CANALES_INCLUIDOS
     CARPETA_TEMAS = TEMAS_INCLUIDOS
@@ -31,6 +32,7 @@ else:
     CARPETA_SALIDA = RAIZ_PROYECTO / "salida"
     CARPETA_LOGOS = RAIZ_PROYECTO / "tirso" / "logos"
     CARPETA_ESTUDIO = RAIZ_PROYECTO / "estudio_cache"
+    CARPETA_IDEAS = RAIZ_PROYECTO / "ideas_cache"
 
 
 def raiz_ejecucion() -> Path:
@@ -79,6 +81,7 @@ class Perfil:
     transicion: str = ""
     duracion_clip: int = 3
     duracion: int = 60
+    viral: bool = True
     motor: str = "clasico"
     logo: str = ""
     logo_palabras: list[str] = field(default_factory=list)
@@ -147,6 +150,7 @@ def cargar_perfil(archivo: Path) -> Perfil:
         velocidad_voz=float(voz.get("velocidad", 1.0)),
         instrucciones_guion=str(guion.get("instrucciones", "")),
         parrafos=int(guion.get("parrafos", 1)),
+        viral=bool(guion.get("viral", True)),
         hashtags_fijos=[str(h) for h in publicacion.get("hashtags_fijos", [])],
         firma=str(publicacion.get("firma", "")),
         fuente_videos=str(video.get("fuente", "pexels")),
@@ -241,7 +245,7 @@ def perfil_a_toml(perfil: Perfil) -> str:
         },
         "voz": {"modo": perfil.modo_voz, "nombre": perfil.voz,
                 "velocidad": perfil.velocidad_voz},
-        "guion": {"parrafos": perfil.parrafos, "instrucciones": perfil.instrucciones_guion},
+        "guion": {"viral": perfil.viral, "parrafos": perfil.parrafos, "instrucciones": perfil.instrucciones_guion},
         "video": {"motor": perfil.motor, "duracion": perfil.duracion, "fuente": perfil.fuente_videos, "formato": perfil.formato,
                   "duracion_clip": perfil.duracion_clip, "transicion": perfil.transicion},
         "subtitulos": dict(perfil.subtitulos),
