@@ -64,6 +64,18 @@ def huella_carpeta(carpeta: Path) -> str:
     return h.hexdigest()
 
 
+def huella_motor(nodo: Path) -> str:
+    """Cambia si cambian las dependencias del motor Estudio o la versión de Node."""
+    h = hashlib.sha256()
+    bloqueo = RAIZ / "tirso" / "estudio" / "motor" / "package-lock.json"
+    if bloqueo.is_file():
+        h.update(sha256_archivo(bloqueo).encode())
+    for nombre in ("node.exe", "bin/node"):
+        if (nodo / nombre).is_file():
+            h.update(sha256_archivo(nodo / nombre).encode())
+    return h.hexdigest()
+
+
 def version_python(runtime: Path) -> str:
     for nombre in ("python.exe", "bin/python3"):
         ejecutable = runtime / nombre
@@ -121,6 +133,9 @@ def armar(args: argparse.Namespace) -> dict:
         origen = Path(args.herramientas) / nombre
         if origen.is_file():
             shutil.copy2(origen, herramientas / nombre)
+    nodo = Path(args.herramientas) / "node"
+    if nodo.is_dir():  # Node.js para el motor Estudio
+        shutil.copytree(nodo, herramientas / "node")
     shutil.copy2(args.lanzador, dist / f"{NOMBRE}.exe")
     (dist / "LEEME.txt").write_text(LEEME.format(version=version), encoding="utf-8-sig")
 
@@ -129,6 +144,7 @@ def armar(args: argparse.Namespace) -> dict:
         "dependencias": sha256_archivo(RAIZ / "uv.lock"),
         "recursos": huella_carpeta(RAIZ / "resource"),
         "lanzador": sha256_archivo(RAIZ / "tirso" / "lanzador.py"),
+        "motor": huella_motor(Path(args.herramientas) / "node"),
     }
     local = {"version": version, "huellas": huellas}
     (dist / "manifest.json").write_text(json.dumps(local, indent=2), encoding="utf-8")
@@ -136,7 +152,7 @@ def armar(args: argparse.Namespace) -> dict:
     zip_completo = salida / f"{NOMBRE}-windows-x64.zip"
     comprimir(dist, zip_completo, NOMBRE)
     codigo = salida / "_codigo"
-    shutil.copytree(dist / "app", codigo, ignore=shutil.ignore_patterns("resource", "__pycache__"))
+    shutil.copytree(dist / "app", codigo, ignore=shutil.ignore_patterns("resource", "__pycache__", "node_modules"))
     zip_codigo = salida / f"{NOMBRE}-codigo.zip"
     comprimir(codigo, zip_codigo, "app")
     shutil.rmtree(codigo)

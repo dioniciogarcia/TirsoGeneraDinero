@@ -32,14 +32,14 @@ URL_RELEASES = f"https://github.com/{REPO}/releases"
 ZIP_COMPLETO = "TirsoGeneraDinero-windows-x64.zip"
 ZIP_CODIGO = "TirsoGeneraDinero-codigo.zip"
 MANIFIESTO = "manifest.json"
-HUELLAS = ("python", "dependencias", "recursos", "lanzador")
+HUELLAS = ("python", "dependencias", "recursos", "lanzador", "motor")
 
 SCRIPT_PS1 = r"""param([int]$Esperar, [string]$Origen, [string]$Destino, [string]$Exe, [string]$Modo, [string]$Registro)
 Start-Transcript -Path $Registro -Append | Out-Null
 try { Wait-Process -Id $Esperar -Timeout 120 -ErrorAction SilentlyContinue } catch {}
 Start-Sleep -Seconds 2
 $opciones = @('/MIR', '/R:10', '/W:2', '/NP', '/NFL', '/NDL')
-if ($Modo -eq 'rapida') { $excluir = @('/XD', 'resource', '__pycache__') } else { $excluir = @('/XD', '__pycache__') }
+if ($Modo -eq 'rapida') { $excluir = @('/XD', 'resource', '__pycache__', 'node_modules') } else { $excluir = @('/XD', '__pycache__') }
 & robocopy $Origen $Destino @opciones @excluir
 $codigo = $LASTEXITCODE
 if ($codigo -ge 8) { Write-Output "ERROR robocopy $codigo" } else { Write-Output "OK robocopy $codigo" }

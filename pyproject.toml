@@ -46,6 +46,7 @@ dependencies = [
     "khatt[video]==0.4.0",
     "telethon>=1.36,<2",
     "pywebview>=6.2,<7 ; sys_platform == 'win32'",
+    "num2words>=0.5.14,<1",
 ]
 
 [project.scripts]

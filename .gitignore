@@ -53,3 +53,6 @@ htmlcov/
 /panel.json
 /actualizacion/
 /tirsodrive/
+/tirso/estudio/motor/node_modules
+/estudio_cache/
+/tirso/logos/

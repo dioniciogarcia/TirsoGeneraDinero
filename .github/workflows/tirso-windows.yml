@@ -57,6 +57,23 @@ jobs:
           $licencia = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter LICENSE.txt | Select-Object -First 1
           if ($licencia) { Copy-Item $licencia.FullName "$env:RUNNER_TEMP\tools\LICENSE.txt" }
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Motor Estudio (Node.js + Remotion + Chrome sin ventana)
+        shell: pwsh
+        run: |
+          Push-Location tirso\estudio\motor
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "npm ci" }
+          npx remotion browser ensure
+          if ($LASTEXITCODE -ne 0) { throw "remotion browser ensure" }
+          Pop-Location
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\tools\node" | Out-Null
+          Copy-Item (Get-Command node).Source "$env:RUNNER_TEMP\tools\node\node.exe"
+          & "$env:RUNNER_TEMP\tools\node\node.exe" --version
+
       - name: Lanzador (TirsoGeneraDinero.exe)
         shell: pwsh
         run: |
@@ -87,7 +104,7 @@ jobs:
           $env:PYTHONNOUSERSITE = "1"
           $env:PATH = "$base\tools;$env:PATH"
           $py = "$base\python\python.exe"
-          & $py -c "import app.config, tirso.panel.servidor, tirso.panel.ventana, moviepy, edge_tts, telethon, tirso.tirsodrive, webview, clr; print('imports OK')"
+          & $py -c "import app.config, tirso.panel.servidor, tirso.panel.ventana, moviepy, edge_tts, telethon, tirso.tirsodrive, webview, clr, num2words, onnxruntime, tirso.estudio; print('imports OK')"
           if ($LASTEXITCODE -ne 0) { throw "imports" }
           & $py -m tirso.generar --listar
           if ($LASTEXITCODE -ne 0) { throw "generar --listar" }
@@ -113,6 +130,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "render" }
           Pop-Location
           Write-Output "Render OK"
+          # Motor Estudio con el Node incluido, sin internet.
+          & $py -m tirso.estudio.prueba "$env:RUNNER_TEMP\estudio.mp4"
+          if ($LASTEXITCODE -ne 0) { throw "motor Estudio" }
+          & $py -c "from tirso.estudio import render; ok, m = render.disponible(); print('Estudio', ok, m); assert ok"
+          if ($LASTEXITCODE -ne 0) { throw "motor Estudio no disponible" }
 
       - name: Probar el .exe y el actualizador
         shell: pwsh

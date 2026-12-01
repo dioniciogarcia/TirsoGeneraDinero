@@ -1,5 +1,14 @@
 # Novedades / What's new
 
+## 1.4.0
+- **Motor Estudio (nuevo estilo de video):** ilustraciones creadas con IA y recortadas, un cerebro de neón, termómetro, moléculas y vapor animados, números grandes que cuentan, etiquetas con el nombre de cada concepto, subtítulos palabra por palabra con recuadro de selección, efectos de sonido y música original. Se elige por canal en Canales → Estilo del video.
+- **Director IA:** convierte el guion en escenas de 2 a 4 segundos, reutiliza un objeto principal (cambiándolo) para enganchar, y solo muestra números que están en el guion.
+- **Logos en los videos:** cada canal puede tener su logo (PNG). Opcional: solo en temas con ciertas palabras (por ejemplo Hallie's Delights solo en temas de repostería).
+- **Ilustraciones gratis:** Cloudflare Workers AI (cuenta gratis, mejor calidad) o Pollinations (sin cuenta). Se configura en Ajustes.
+- Los números se dicen en palabras ("140" → "ciento cuarenta") pero en pantalla se ven como cifras.
+- Con tu voz grabada, el programa escucha la grabación para poner cada palabra en su momento.
+- El instalador ahora incluye Node.js y el motor de video (descarga más grande, una sola vez).
+
 ## 1.3.0
 - **Duración del video:** en cada canal eliges cuánto dura: 30 s, 1, 1,5, 2, 3, 4, 5, 6, 7, 8, 9 o 10 minutos. El guion se escribe a la medida (unas 156 palabras por minuto en español) y se ajusta solo si queda corto o largo.
 - Aviso cuando pasa de 3 minutos: en YouTube ya no cuenta como Short.

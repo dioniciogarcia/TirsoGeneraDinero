@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from tirso import actualizar, configurar, lanzador, perfiles  # noqa: E402
 from tirso.panel import servidor  # noqa: E402
 
-HUELLAS = {"python": "p", "dependencias": "d", "recursos": "r", "lanzador": "l"}
+HUELLAS = {"python": "p", "dependencias": "d", "recursos": "r", "lanzador": "l", "motor": "m"}
 
 
 @pytest.fixture

@@ -128,6 +128,24 @@ Cada video terminado se guarda en un canal de Telegram de **TirsoDrive** con su 
 - La pantalla **TirsoDrive** muestra todos los videos de los canales: filtra por canal, busca por título o hashtag, mira el video, copia los textos, descárgalo y márcalo como publicado (el estado se ve en las dos PCs). Toca **Sincronizar** para traer los nuevos de Ege.
 - La información viaja dentro del texto de cada mensaje de Telegram, así que TirsoDrive en Windows, Android y TV también los muestra (en "Programas"), y una futura app de Android podrá leerlos igual.
 
+## 3c. Motor Estudio: videos con ilustraciones (estilo explicativo)
+
+En **Canales → Estilo del video** elige **Estudio**. Cada video se arma así:
+guion → voz (con el tiempo de cada palabra) → la IA decide las escenas → ilustraciones
+gratis → números, etiquetas, efectos y música → video final.
+
+**Ilustraciones (gratis):** en **Ajustes → Ilustraciones** elige el servicio.
+- **Cloudflare** (recomendado, mejor calidad): crea una cuenta gratis en cloudflare.com,
+  copia tu *Account ID* y crea un token con permiso **Workers AI**. Alcanza para unas
+  230 imágenes al día.
+- **Pollinations**: funciona sin cuenta, pero es más lento y de menor calidad.
+
+**Logo:** en cada canal, **Subir logo (PNG)**. Si escribes palabras (por ejemplo
+`pastel, repostería, galletas`), el logo solo aparece en temas que las mencionen.
+
+**Tiempo:** sin tarjeta gráfica, cuenta con unos 5 a 15 minutos de dibujo por cada
+minuto de video. La primera vez descarga un modelo de 179 MB para recortar las imágenes.
+
 ## 4. Reglas para no perder la monetización
 
 - YouTube no monetiza contenido "inauténtico": videos repetitivos o hechos con plantilla y poca variación. Por eso cada canal tiene su propio nicho, voz, estilo de subtítulos y música, y conviene **revisar cada video antes de subirlo**.

@@ -341,17 +341,26 @@ def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                    audio: str, azar) -> Path:
     if not guion:
         guion = escribir_guion(perfil, tema)
-    musica = preparar_musica(perfil, azar)
-    resultado = ejecutar_mpt(construir_argumentos(
-        perfil, tema, guion=guion, audio=audio, musica=musica,
-    ))
-    videos = resultado.get("videos") or []
-    if not videos:
-        raise RuntimeError("MoneyPrinterTurbo terminó sin devolver un video")
-    guion_final = resultado.get("script") or guion
+    if perfil.motor == "estudio":
+        from tirso import estudio
+
+        cancion = elegir_musica(perfil, azar)
+        videos = [str(estudio.hacer_video(perfil, tema, guion, carpeta, audio=audio, musica_propia=cancion or ""))]
+        guion_final = guion
+    else:
+        musica = preparar_musica(perfil, azar)
+        resultado = ejecutar_mpt(construir_argumentos(
+            perfil, tema, guion=guion, audio=audio, musica=musica,
+        ))
+        videos = resultado.get("videos") or []
+        if not videos:
+            raise RuntimeError("MoneyPrinterTurbo terminó sin devolver un video")
+        guion_final = resultado.get("script") or guion
     textos = generar_textos(tema, guion_final, perfil.idioma)
     video = escribir_paquete(perfil, carpeta, tema, guion_final, Path(videos[0]),
                              textos, uso_ia_voz=not audio)
+    if perfil.motor == "estudio":  # el paquete ya tiene su copia (video.mp4)
+        (carpeta / "render.mp4").unlink(missing_ok=True)
     info = leer_info(carpeta) if (carpeta / "info.json").is_file() else {}
     info.setdefault("creado", datetime.now().isoformat(timespec="seconds"))
     info.update({"canal": perfil.id, "tema": tema, "estado": ESTADO_LISTO,

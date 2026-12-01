@@ -22,11 +22,15 @@ if CARPETA_DATOS:
     CARPETA_TEMAS = CARPETA_DATOS / "temas"
     CARPETA_MUSICA = CARPETA_DATOS / "musica"
     CARPETA_SALIDA = CARPETA_DATOS / "salida"
+    CARPETA_LOGOS = CARPETA_DATOS / "logos"
+    CARPETA_ESTUDIO = CARPETA_DATOS / "estudio"
 else:
     CARPETA_CANALES = CANALES_INCLUIDOS
     CARPETA_TEMAS = TEMAS_INCLUIDOS
     CARPETA_MUSICA = RAIZ_PROYECTO / "tirso" / "musica"
     CARPETA_SALIDA = RAIZ_PROYECTO / "salida"
+    CARPETA_LOGOS = RAIZ_PROYECTO / "tirso" / "logos"
+    CARPETA_ESTUDIO = RAIZ_PROYECTO / "estudio_cache"
 
 
 def raiz_ejecucion() -> Path:
@@ -45,6 +49,8 @@ def preparar_datos() -> None:
         carpeta.mkdir(parents=True, exist_ok=True)
 
 MODOS_VOZ = ("tts", "grabacion")
+MOTORES = ("clasico", "estudio")
+EXTENSIONES_LOGO = (".png", ".webp")
 POSICIONES_SUBTITULO = ("top", "center", "bottom", "two_thirds_bottom", "custom")
 EXTENSIONES_MUSICA = (".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg")
 
@@ -73,9 +79,30 @@ class Perfil:
     transicion: str = ""
     duracion_clip: int = 3
     duracion: int = 60
+    motor: str = "clasico"
+    logo: str = ""
+    logo_palabras: list[str] = field(default_factory=list)
     subtitulos: dict = field(default_factory=dict)
     musica: dict = field(default_factory=dict)
     archivo: Path | None = None
+
+    def logo_para(self, tema: str) -> Path | None:
+        """Logo del canal; si tiene palabras, solo cuando el tema las menciona."""
+        if not self.logo:
+            return None
+        archivo = CARPETA_LOGOS / self.logo
+        if not archivo.is_file():
+            return None
+        if self.logo_palabras:
+            import unicodedata
+
+            def simple(t: str) -> str:
+                return "".join(c for c in unicodedata.normalize("NFKD", t.lower()) if not unicodedata.combining(c))
+
+            tema_simple = simple(tema)
+            if not any(simple(p).strip() and simple(p).strip() in tema_simple for p in self.logo_palabras):
+                return None
+        return archivo
 
     @property
     def archivo_temas(self) -> Path:
@@ -127,6 +154,9 @@ def cargar_perfil(archivo: Path) -> Perfil:
         transicion=str(video.get("transicion", "")),
         duracion_clip=int(video.get("duracion_clip", 3)),
         duracion=int(video.get("duracion", 60)),
+        motor=str(video.get("motor", "clasico")),
+        logo=str(datos.get("marca", {}).get("logo", "")),
+        logo_palabras=[str(p) for p in datos.get("marca", {}).get("palabras", [])],
         subtitulos=dict(datos.get("subtitulos", {})),
         musica=dict(datos.get("musica", {})),
         archivo=archivo,
@@ -140,6 +170,7 @@ def cargar_perfil(archivo: Path) -> Perfil:
     _exigir(1 <= perfil.parrafos <= 10, archivo, "parrafos debe estar entre 1 y 10")
     from tirso.guiones import DURACIONES
 
+    _exigir(perfil.motor in MOTORES, archivo, f"video.motor debe ser uno de {MOTORES}")
     _exigir(perfil.duracion in DURACIONES, archivo,
             f"video.duracion debe ser uno de {DURACIONES} (segundos)")
     _exigir(0.5 <= perfil.velocidad_voz <= 2.0, archivo,
@@ -211,10 +242,11 @@ def perfil_a_toml(perfil: Perfil) -> str:
         "voz": {"modo": perfil.modo_voz, "nombre": perfil.voz,
                 "velocidad": perfil.velocidad_voz},
         "guion": {"parrafos": perfil.parrafos, "instrucciones": perfil.instrucciones_guion},
-        "video": {"duracion": perfil.duracion, "fuente": perfil.fuente_videos, "formato": perfil.formato,
+        "video": {"motor": perfil.motor, "duracion": perfil.duracion, "fuente": perfil.fuente_videos, "formato": perfil.formato,
                   "duracion_clip": perfil.duracion_clip, "transicion": perfil.transicion},
         "subtitulos": dict(perfil.subtitulos),
         "musica": dict(perfil.musica),
+        "marca": {"logo": perfil.logo, "palabras": list(perfil.logo_palabras)},
         "publicacion": {"hashtags_fijos": list(perfil.hashtags_fijos), "firma": perfil.firma},
     }
     lineas = [
