@@ -25,23 +25,23 @@ def ffmpeg() -> str:
 
 
 def musica(destino: Path, segundos: float, ambiente: str = "calida") -> Path:
+    """Crea una frase musical corta (4 acordes) y la repite hasta cubrir el video."""
     acordes = AMBIENTES.get(ambiente, AMBIENTES["calida"])
-    vueltas = int(segundos // (len(acordes) * 8 * 0.45)) + 1
     partes, n = [], 0
-    for _ in range(vueltas):
-        for a, b, c, d in acordes:
-            for k, frecuencia in enumerate((a, b, c, d, c, b, a * 2, b)):
-                volumen = 0.32 if k % 4 == 0 else 0.22
-                partes.append(f"sine=f={frecuencia}:d=0.45,volume={volumen},afade=t=in:d=0.02,"
-                              f"afade=t=out:st=0.05:d=0.4[n{n}]")
-                n += 1
-    cadena = (";".join(partes) + ";" + "".join(f"[n{i}]" for i in range(n)) +
-              f"concat=n={n}:v=0:a=1,aecho=0.8:0.7:300|450:0.35|0.2,lowpass=f=2600,volume=0.9[m]")
-    guion_filtro = destino.with_suffix(".filtro.txt")
-    guion_filtro.write_text(cadena, encoding="utf-8")  # el filtro es largo: va en un archivo
-    subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-filter_complex_script", str(guion_filtro),
-                    "-map", "[m]", "-t", f"{segundos + 1:.2f}", "-ar", "48000", str(destino)], check=True)
-    guion_filtro.unlink(missing_ok=True)
+    for a, b, c, d in acordes:
+        for k, frecuencia in enumerate((a, b, c, d, c, b, a * 2, b)):
+            volumen = 0.32 if k % 4 == 0 else 0.22
+            partes.append(f"sine=f={frecuencia}:d=0.45,volume={volumen},afade=t=in:d=0.02,"
+                          f"afade=t=out:st=0.05:d=0.4[n{n}]")
+            n += 1
+    cadena = ";".join(partes) + ";" + "".join(f"[n{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[m]"
+    frase = destino.with_name(destino.stem + "_frase.wav")
+    subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-filter_complex", cadena, "-map", "[m]",
+                    "-ar", "48000", str(frase)], check=True)
+    subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-stream_loop", "-1", "-i", str(frase),
+                    "-af", "aecho=0.8:0.7:300|450:0.35|0.2,lowpass=f=2600,volume=0.9",
+                    "-t", f"{segundos + 1:.2f}", "-ar", "48000", str(destino)], check=True)
+    frase.unlink(missing_ok=True)
     return destino
 
 
