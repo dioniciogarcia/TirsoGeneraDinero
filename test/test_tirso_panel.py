@@ -111,7 +111,7 @@ def test_editar_canal_y_temas(entorno):
     assert "Por qué el mar es salado" not in r.json()["temas_pendientes"]
 
     r = cliente.post("/api/canales", json={"id": "cocina", "nombre": "Cocina", "nicho": "recetas"})
-    assert r.status_code == 200 and perfiles.buscar_perfil("cocina").modo_voz == "grabacion"
+    assert r.status_code == 200 and perfiles.buscar_perfil("cocina").modo_voz == "tts"
     assert cliente.post("/api/canales", json={"id": "../x", "nombre": "x", "nicho": "y"}).status_code == 422
 
 

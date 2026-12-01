@@ -7,6 +7,7 @@
 - **Respaldo:** si Claude no puede (sin sesión, o llegaste al límite de tu plan), el video se hace con el motor Estudio para no perderlo (se puede apagar).
 - Funciona con las voces de ElevenLabs, la voz gratis de Microsoft y tu voz grabada. El volumen final queda a −14 LUFS (el estándar de las redes).
 - **El botón verde lo hace todo:** si un canal está en «grabar mi voz», Inicio te ofrece pasarlo a voz IA (ElevenLabs si pusiste la clave) con un clic. Los guiones que ya esperaban tu grabación se pueden terminar con voz IA («Terminar con voz IA»). Si el canal no tiene una voz de ElevenLabs elegida, se usa la primera de «My Voices».
+- **Más simple, con ElevenLabs al centro:** cada canal muestra primero «Voz del narrador (ElevenLabs)» con un botón ▶ Escuchar; grabar tu voz y la voz gratis quedan en «Otras opciones de voz». Los canales nuevos nacen con ElevenLabs. En Ajustes, ElevenLabs va primero y lo opcional (clips de stock, ilustraciones, YouTube) queda dentro de «Avanzado». Si falta la clave, Inicio te lo avisa.
 - **Arreglado:** con el plan gratis de Groq, «Rate limit reached… try again in 1.4s» hacía saltar la verificación de datos; ahora espera lo que pide Groq y lo intenta de nuevo.
 - Cada video con Claude tarda unos 10–20 minutos y usa parte del límite de tu plan de Claude (se recupera solo cada pocas horas).
 

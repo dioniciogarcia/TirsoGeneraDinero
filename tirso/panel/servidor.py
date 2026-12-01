@@ -387,7 +387,7 @@ class PedidoCanal(BaseModel):
     nicho: str
     activo: bool = True
     videos_por_dia: int = 3
-    modo_voz: str = "grabacion"
+    modo_voz: str = "tts"
     voz: str = "es-BO-MarceloNeural-Male"
     velocidad_voz: float = 1.0
     instrucciones_guion: str = ""
@@ -532,6 +532,7 @@ def crear_app(pin: str = "") -> FastAPI:
                 or any(c.get("motor") in ("estudio", "claude") for c in canales if c.get("activo", True))),
             "trabajo": TRABAJOS.resumen(),
             "tirsodrive": tirsodrive.resumen_config(),
+            "elevenlabs": bool(config.get("tirso", {}).get("elevenlabs_clave")),
         }
 
     # --- Trabajos -----------------------------------------------------------
@@ -825,8 +826,9 @@ def crear_app(pin: str = "") -> FastAPI:
     def nuevo_canal(pedido: PedidoNuevoCanal):
         if (perfiles.CARPETA_CANALES / f"{pedido.id}.toml").exists():
             raise HTTPException(409, "existe")
+        hay_eleven = bool(leer_config().get("tirso", {}).get("elevenlabs_clave", ""))
         perfil = perfiles.Perfil(id=pedido.id, nombre=pedido.nombre, nicho=pedido.nicho,
-                                 modo_voz="grabacion",
+                                 modo_voz="tts", voz_proveedor="elevenlabs" if hay_eleven else "edge",
                                  subtitulos={"activados": True, "fuente": "BeVietnamPro-Bold.ttf",
                                              "tamano": 68, "color": "#FFFFFF",
                                              "color_borde": "#000000", "grosor_borde": 2.5,
