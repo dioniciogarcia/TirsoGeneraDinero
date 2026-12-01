@@ -81,3 +81,10 @@ def test_estadisticas_de_publicados(tmp_path, monkeypatch):
     estadisticas.actualizar([perfil], "clave")
     assert estadisticas.mejores("t")[0]["vistas"] == 1200
     assert fuentes.id_de_youtube("https://www.youtube.com/watch?v=abcdefghijk&t=3") == "abcdefghijk"
+
+
+def test_groq_gpt_oss_no_se_corta():
+    from app.services import llm
+
+    assert llm._extra_chat_options("groq", "openai/gpt-oss-120b") == {"reasoning_effort": "low", "max_completion_tokens": 16384}
+    assert llm._extra_chat_options("openai", "gpt-4o-mini") == {}

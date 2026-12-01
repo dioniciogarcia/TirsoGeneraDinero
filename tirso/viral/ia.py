@@ -21,6 +21,8 @@ def texto(prompt: str) -> str:
 
         generar = llm._generate_response
     respuesta = (generar(prompt) or "").strip()
+    if respuesta.lower().startswith("error:") and "cut off" in respuesta:
+        respuesta = (generar(prompt + "\n\n(Responde de forma breve y directa.)") or "").strip()
     if respuesta.lower().startswith("error:"):
         raise RuntimeError(respuesta[6:].strip() or "la IA no respondió")
     return respuesta

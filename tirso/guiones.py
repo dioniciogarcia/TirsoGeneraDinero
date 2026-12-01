@@ -107,6 +107,8 @@ def escribir_guion(tema: str, nicho: str, segundos: int, idioma: str = "es",
 
     def generar(prompt: str) -> str:  # la IA de MoneyPrinterTurbo devuelve "Error: ..." en vez de fallar
         respuesta = (original(prompt) or "").strip()
+        if respuesta.lower().startswith("error:") and "cut off" in respuesta:  # se quedó sin espacio: otra vez
+            respuesta = (original(prompt + "\n\n(Responde de forma breve y directa.)") or "").strip()
         if respuesta.lower().startswith("error:"):
             raise RuntimeError(respuesta[6:].strip() or "la IA no respondió")
         return respuesta
