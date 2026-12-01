@@ -129,6 +129,26 @@ def preparar_musica(perfil: Perfil, azar) -> str:
     return str(destino)
 
 
+def fuente_efectiva(fuente: str) -> str:
+    """Pexels pausó las claves nuevas: si no hay clave de Pexels pero sí de Pixabay, se usa Pixabay."""
+    if fuente not in ("pexels", "pixabay"):
+        return fuente
+    import tomllib
+
+    from tirso.configurar import CONFIG
+
+    try:
+        app_cfg = tomllib.loads(CONFIG.read_text(encoding="utf-8")).get("app", {}) if CONFIG.is_file() else {}
+    except tomllib.TOMLDecodeError:
+        app_cfg = {}
+    tiene = {nombre: bool([k for k in (app_cfg.get(f"{nombre}_api_keys") or []) if str(k).strip()])
+             for nombre in ("pexels", "pixabay")}
+    if tiene.get(fuente):
+        return fuente
+    otra = "pixabay" if fuente == "pexels" else "pexels"
+    return otra if tiene.get(otra) else fuente
+
+
 def construir_argumentos(
     perfil: Perfil,
     tema: str,
@@ -142,7 +162,7 @@ def construir_argumentos(
         "--video-subject", tema,
         "--video-language", perfil.idioma,
         "--paragraph-number", str(perfil.parrafos),
-        "--video-source", perfil.fuente_videos,
+        "--video-source", fuente_efectiva(perfil.fuente_videos),
         "--video-aspect", perfil.formato,
         "--video-clip-duration", str(perfil.duracion_clip),
     ]

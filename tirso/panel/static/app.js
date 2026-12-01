@@ -22,7 +22,7 @@ const TEXTOS = {
     pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
     hola: 'Hola', hoy_titulo: 'Videos de hoy',
     hoy_texto: 'Se escriben los guiones de tus canales activos. Tú solo grabas tu voz y subes los videos desde el celular.',
-    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tus claves gratuitas de Groq y Pexels.', ir_ajustes: 'Ir a Ajustes',
+    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes',
     sin_canales_activos: 'No hay canales activos. Activa uno en Canales.',
     paso1: 'Generados hoy', paso1_p: 'Guiones o videos creados hoy',
     paso2: 'Grabar tu voz', paso2_p: 'Esperan tu grabación',
@@ -61,7 +61,7 @@ const TEXTOS = {
     publicados_recientes: 'Publicados recientemente', ver_link: 'Ver en YouTube',
     // Canales
     canales_titulo: 'Canales', canales_sub: 'Cada canal tiene su propio estilo para que ninguno se parezca a otro.',
-    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)', duracion: 'Duración del video', motor: 'Estilo del video', motor_clasico: 'Clásico', motor_clasico_p: 'Clips de stock (Pexels) · rápido', motor_estudio: 'Estudio', motor_estudio_p: 'Ilustraciones animadas, números y subtítulos palabra por palabra',
+    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)', duracion: 'Duración del video', motor: 'Estilo del video', motor_clasico: 'Clásico', motor_clasico_p: 'Clips de stock (Pixabay/Pexels) · rápido', motor_estudio: 'Estudio', motor_estudio_p: 'Ilustraciones animadas, números y subtítulos palabra por palabra',
     motor_no: 'El motor Estudio no está listo en esta PC: {m}', logo: 'Logo en el video', logo_subir: 'Subir logo (PNG)', logo_quitar: 'Quitar', logo_palabras: 'Solo en temas con estas palabras (vacío = siempre)', logo_p: 'Va en una esquina y al final del video (motor Estudio).',
     imagenes_t: 'Ilustraciones (motor Estudio)', imagenes_p: 'Gratis. Cloudflare da mejor calidad (cuenta gratis, unas 230 imágenes al día). Pollinations funciona sin cuenta pero es más lento.', proveedor: 'Servicio', cf_cuenta: 'Account ID de Cloudflare', cf_token: 'Token de Workers AI', poll_clave: 'Clave de Pollinations (opcional)', dur_short: 'Short / Reel · unas {p} palabras', dur_largo: 'Más de 3 min: en YouTube ya no cuenta como Short (video normal) · unas {p} palabras', seg: 's',
     canal_activo: 'Canal activo', voz: 'Voz', voz_grabada: 'Mi voz (grabada)', voz_grabada_p: 'Recomendado: canal más auténtico',
@@ -79,7 +79,7 @@ const TEXTOS = {
     nuevo_canal_titulo: 'Nuevo canal', crear: 'Crear canal', texto_muestra: '¿Sabías que…',
     // Ajustes
     ajustes_titulo: 'Ajustes', idioma_tema: 'Idioma y apariencia', idioma_tema_p: 'Se aplica al instante en este navegador.',
-    conexiones: 'Conexiones (gratis)', groq_t: 'Groq · escribe los guiones', pexels_t: 'Pexels · clips de video',
+    conexiones: 'Conexiones (gratis)', groq_t: 'Groq · escribe los guiones', pexels_t: 'Pexels · clips de video (claves nuevas pausadas)', pixabay_t: 'Pixabay · clips de video (recomendado)',
     telegram_t: 'Telegram · recibir videos en el celular', conectado: 'Conectado', sin_conectar: 'Sin conectar',
     clave_actual: 'Clave: {k}', sin_clave: 'Sin clave', cambiar: 'Cambiar', probar: 'Probar', probando: 'Probando…',
     pega_clave: 'Pega la clave aquí', como_conseguir: 'Cómo conseguirla', prueba_ok: 'Funciona correctamente', prueba_mal: 'No funcionó: {m}',
@@ -121,7 +121,7 @@ const TEXTOS = {
     pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
     hola: 'Hi', hoy_titulo: "Today's videos",
     hoy_texto: 'Scripts are written for your active channels. You just record your voice and upload the videos from your phone.',
-    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq and Pexels keys.', ir_ajustes: 'Go to Settings',
+    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings',
     sin_canales_activos: 'No active channels. Turn one on in Channels.',
     paso1: 'Created today', paso1_p: 'Scripts or videos made today',
     paso2: 'Record your voice', paso2_p: 'Waiting for your recording',
@@ -157,7 +157,7 @@ const TEXTOS = {
     abrir_youtube: 'Open YouTube to upload', pasos_movil: 'From your phone: 1) download the video, 2) copy the title, 3) copy the description, 4) open YouTube.',
     publicados_recientes: 'Recently published', ver_link: 'View on YouTube',
     canales_titulo: 'Channels', canales_sub: 'Each channel has its own style so none looks like another.',
-    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)', duracion: 'Video length', motor: 'Video style', motor_clasico: 'Classic', motor_clasico_p: 'Stock clips (Pexels) · fast', motor_estudio: 'Studio', motor_estudio_p: 'Animated illustrations, numbers and word-by-word captions',
+    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)', duracion: 'Video length', motor: 'Video style', motor_clasico: 'Classic', motor_clasico_p: 'Stock clips (Pixabay/Pexels) · fast', motor_estudio: 'Studio', motor_estudio_p: 'Animated illustrations, numbers and word-by-word captions',
     motor_no: 'The Studio engine is not ready on this PC: {m}', logo: 'Logo in the video', logo_subir: 'Upload logo (PNG)', logo_quitar: 'Remove', logo_palabras: 'Only for topics with these words (empty = always)', logo_p: 'Shown in a corner and at the end of the video (Studio engine).',
     imagenes_t: 'Illustrations (Studio engine)', imagenes_p: 'Free. Cloudflare gives better quality (free account, about 230 images a day). Pollinations works without an account but is slower.', proveedor: 'Service', cf_cuenta: 'Cloudflare Account ID', cf_token: 'Workers AI token', poll_clave: 'Pollinations key (optional)', dur_short: 'Short / Reel · about {p} words', dur_largo: 'Over 3 min: on YouTube it is no longer a Short (regular video) · about {p} words', seg: 's',
     canal_activo: 'Channel active', voz: 'Voice', voz_grabada: 'My voice (recorded)', voz_grabada_p: 'Recommended: more authentic channel',
@@ -174,7 +174,7 @@ const TEXTOS = {
     guardar_cambios: 'Save changes', guardado: 'Saved', generar_canal: 'Generate now for this channel',
     nuevo_canal_titulo: 'New channel', crear: 'Create channel', texto_muestra: 'Did you know…',
     ajustes_titulo: 'Settings', idioma_tema: 'Language & appearance', idioma_tema_p: 'Applies instantly in this browser.',
-    conexiones: 'Connections (free)', groq_t: 'Groq · writes the scripts', pexels_t: 'Pexels · video clips',
+    conexiones: 'Connections (free)', groq_t: 'Groq · writes the scripts', pexels_t: 'Pexels · video clips (new keys paused)', pixabay_t: 'Pixabay · video clips (recommended)',
     telegram_t: 'Telegram · get videos on your phone', conectado: 'Connected', sin_conectar: 'Not connected',
     clave_actual: 'Key: {k}', sin_clave: 'No key', cambiar: 'Change', probar: 'Test', probando: 'Testing…',
     pega_clave: 'Paste the key here', como_conseguir: 'How to get it', prueba_ok: 'Working correctly', prueba_mal: "Didn't work: {m}",
@@ -678,6 +678,7 @@ async function paginaAjustes() {
       '<div class="segmentado"><button data-accion="tema" data-valor="light" aria-pressed="' + (S.tema === 'light') + '">' + icono('sol', 16) + t('claro') + '</button><button data-accion="tema" data-valor="dark" aria-pressed="' + (S.tema === 'dark') + '">' + icono('luna', 16) + t('oscuro') + '</button></div></div></section>' +
     '<section class="tarjeta"><h2 style="font-size:18px;margin-bottom:4px">' + t('conexiones') + '</h2>' +
       fila('groq', t('groq_t'), a.groq, 'https://console.groq.com/keys') +
+      fila('pixabay', t('pixabay_t'), a.pixabay, 'https://pixabay.com/api/docs/') +
       fila('pexels', t('pexels_t'), a.pexels, 'https://www.pexels.com/api/') +
       '<div class="conexion"><div class="info"><div style="font-weight:600">' + t('telegram_t') + '</div><div class="subtitulo">' + t('telegram_paso1') + '<br>' + t('telegram_paso2') + '<br>' + t('telegram_paso3') + '</div></div>' +
         '<span class="chip ' + (a.telegram ? 'verde' : 'naranja') + '">' + t(a.telegram ? 'conectado' : 'sin_conectar') + '</span>' +

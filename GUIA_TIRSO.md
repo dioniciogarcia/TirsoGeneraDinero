@@ -9,7 +9,7 @@ Este proyecto es una copia (fork) de [MoneyPrinterTurbo](https://github.com/harr
 3. Pone la voz:
    - **Modo `grabacion` (recomendado):** te da el guion, tú lo grabas con el celular y el programa arma el video con tu voz real.
    - **Modo `tts`:** voz automática gratuita de Microsoft Edge (hay voces bolivianas).
-4. Busca clips de video gratis (Pexels), agrega subtítulos con el estilo del canal y música libre de derechos.
+4. Busca clips de video gratis (Pixabay o Pexels), agrega subtítulos con el estilo del canal y música libre de derechos.
 5. Deja un **paquete listo para subir**: `video.mp4`, título, descripción con hashtags y una lista de revisión (`PARA_SUBIR.txt`).
 6. Opcional: te manda el video y los textos por **Telegram** para subirlo directo desde el celular.
 
@@ -22,7 +22,7 @@ No necesita tarjeta gráfica. Todo lo pesado (guion, voz, clips) se hace en serv
 1. Entra a **[Releases](https://github.com/dioniciogarcia/TirsoGeneraDinero/releases/latest)** y descarga **`TirsoGeneraDinero-windows-x64.zip`**.
 2. Descomprímelo completo donde quieras (por ejemplo `C:\TirsoGeneraDinero`).
 3. Abre **`TirsoGeneraDinero.exe`**. Si Windows muestra "Windows protegió su PC", toca **Más información → Ejecutar de todas formas**.
-4. Se abre el programa en su propia ventana y se crean accesos directos en el Escritorio y en el menú Inicio. En **Ajustes** pega tus claves gratuitas de Groq y Pexels.
+4. Se abre el programa en su propia ventana y se crean accesos directos en el Escritorio y en el menú Inicio. En **Ajustes** pega tus claves gratuitas de Groq y Pixabay.
 
 Ya trae todo incluido: Python, las dependencias y FFmpeg. No hay que instalar nada más.
 
@@ -42,7 +42,7 @@ Ya trae todo incluido: Python, las dependencias y FFmpeg. No hay que instalar na
    - La instalación descarga Python y las dependencias (unos minutos).
 4. Al final te pedirá las claves gratuitas:
    - **Groq** (escribe los guiones): entra a <https://console.groq.com/keys>, crea una cuenta y toca *Create API Key*.
-   - **Pexels** (clips de video): entra a <https://www.pexels.com/api/>, crea una cuenta y copia *Your API Key*.
+   - **Pixabay** (clips de video; Pexels pausó las claves nuevas): crea una cuenta gratis en pixabay.com, entra a <https://pixabay.com/api/docs/> y copia la clave que aparece en la sección *Parameters* (campo `key`).
    - **Telegram** (opcional): en Telegram habla con **@BotFather**, escribe `/newbot`, sigue los pasos y pega el token. Después envíale "hola" a tu bot.
 
 Puedes cambiar las claves cuando quieras con **`CONFIGURAR.bat`**. Las claves se guardan en `config.toml`, que **nunca se sube a GitHub**.
