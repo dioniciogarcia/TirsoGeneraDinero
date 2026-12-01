@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import stat
 import sys
 from pathlib import Path
@@ -161,3 +162,58 @@ def test_api_claude(tmp_path, monkeypatch):
     assert cliente.put("/api/claude", json={"modelo": "otro"}).status_code == 422
     remoto = TestClient(servidor.crear_app(), client=("192.168.1.20", 5000))
     assert remoto.post("/api/claude/instalar").status_code in (401, 403)
+
+
+# --- Botón principal con voz IA (1.7.0) --------------------------------------
+
+def test_espera_por_limite_de_groq():
+    from tirso.viral import ia
+
+    msg = "Error: Rate limit reached for model `openai/gpt-oss-120b` ... Please try again in 1.41s. Need more tokens?"
+    assert 2.5 < ia.espera_por_limite(msg) < 3.5
+    assert ia.espera_por_limite("Error: rate_limit_exceeded, try again in 1m2.5s") == 64.0
+    assert ia.espera_por_limite("hola") is None
+
+
+def test_texto_reintenta_tras_el_limite(monkeypatch):
+    from tirso.viral import ia
+
+    respuestas = iter(["Error: Rate limit reached ... try again in 0.01s", "listo"])
+    monkeypatch.setattr(ia.time, "sleep", lambda s: None)
+    ia.usar(lambda prompt: next(respuestas))
+    try:
+        assert ia.texto("hola") == "listo"
+    finally:
+        ia.usar(None)
+
+
+def test_completar_con_voz_ia(tmp_path, monkeypatch):
+    carpeta = tmp_path / "salida" / "2026-12-01_1727_tema"
+    carpeta.mkdir(parents=True)
+    (carpeta / "info.json").write_text(json.dumps({"tema": "Tema", "estado": generar.ESTADO_ESPERANDO_VOZ, "guion": "Hola."}))
+    perfil = SimpleNamespace(nombre="Canal", carpeta_salida=tmp_path / "salida", voz_proveedor="elevenlabs")
+    llamadas = []
+    monkeypatch.setattr(generar, "terminar_video", lambda p, c, tema, guion, audio, azar: llamadas.append(audio))
+    assert generar.completar_grabaciones([perfil]) == []  # sin grabación y sin voz IA: espera
+    assert generar.completar_grabaciones([perfil], voz_ia=True) == [carpeta]
+    assert llamadas == [""]  # voz IA
+
+
+def test_api_canales_a_voz_ia(tmp_path, monkeypatch):
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from tirso.panel import servidor
+
+    canales = tmp_path / "canales"
+    shutil.copytree(perfiles.CARPETA_CANALES, canales)
+    monkeypatch.setattr(perfiles, "CARPETA_CANALES", canales)
+    monkeypatch.setattr(configurar, "CONFIG", tmp_path / "config.toml")
+    (tmp_path / "config.toml").write_text('[tirso]\nelevenlabs_clave = "sk_x"\n')
+    activo = perfiles.listar_perfiles()[0]
+    import dataclasses
+    perfiles.guardar_perfil(dataclasses.replace(activo, modo_voz="grabacion"))
+    r = TestClient(servidor.crear_app()).post("/api/canales/voz-ia").json()
+    assert activo.nombre in r["cambiados"] and r["elevenlabs"]
+    nuevo = perfiles.buscar_perfil(activo.id)
+    assert nuevo.modo_voz == "tts" and nuevo.voz_proveedor == "elevenlabs"

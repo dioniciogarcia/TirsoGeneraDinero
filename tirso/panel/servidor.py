@@ -617,6 +617,26 @@ def crear_app(pin: str = "") -> FastAPI:
         ideas.guardar(perfil, [i for i in ideas.leer(perfil) if i.get("tema") != pedido.tema])
         return {"ok": True}
 
+    @app.post("/api/canales/voz-ia")
+    def canales_a_voz_ia():
+        """Pasa los canales activos que esperan tu voz grabada a voz IA (ElevenLabs si hay clave)."""
+        import dataclasses
+
+        clave = leer_config().get("tirso", {}).get("elevenlabs_clave", "")
+        cambiados = []
+        for perfil in perfiles.listar_perfiles():
+            if perfil.modo_voz != "grabacion":
+                continue
+            nuevo = dataclasses.replace(perfil, modo_voz="tts", voz_proveedor="elevenlabs" if clave else perfil.voz_proveedor)
+            perfiles.guardar_perfil(nuevo)
+            cambiados.append(perfil.nombre)
+        return {"cambiados": cambiados, "elevenlabs": bool(clave)}
+
+    @app.post("/api/completar-ia")
+    def completar_con_voz_ia():
+        """Termina con voz IA los guiones que esperaban tu grabación."""
+        return TRABAJOS.iniciar("completar", ["--completar", "--voz-ia"], "todos")
+
     @app.post("/api/completar")
     def iniciar_completar(pedido: PedidoCompletar):
         carpeta = buscar_carpeta(pedido.canal, pedido.carpeta)

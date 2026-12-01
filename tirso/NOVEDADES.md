@@ -6,6 +6,8 @@
 - **Ajustes → Claude:** botones para instalar Claude Code y para iniciar sesión con tu cuenta (sin claves), probar la conexión, elegir el modelo y las rondas de revisión.
 - **Respaldo:** si Claude no puede (sin sesión, o llegaste al límite de tu plan), el video se hace con el motor Estudio para no perderlo (se puede apagar).
 - Funciona con las voces de ElevenLabs, la voz gratis de Microsoft y tu voz grabada. El volumen final queda a −14 LUFS (el estándar de las redes).
+- **El botón verde lo hace todo:** si un canal está en «grabar mi voz», Inicio te ofrece pasarlo a voz IA (ElevenLabs si pusiste la clave) con un clic. Los guiones que ya esperaban tu grabación se pueden terminar con voz IA («Terminar con voz IA»). Si el canal no tiene una voz de ElevenLabs elegida, se usa la primera de «My Voices».
+- **Arreglado:** con el plan gratis de Groq, «Rate limit reached… try again in 1.4s» hacía saltar la verificación de datos; ahora espera lo que pide Groq y lo intenta de nuevo.
 - Cada video con Claude tarda unos 10–20 minutos y usa parte del límite de tu plan de Claude (se recupera solo cada pocas horas).
 
 ## 1.6.0

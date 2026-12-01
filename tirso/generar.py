@@ -449,7 +449,7 @@ def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
     else:
         musica = preparar_musica(perfil, azar)
         audio_mpt = audio
-        if not audio and perfil.voz_proveedor == "elevenlabs" and perfil.modo_voz == "tts":
+        if not audio and perfil.voz_proveedor == "elevenlabs":
             from tirso import estudio
             from tirso.estudio import voz as voz_estudio
 
@@ -576,7 +576,7 @@ def buscar_voz(carpeta: Path) -> Path | None:
 
 
 def completar_grabaciones(perfiles: list[Perfil], azar=None, avisar=None,
-                          solo_carpeta: str = "") -> list[Path]:
+                          solo_carpeta: str = "", voz_ia: bool = False) -> list[Path]:
     azar = azar or random.Random()
     hechos = []
     for perfil in perfiles:
@@ -592,13 +592,17 @@ def completar_grabaciones(perfiles: list[Perfil], azar=None, avisar=None,
             if info.get("estado") != ESTADO_ESPERANDO_VOZ:
                 continue
             voz = buscar_voz(carpeta)
-            if not voz:
+            if not voz and not voz_ia:
                 print(f"  … {carpeta.name}: falta la grabación (voz.m4a / voz.mp3 / voz.wav)")
                 continue
-            print(f"  → {perfil.nombre}: armando video con tu voz «{info['tema']}»")
+            if voz:
+                print(f"  → {perfil.nombre}: armando video con tu voz «{info['tema']}»")
+            else:
+                proveedor = "ElevenLabs" if perfil.voz_proveedor == "elevenlabs" else "voz IA gratis"
+                print(f"  → {perfil.nombre}: armando video con {proveedor} «{info['tema']}»")
             try:
                 terminar_video(perfil, carpeta, info["tema"], info.get("guion", ""),
-                               str(voz), azar)
+                               str(voz) if voz else "", azar)
                 print(f"    ✓ Video listo: {carpeta}")
                 if avisar:
                     avisar.paquete(carpeta)
@@ -669,6 +673,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--canal", help="id del canal (nombre del archivo en tirso/canales)")
     parser.add_argument("--cantidad", type=int, help="videos a generar (por defecto videos_por_dia)")
     parser.add_argument("--tema", default="", help="usar este tema en lugar de la lista")
+    parser.add_argument("--voz-ia", action="store_true",
+                        help="con --completar: los guiones sin grabación se terminan con voz IA")
     parser.add_argument("--completar", action="store_true",
                         help="terminar los videos que ya tienen tu grabación de voz")
     parser.add_argument("--carpeta", default="",
@@ -702,7 +708,7 @@ def main(argv: list[str] | None = None) -> int:
         avisar = Telegram.desde_config()
 
     if args.completar:
-        hechos = completar_grabaciones(perfiles, avisar=avisar, solo_carpeta=args.carpeta)
+        hechos = completar_grabaciones(perfiles, avisar=avisar, solo_carpeta=args.carpeta, voz_ia=args.voz_ia)
     else:
         hechos = []
         for perfil in perfiles:

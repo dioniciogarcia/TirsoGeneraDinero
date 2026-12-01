@@ -22,7 +22,8 @@ const TEXTOS = {
     pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
     hola: 'Hola', hoy_titulo: 'Videos de hoy',
     hoy_texto: 'Se escriben los guiones de tus canales activos. Tú solo grabas tu voz y subes los videos desde el celular.',
-    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes',
+    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes', vozia_t: 'Estos canales esperan que grabes tu voz: {c}', vozia_p: 'Pásalos a voz IA y el botón verde hará todo solo: guion, voz de ElevenLabs y video.', vozia_boton: 'Usar voz IA en todos', vozia_listo: 'Listo: {c} ahora usan voz IA', vozia_eleven: ' (ElevenLabs)',
+    completar_ia_t: 'Tienes {n} guion(es) esperando tu voz', completar_ia_p: 'Termínalos ahora con voz IA: se hacen los videos sin grabar nada.', completar_ia_boton: 'Terminar con voz IA',
     sin_canales_activos: 'No hay canales activos. Activa uno en Canales.',
     paso1: 'Generados hoy', paso1_p: 'Guiones o videos creados hoy',
     paso2: 'Grabar tu voz', paso2_p: 'Esperan tu grabación',
@@ -126,7 +127,8 @@ const TEXTOS = {
     pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
     hola: 'Hi', hoy_titulo: "Today's videos",
     hoy_texto: 'Scripts are written for your active channels. You just record your voice and upload the videos from your phone.',
-    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings',
+    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings', vozia_t: 'These channels wait for you to record your voice: {c}', vozia_p: 'Switch them to AI voice and the green button does everything: script, ElevenLabs voice and video.', vozia_boton: 'Use AI voice on all', vozia_listo: 'Done: {c} now use AI voice', vozia_eleven: ' (ElevenLabs)',
+    completar_ia_t: 'You have {n} script(s) waiting for your voice', completar_ia_p: 'Finish them now with AI voice: the videos are made without recording anything.', completar_ia_boton: 'Finish with AI voice',
     sin_canales_activos: 'No active channels. Turn one on in Channels.',
     paso1: 'Created today', paso1_p: 'Scripts or videos made today',
     paso2: 'Record your voice', paso2_p: 'Waiting for your recording',
@@ -391,6 +393,7 @@ function textoEstimacion(est) {
 function paginaInicio() {
   const est = S.estado, c = est.contadores;
   const activos = est.canales.filter((x) => x.activo);
+  const grabando = activos.filter((x) => x.modo_voz === 'grabacion');
   const corriendo = est.trabajo && est.trabajo.estado === 'corriendo';
   let fecha = new Date().toLocaleDateString(S.idioma === 'es' ? 'es-BO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   fecha = fecha.charAt(0).toUpperCase() + fecha.slice(1);
@@ -401,6 +404,10 @@ function paginaInicio() {
   else accion = '<div class="col" style="align-items:flex-start"><button class="btn primario grande" data-accion="generar-hoy"' + (corriendo ? ' disabled' : '') + '>' + icono('play') + t('hoy_boton') + '</button>' + textoEstimacion(S.estimacion) + '</div>';
   return '<div class="encabezado"><div><div class="subtitulo">' + e(fecha) + '</div><h1>' + t('hola') + '</h1></div></div>' +
     '<section class="tarjeta hero"><div class="texto"><h2>' + t('hoy_titulo') + '</h2><p>' + t('hoy_texto') + '</p></div>' + accion + '</section>' +
+    (grabando.length ? '<section class="tarjeta fila entre" style="border-color:#e8833a"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + e(t('vozia_t', { c: grabando.map((x) => x.nombre).join(', ') })) + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('vozia_p') + '</p></div>' +
+      '<button class="btn primario" data-accion="voz-ia-todos"' + (corriendo ? ' disabled' : '') + '>' + t('vozia_boton') + '</button></section>' : '') +
+    (c.grabar ? '<section class="tarjeta fila entre"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + e(t('completar_ia_t', { n: c.grabar })) + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('completar_ia_p') + '</p></div>' +
+      '<button class="btn" data-accion="completar-ia"' + (corriendo ? ' disabled' : '') + '>' + t('completar_ia_boton') + '</button></section>' : '') +
     '<section class="rejilla r4 pasos">' +
       paso(1, '', c.hoy, t('paso1'), t('paso1_p'), 'inicio') +
       paso(2, c.grabar ? 'naranja' : '', c.grabar, t('paso2'), t('paso2_p'), 'grabar') +
@@ -930,6 +937,14 @@ const ACCIONES = {
   async idioma(el) { S.idioma = el.dataset.valor; try { localStorage.setItem('tirso.idioma', S.idioma); } catch (err) {} await render(); },
   async tema(el) { S.tema = el.dataset.valor; document.documentElement.dataset.theme = S.tema; try { localStorage.setItem('tirso.tema', S.tema); } catch (err) {} pintarLateral(); if (S.ruta === 'ajustes') await render(); },
   'generar-hoy': () => iniciarTrabajo('/api/generar', {}),
+  'voz-ia-todos': async () => {
+    try {
+      const r = await api('/api/canales/voz-ia', { method: 'POST' });
+      aviso(t('vozia_listo', { c: r.cambiados.join(', ') }) + (r.elevenlabs ? t('vozia_eleven') : ''));
+      await refrescar();
+    } catch (err) { fallo(err); }
+  },
+  'completar-ia': () => iniciarTrabajo('/api/completar-ia', {}),
   'ideas-buscar': () => iniciarTrabajo('/api/ideas/buscar', { canal: S.ideas.canal }),
   'ideas-canal': (el) => { S.ideas.canal = el.dataset.canal; render(); },
   'actualizar-vistas': () => iniciarTrabajo('/api/ideas/estadisticas', {}),
