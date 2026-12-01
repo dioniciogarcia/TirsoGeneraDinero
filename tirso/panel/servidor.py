@@ -421,6 +421,7 @@ class PedidoClaude(BaseModel):
     modelo: str | None = Field(None, pattern="^(|opus|sonnet|fable)$")
     revisiones: int | None = Field(None, ge=0, le=3)
     respaldo: bool | None = None
+    director: bool | None = None
 
 
 class PedidoClaves(BaseModel):
@@ -1046,7 +1047,8 @@ def crear_app(pin: str = "") -> FastAPI:
 
         config = claude.ajustes()
         return {**claude_cli.estado(config["cli"]), "modelo": config["modelo"], "revisiones": config["revisiones"],
-                "respaldo": config["respaldo"], "motor": estado_estudio(), "windows": es_windows()}
+                "respaldo": config["respaldo"], "director": config["director"], "motor": estado_estudio(),
+                "windows": es_windows()}
 
     @app.put("/api/claude")
     def guardar_claude(pedido: PedidoClaude):
@@ -1057,6 +1059,8 @@ def crear_app(pin: str = "") -> FastAPI:
             cambios.append(("tirso", "claude_revisiones", pedido.revisiones))
         if pedido.respaldo is not None:
             cambios.append(("tirso", "claude_respaldo", pedido.respaldo))
+        if pedido.director is not None:
+            cambios.append(("tirso", "claude_director", pedido.director))
         if cambios:
             guardar_config(cambios)
         return estado_claude()

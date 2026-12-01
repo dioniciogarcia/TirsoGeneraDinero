@@ -1,0 +1,1196 @@
+{
+ "schema_version": "1.0",
+ "video_id": "tierra-deja-de-girar",
+ "topic": "¿Qué pasaría si la Tierra dejara de girar?",
+ "language": "es",
+ "duration_target_s": 60,
+ "hook_candidates": [
+  "¿Qué pasaría si la Tierra dejara de girar… solo por un segundo?",
+  "Ahora mismo viajas a 1.700 km/h y no lo sientes.",
+  "Un segundo sin giro bastaría para borrar ciudades.",
+  "Si la Tierra frena, tú no.",
+  "¿Sabías que un día podría durar un año?"
+ ],
+ "hook": "¿Qué pasaría si la Tierra dejara de girar… solo por un segundo?",
+ "script": "¿Qué pasaría si la Tierra dejara de girar… solo por un segundo? Ahora mismo, sin sentirlo, viajas a casi 1700 kilómetros por hora. El suelo se frenaría de golpe. Pero tú no. Ni el aire. Ni el océano. Todo lo que no esté pegado a la roca saldría disparado hacia el este. Vientos cuatro veces más fuertes que el récord de la historia arrasarían ciudades enteras. Y detrás llegaría el océano: olas gigantes avanzando sobre los continentes. Pero lo más extraño vendría después. Sin giro, un día duraría un año entero: seis meses de sol ardiente… y seis meses de noche helada. Y el agua, sin la fuerza que la sostiene en el ecuador, se iría hacia los polos. Dos océanos gigantes. Y en medio, un solo supercontinente alrededor del planeta. Tranquilo: la Tierra no va a frenar. Pero ahora sabes a qué velocidad viajas mientras ves esto. Envíaselo a alguien que dice que nunca se mueve. Y sígueme para más: ¿qué pasaría si?",
+ "sources": [
+  {
+   "claim": "el ecuador gira a ~1.670 km/h",
+   "type": "hecho",
+   "title": "Astronomy: What happens if Earth stops rotating?",
+   "url": "https://www.astronomy.com/science/what-happens-if-earth-stops-rotating/"
+  },
+  {
+   "claim": "vientos ~4 veces el récord de 408 km/h",
+   "type": "estimacion",
+   "title": "IFLScience",
+   "url": "https://www.iflscience.com/what-if-the-earth-abruptly-stopped-spinning-74983"
+  },
+  {
+   "claim": "un día duraría un año; océanos a los polos y megacontinente",
+   "type": "hipotesis",
+   "title": "Esri: If the Earth Stood Still",
+   "url": "https://www.esri.com/about/newsroom/arcuser/what-would-happen-if-earth-stopped-spinning"
+  }
+ ],
+ "scenario_assumptions": [
+  "El suelo se detiene en un segundo; el aire, el agua y lo que no está anclado siguen al este.",
+  "Después, la Tierra queda sin girar pero sigue orbitando al Sol con la misma inclinación.",
+  "1.670 km/h es la velocidad en el ecuador (la ciudad del video está en el ecuador)."
+ ],
+ "style_profile": {
+  "style": "2.5D",
+  "why": "catástrofe a escala planetaria y urbana; capas con profundidad para que la cámara viaje del espacio a la calle",
+  "render_method": "svg",
+  "palette": [
+   "#02040c",
+   "#1554b8",
+   "#ff8a3d",
+   "#e9364f",
+   "#ffd23f"
+  ],
+  "lighting": "día cálido → tormenta → espacio frío → contraste fuego/hielo",
+  "references": "El último humano en la Tierra"
+ },
+ "character_bible": [
+  {
+   "name": "Tú",
+   "look": "chico joven, piel morena clara, pelo oscuro",
+   "clothes": "sudadera naranja, pantalón azul, tenis blancos",
+   "colors": [
+    "#ff8a3d",
+    "#2b3a67"
+   ],
+   "proportions": "cabeza grande, estilo caricatura",
+   "personality": "tranquilo, se asusta",
+   "expressions": [
+    "calma",
+    "parpadeo",
+    "susto"
+   ],
+   "motion": "toma café, sale volando girando"
+  }
+ ],
+ "assets": [
+  {
+   "id": "tierra",
+   "type": "objeto",
+   "description": "planeta con continentes proyectados en esfera, nubes y atmósfera",
+   "method": "svg"
+  },
+  {
+   "id": "ciudad",
+   "type": "escenario",
+   "description": "calle costera con 3 capas de parallax",
+   "method": "svg"
+  }
+ ],
+ "audio_config": {
+  "voice": "masculina documental, latino neutro",
+  "emotion_arc": [
+   "curiosidad",
+   "asombro",
+   "peligro",
+   "extrañeza",
+   "alivio",
+   "risa"
+  ],
+  "music": "sin música (voz + efectos)",
+  "sfx_plan": "boom en impactos, viento, rugido del mar, whooshes, tics en conteos, dings en datos",
+  "silences": [
+   "29.5 s: silencio antes de lo extraño"
+  ],
+  "loudness_lufs": -14
+ },
+ "technical_config": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "format": "mp4/h264/aac"
+ },
+ "shots": [
+  {
+   "shot_id": "S01",
+   "scene_id": "A",
+   "start_time": 0.0,
+   "end_time": 2.1,
+   "narration": "¿Qué pasaría si la Tierra dejara de girar…",
+   "environment": "espacio profundo",
+   "characters": [],
+   "action": "la Tierra gira rápido con anillos de movimiento",
+   "secondary_action": "estrellas en parallax",
+   "composition": "planeta centrado abajo, cielo negro arriba para subtítulos",
+   "camera_type": "espacial",
+   "camera_movement": "dolly in lento",
+   "character_motion": "—",
+   "environment_motion": "estrellas en parallax",
+   "lighting": "sol desde la izquierda, terminador suave",
+   "palette": [
+    "#02040c",
+    "#1554b8",
+    "#46a35a"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "anillos de velocidad",
+    "halo atmosférico"
+   ],
+   "sound_effects": [
+    "zumbido grave",
+    "whoosh"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "corte sincronizado con 'segundo'",
+   "emotional_goal": "curiosidad",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S02",
+   "scene_id": "A",
+   "start_time": 2.1,
+   "end_time": 3.35,
+   "narration": "solo por un segundo?",
+   "environment": "espacio profundo",
+   "characters": [],
+   "action": "el planeta se congela de golpe",
+   "secondary_action": "sello rojo STOP cae girando",
+   "composition": "planeta centrado, sello arriba",
+   "camera_type": "espacial",
+   "camera_movement": "golpe de cámara con temblor",
+   "character_motion": "—",
+   "environment_motion": "sello rojo STOP cae girando",
+   "lighting": "destello blanco",
+   "palette": [
+    "#02040c",
+    "#e9364f"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "destello",
+    "temblor",
+    "sello"
+   ],
+   "sound_effects": [
+    "boom",
+    "tic",
+    "temblor"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "STOP",
+   "transition": "zoom continuo al ecuador",
+   "emotional_goal": "impacto",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S03",
+   "scene_id": "A",
+   "start_time": 3.35,
+   "end_time": 4.5,
+   "narration": "",
+   "environment": "de la órbita a una ciudad costera",
+   "characters": [],
+   "action": "la cámara cae en picada hacia el ecuador",
+   "secondary_action": "el mundo nuevo aparece con máscara circular",
+   "composition": "punto de zoom en el centro",
+   "camera_type": "aéreo",
+   "camera_movement": "zoom continuo (Capa K=9)",
+   "character_motion": "—",
+   "environment_motion": "el mundo nuevo aparece con máscara circular",
+   "lighting": "día cálido",
+   "palette": [
+    "#7ec8ff",
+    "#ffe3b8"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "máscara radial"
+   ],
+   "sound_effects": [
+    "whoosh largo"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "match cut por escala",
+   "emotional_goal": "vértigo",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S04",
+   "scene_id": "B",
+   "start_time": 4.5,
+   "end_time": 6.0,
+   "narration": "Ahora mismo, sin sentirlo,",
+   "environment": "calle costera de día: mar, edificios, farol, árboles",
+   "characters": [
+    "Tú"
+   ],
+   "action": "Tú, sentado en una banca, tomas café tranquilo",
+   "secondary_action": "vapor del café, parpadeo, hojas quietas",
+   "composition": "personaje al centro abajo, mar a la izquierda, edificios a la derecha",
+   "camera_type": "plano general",
+   "camera_movement": "dolly in suave",
+   "character_motion": "parpadeo, cara de susto, vuela girando",
+   "environment_motion": "vapor del café, parpadeo, hojas quietas",
+   "lighting": "sol cálido arriba a la derecha",
+   "palette": [
+    "#7ec8ff",
+    "#ff8a3d",
+    "#3fa55b"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "capas de parallax 0,3/0,6/1"
+   ],
+   "sound_effects": [
+    "ambiente de ciudad"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "aparece el velocímetro",
+   "emotional_goal": "calma",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S05",
+   "scene_id": "B",
+   "start_time": 6.0,
+   "end_time": 8.1,
+   "narration": "viajas a casi 1700 kilómetros por hora.",
+   "environment": "misma calle",
+   "characters": [
+    "Tú"
+   ],
+   "action": "el velocímetro SUELO y TÚ sube a 1.670",
+   "secondary_action": "Tú sigues tranquilo",
+   "composition": "HUD abajo en la calle",
+   "camera_type": "plano general",
+   "camera_movement": "fijo con micro-zoom",
+   "character_motion": "parpadeo, cara de susto, vuela girando",
+   "environment_motion": "Tú sigues tranquilo",
+   "lighting": "sol cálido arriba a la derecha",
+   "palette": [
+    "#8fdcff",
+    "#ff8a3d"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "contador animado"
+   ],
+   "sound_effects": [
+    "tics de conteo",
+    "ding al llegar"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "SUELO / TÚ 1.670 km/h",
+   "transition": "tensión creciente sin corte",
+   "emotional_goal": "asombro",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S06",
+   "scene_id": "B",
+   "start_time": 8.1,
+   "end_time": 10.6,
+   "narration": "El suelo se frenaría de golpe.",
+   "environment": "misma calle",
+   "characters": [
+    "Tú"
+   ],
+   "action": "el suelo se frena: grietas en la acera y polvo",
+   "secondary_action": "SUELO cae a 0, la cara de Tú pasa a susto",
+   "composition": "grietas en primer término",
+   "camera_type": "plano general",
+   "camera_movement": "temblor fuerte",
+   "character_motion": "parpadeo, cara de susto, vuela girando",
+   "environment_motion": "SUELO cae a 0, la cara de Tú pasa a susto",
+   "lighting": "destello blanco",
+   "palette": [
+    "#c9ced8",
+    "#d8cbb4"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "grietas que se dibujan",
+    "polvo",
+    "destello"
+   ],
+   "sound_effects": [
+    "boom",
+    "temblor",
+    "clic"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "SUELO 0",
+   "transition": "corte por acción",
+   "emotional_goal": "shock",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S07",
+   "scene_id": "C",
+   "start_time": 10.6,
+   "end_time": 12.6,
+   "narration": "Pero tú no.",
+   "environment": "misma calle",
+   "characters": [
+    "Tú"
+   ],
+   "action": "Tú sales disparado hacia la derecha (este) girando",
+   "secondary_action": "el café vuela derramándose",
+   "composition": "trayectoria diagonal que sale del cuadro",
+   "camera_type": "plano general",
+   "camera_movement": "seguimiento",
+   "character_motion": "parpadeo, cara de susto, vuela girando",
+   "environment_motion": "el café vuela derramándose",
+   "lighting": "día",
+   "palette": [
+    "#ff8a3d"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "estela de café"
+   ],
+   "sound_effects": [
+    "whoosh"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "la ráfaga barre el cuadro",
+   "emotional_goal": "sorpresa",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S08",
+   "scene_id": "C",
+   "start_time": 12.6,
+   "end_time": 14.1,
+   "narration": "Ni el aire.",
+   "environment": "misma calle",
+   "characters": [],
+   "action": "ráfagas blancas cruzan la pantalla",
+   "secondary_action": "los árboles se doblan, vuelan hojas",
+   "composition": "líneas de viento horizontales en capas",
+   "camera_type": "plano general",
+   "camera_movement": "vibración leve",
+   "character_motion": "—",
+   "environment_motion": "los árboles se doblan, vuelan hojas",
+   "lighting": "día",
+   "palette": [
+    "#ffffff",
+    "#3fa55b"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "ráfagas",
+    "hojas"
+   ],
+   "sound_effects": [
+    "viento"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "el mar se levanta al fondo",
+   "emotional_goal": "peligro",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S09",
+   "scene_id": "C",
+   "start_time": 14.1,
+   "end_time": 15.6,
+   "narration": "Ni el océano.",
+   "environment": "calle con el mar al fondo",
+   "characters": [],
+   "action": "el mar se eleva y corre hacia la derecha",
+   "secondary_action": "olas con espuma aceleran",
+   "composition": "mar a la izquierda del cuadro",
+   "camera_type": "plano general",
+   "camera_movement": "fijo",
+   "character_motion": "—",
+   "environment_motion": "olas con espuma aceleran",
+   "lighting": "día",
+   "palette": [
+    "#2a7fd4",
+    "#bfe6ff"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "oleaje"
+   ],
+   "sound_effects": [
+    "rugido"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "paneo que sigue los objetos",
+   "emotional_goal": "peligro",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S10",
+   "scene_id": "D",
+   "start_time": 15.6,
+   "end_time": 17.0,
+   "narration": "Todo lo que no esté pegado a la roca",
+   "environment": "calle completa",
+   "characters": [],
+   "action": "banca y basureros salen volando; la cámara empieza a seguirlos",
+   "secondary_action": "la cámara los sigue y el fondo corre en parallax",
+   "composition": "objetos cruzando de izquierda a derecha",
+   "camera_type": "travelling lateral",
+   "camera_movement": "paneo rápido (camX 0→1150)",
+   "character_motion": "—",
+   "environment_motion": "la cámara los sigue y el fondo corre en parallax",
+   "lighting": "día con viento",
+   "palette": [
+    "#e9364f",
+    "#4f86ff",
+    "#2fa65a"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "parallax",
+    "giro de objetos"
+   ],
+   "sound_effects": [
+    "whooshes en cadena"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "flecha ESTE entra",
+   "emotional_goal": "caos",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S11",
+   "scene_id": "D",
+   "start_time": 17.0,
+   "end_time": 18.4,
+   "narration": "saldría disparado",
+   "environment": "calle completa",
+   "characters": [],
+   "action": "carros y buzón salen disparados en cadena; el fondo corre en parallax",
+   "secondary_action": "la cámara los sigue y el fondo corre en parallax",
+   "composition": "objetos cruzando de izquierda a derecha",
+   "camera_type": "travelling lateral",
+   "camera_movement": "travelling lateral rápido (camX 500→1150)",
+   "character_motion": "—",
+   "environment_motion": "la cámara los sigue y el fondo corre en parallax",
+   "lighting": "día con viento",
+   "palette": [
+    "#e9364f",
+    "#4f86ff",
+    "#2fa65a"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "parallax",
+    "giro de objetos"
+   ],
+   "sound_effects": [
+    "whooshes en cadena"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "flecha ESTE entra",
+   "emotional_goal": "caos",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S12",
+   "scene_id": "D",
+   "start_time": 18.4,
+   "end_time": 19.5,
+   "narration": "hacia el este.",
+   "environment": "calle",
+   "characters": [],
+   "action": "flecha roja ESTE golpea en pantalla",
+   "secondary_action": "escombros siguen volando",
+   "composition": "flecha centrada arriba",
+   "camera_type": "plano general",
+   "camera_movement": "fijo con vibración",
+   "character_motion": "—",
+   "environment_motion": "escombros siguen volando",
+   "lighting": "día",
+   "palette": [
+    "#e9364f"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "pop de la flecha"
+   ],
+   "sound_effects": [
+    "pop",
+    "viento"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "ESTE",
+   "transition": "entra el panel de barras",
+   "emotional_goal": "claridad",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S13",
+   "scene_id": "E",
+   "start_time": 19.5,
+   "end_time": 22.3,
+   "narration": "Vientos cuatro veces más fuertes que el récord de la historia",
+   "environment": "calle con edificios",
+   "characters": [],
+   "action": "barras: récord 408 km/h vs 1.670 km/h y ×4",
+   "secondary_action": "ráfagas continúan",
+   "composition": "panel arriba del medio",
+   "camera_type": "plano general",
+   "camera_movement": "fijo",
+   "character_motion": "—",
+   "environment_motion": "ráfagas continúan",
+   "lighting": "día que se oscurece",
+   "palette": [
+    "#8e9ab3",
+    "#e9364f",
+    "#ffd23f"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "barras que crecen",
+    "×4 que golpea"
+   ],
+   "sound_effects": [
+    "pop",
+    "ding"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "Récord 408 km/h · Sin giro 1.670 km/h · ×4",
+   "transition": "los edificios empiezan a romperse",
+   "emotional_goal": "escala",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S14",
+   "scene_id": "E",
+   "start_time": 22.3,
+   "end_time": 24.6,
+   "narration": "arrasarían ciudades enteras.",
+   "environment": "edificios del medio",
+   "characters": [],
+   "action": "los edificios pierden techos y ventanas y se inclinan",
+   "secondary_action": "escombros vuelan con el viento",
+   "composition": "edificios llenan el cuadro",
+   "camera_type": "plano general",
+   "camera_movement": "temblor medio",
+   "character_motion": "—",
+   "environment_motion": "escombros vuelan con el viento",
+   "lighting": "cielo que se apaga",
+   "palette": [
+    "#5d7393",
+    "#2a2f45"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "piezas que salen volando"
+   ],
+   "sound_effects": [
+    "boom",
+    "temblor",
+    "viento"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "el cielo se oscurece",
+   "emotional_goal": "destrucción",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S15",
+   "scene_id": "E",
+   "start_time": 24.6,
+   "end_time": 26.4,
+   "narration": "Y detrás llegaría el océano:",
+   "environment": "ciudad destruida bajo cielo oscuro",
+   "characters": [],
+   "action": "una ola gigante crece detrás de los edificios",
+   "secondary_action": "espuma en la cresta",
+   "composition": "ola en el tercio inferior subiendo",
+   "camera_type": "contrapicado",
+   "camera_movement": "fijo",
+   "character_motion": "—",
+   "environment_motion": "espuma en la cresta",
+   "lighting": "penumbra azul",
+   "palette": [
+    "#1d2540",
+    "#1557a8"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "espuma",
+    "oscurecimiento"
+   ],
+   "sound_effects": [
+    "rugido creciente"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "la ola sube",
+   "emotional_goal": "terror",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S16",
+   "scene_id": "F",
+   "start_time": 26.4,
+   "end_time": 29.0,
+   "narration": "olas gigantes avanzando sobre los continentes.",
+   "environment": "ciudad",
+   "characters": [],
+   "action": "la ola tapa todo el cuadro",
+   "secondary_action": "partículas de espuma, golpes",
+   "composition": "ola llena la pantalla",
+   "camera_type": "contrapicado",
+   "camera_movement": "temblor",
+   "character_motion": "—",
+   "environment_motion": "partículas de espuma, golpes",
+   "lighting": "azul oscuro",
+   "palette": [
+    "#0a2a5a",
+    "#3aa2e8"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "ola al frente",
+    "espuma"
+   ],
+   "sound_effects": [
+    "boom",
+    "rugido"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "destello azul y salida al espacio",
+   "emotional_goal": "clímax",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S17",
+   "scene_id": "F",
+   "start_time": 29.0,
+   "end_time": 32.2,
+   "narration": "Pero lo más extraño vendría después.",
+   "environment": "espacio",
+   "characters": [],
+   "action": "la Tierra quieta, etiqueta 'sin girar'",
+   "secondary_action": "estrellas casi quietas",
+   "composition": "planeta centrado",
+   "camera_type": "espacial",
+   "camera_movement": "dolly in lento",
+   "character_motion": "—",
+   "environment_motion": "estrellas casi quietas",
+   "lighting": "luz fría",
+   "palette": [
+    "#02040c",
+    "#8fa7c9"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "silencio visual"
+   ],
+   "sound_effects": [
+    "silencio",
+    "whoosh suave"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "sin girar",
+   "transition": "zoom out a la órbita",
+   "emotional_goal": "extrañeza",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S18",
+   "scene_id": "F",
+   "start_time": 32.2,
+   "end_time": 34.8,
+   "narration": "Sin giro, un día duraría un año entero:",
+   "environment": "órbita alrededor del Sol",
+   "characters": [],
+   "action": "la Tierra recorre la elipse; el contador sube a 365",
+   "secondary_action": "el reloj da una sola vuelta",
+   "composition": "Sol al centro, contador arriba, reloj abajo",
+   "camera_type": "cenital",
+   "camera_movement": "fijo",
+   "character_motion": "—",
+   "environment_motion": "el reloj da una sola vuelta",
+   "lighting": "sol radiante",
+   "palette": [
+    "#fff1b8",
+    "#ffd23f",
+    "#0f1a33"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "halo solar",
+    "rayos que giran"
+   ],
+   "sound_effects": [
+    "tics",
+    "ding"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "1 día = 365 días",
+   "transition": "corte por luz al desierto",
+   "emotional_goal": "asombro",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S19",
+   "scene_id": "G",
+   "start_time": 34.8,
+   "end_time": 36.5,
+   "narration": "seis meses de sol ardiente…",
+   "environment": "desierto",
+   "characters": [],
+   "action": "sol enorme, ondas de calor, termómetro rojo que sube",
+   "secondary_action": "grietas en el suelo",
+   "composition": "sol arriba, termómetro a la derecha",
+   "camera_type": "plano general",
+   "camera_movement": "fijo con ondas",
+   "character_motion": "—",
+   "environment_motion": "grietas en el suelo",
+   "lighting": "naranja abrasador",
+   "palette": [
+    "#ffb347",
+    "#ff6a3d",
+    "#e9364f"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "ondas de calor"
+   ],
+   "sound_effects": [
+    "whoosh",
+    "pop"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "6 meses de día",
+   "transition": "la pantalla se divide",
+   "emotional_goal": "agobio",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S20",
+   "scene_id": "G",
+   "start_time": 36.5,
+   "end_time": 38.8,
+   "narration": "y seis meses de noche helada.",
+   "environment": "mitad desierto / mitad noche helada",
+   "characters": [],
+   "action": "la mitad derecha se vuelve noche con nieve y termómetro azul",
+   "secondary_action": "estrellas, nieve cayendo",
+   "composition": "pantalla dividida con línea blanca",
+   "camera_type": "plano general",
+   "camera_movement": "división en vivo",
+   "character_motion": "—",
+   "environment_motion": "estrellas, nieve cayendo",
+   "lighting": "contraste cálido/frío",
+   "palette": [
+    "#050a1c",
+    "#cfe6ff",
+    "#4f9dff"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "nieve",
+    "estrellas"
+   ],
+   "sound_effects": [
+    "viento frío",
+    "pop"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "6 meses de noche",
+   "transition": "zoom out al planeta de perfil",
+   "emotional_goal": "contraste",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S21",
+   "scene_id": "G",
+   "start_time": 38.8,
+   "end_time": 41.6,
+   "narration": "Y el agua, sin la fuerza que la sostiene en el ecuador,",
+   "environment": "espacio",
+   "characters": [],
+   "action": "Tierra achatada con flechas amarillas hacia afuera",
+   "secondary_action": "nubes giran lento",
+   "composition": "planeta centrado",
+   "camera_type": "espacial lateral",
+   "camera_movement": "órbita lenta",
+   "character_motion": "—",
+   "environment_motion": "nubes giran lento",
+   "lighting": "luz lateral",
+   "palette": [
+    "#1554b8",
+    "#ffd23f"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "flechas"
+   ],
+   "sound_effects": [
+    "whoosh",
+    "pop"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "el giro sostiene el agua",
+   "transition": "el agua empieza a moverse",
+   "emotional_goal": "comprensión",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S22",
+   "scene_id": "H",
+   "start_time": 41.6,
+   "end_time": 43.7,
+   "narration": "se iría hacia los polos.",
+   "environment": "espacio",
+   "characters": [],
+   "action": "flechas de agua corren a los polos; la Tierra se vuelve esfera",
+   "secondary_action": "continentes se desvanecen",
+   "composition": "planeta centrado",
+   "camera_type": "espacial",
+   "camera_movement": "órbita lenta",
+   "character_motion": "—",
+   "environment_motion": "continentes se desvanecen",
+   "lighting": "sol lateral desde la izquierda, terminador suave",
+   "palette": [
+    "#8fdcff"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "flujo de flechas"
+   ],
+   "sound_effects": [
+    "rugido suave"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "",
+   "transition": "aparece el mundo nuevo",
+   "emotional_goal": "asombro",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S23",
+   "scene_id": "H",
+   "start_time": 43.7,
+   "end_time": 46.2,
+   "narration": "Dos océanos gigantes.",
+   "environment": "espacio",
+   "characters": [],
+   "action": "los océanos llegan a los polos y se marcan OCÉANO NORTE y OCÉANO SUR",
+   "secondary_action": "etiquetas OCÉANO NORTE/SUR y SUPERCONTINENTE con anillo punteado",
+   "composition": "planeta centrado con etiquetas arriba, medio y abajo",
+   "camera_type": "espacial",
+   "camera_movement": "órbita lenta",
+   "character_motion": "—",
+   "environment_motion": "etiquetas OCÉANO NORTE/SUR y SUPERCONTINENTE con anillo punteado",
+   "lighting": "sol lateral desde la izquierda, terminador suave",
+   "palette": [
+    "#4f9dff",
+    "#ffb347",
+    "#7f9b4a"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "anillo punteado animado"
+   ],
+   "sound_effects": [
+    "pop",
+    "pop",
+    "ding"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "OCÉANO NORTE · OCÉANO SUR",
+   "transition": "todo vuelve a girar",
+   "emotional_goal": "maravilla",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S24",
+   "scene_id": "H",
+   "start_time": 46.2,
+   "end_time": 49.6,
+   "narration": "Y en medio, un solo supercontinente alrededor del planeta.",
+   "environment": "espacio",
+   "characters": [],
+   "action": "aparece la franja de tierra y el anillo punteado SUPERCONTINENTE la rodea",
+   "secondary_action": "etiquetas OCÉANO NORTE/SUR y SUPERCONTINENTE con anillo punteado",
+   "composition": "planeta centrado con etiquetas arriba, medio y abajo",
+   "camera_type": "espacial",
+   "camera_movement": "órbita lenta con dolly in",
+   "character_motion": "—",
+   "environment_motion": "etiquetas OCÉANO NORTE/SUR y SUPERCONTINENTE con anillo punteado",
+   "lighting": "sol lateral desde la izquierda, terminador suave",
+   "palette": [
+    "#4f9dff",
+    "#ffb347",
+    "#7f9b4a"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "anillo punteado animado"
+   ],
+   "sound_effects": [
+    "pop",
+    "pop",
+    "ding"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "SUPERCONTINENTE",
+   "transition": "todo vuelve a girar",
+   "emotional_goal": "maravilla",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S25",
+   "scene_id": "I",
+   "start_time": 49.6,
+   "end_time": 52.2,
+   "narration": "Tranquilo: la Tierra no va a frenar.",
+   "environment": "espacio",
+   "characters": [],
+   "action": "la Tierra vuelve a la normalidad y gira",
+   "secondary_action": "palomita verde y destellos",
+   "composition": "planeta centrado, palomita abajo",
+   "camera_type": "espacial",
+   "camera_movement": "dolly out",
+   "character_motion": "—",
+   "environment_motion": "palomita verde y destellos",
+   "lighting": "cálida",
+   "palette": [
+    "#2fd27a",
+    "#8fdcff"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "destellos"
+   ],
+   "sound_effects": [
+    "whoosh",
+    "ding"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "✓",
+   "transition": "zoom a un celular",
+   "emotional_goal": "alivio",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S26",
+   "scene_id": "I",
+   "start_time": 52.2,
+   "end_time": 55.7,
+   "narration": "Pero ahora sabes a qué velocidad viajas mientras ves esto.",
+   "environment": "tu cuarto de noche",
+   "characters": [],
+   "action": "tus manos sostienen el celular con la Tierra y el punto 'tú'",
+   "secondary_action": "contador sube a 1.670 km/h",
+   "composition": "celular centrado",
+   "camera_type": "POV",
+   "camera_movement": "sube desde abajo",
+   "character_motion": "—",
+   "environment_motion": "contador sube a 1.670 km/h",
+   "lighting": "luz cálida de lámpara",
+   "palette": [
+    "#3a2c4f",
+    "#ff8a3d"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "bokeh"
+   ],
+   "sound_effects": [
+    "clic",
+    "tics",
+    "ding"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "1.670 km/h",
+   "transition": "zoom a la sala",
+   "emotional_goal": "revelación personal",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S27",
+   "scene_id": "I",
+   "start_time": 55.7,
+   "end_time": 59.0,
+   "narration": "Envíaselo a alguien que dice que nunca se mueve.",
+   "environment": "sala con ventana",
+   "characters": [],
+   "action": "un amigo duerme en el sofá",
+   "secondary_action": "por la ventana la ciudad pasa a toda velocidad",
+   "composition": "sofá abajo, ventana arriba",
+   "camera_type": "plano medio",
+   "camera_movement": "fijo",
+   "character_motion": "—",
+   "environment_motion": "por la ventana la ciudad pasa a toda velocidad",
+   "lighting": "morada suave",
+   "palette": [
+    "#4a3a6b",
+    "#e9576b",
+    "#4f9dff"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "líneas de velocidad"
+   ],
+   "sound_effects": [
+    "whoosh",
+    "pop"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "«sin moverse»: 1.670 km/h",
+   "transition": "aparece el botón",
+   "emotional_goal": "humor",
+   "required_assets": [],
+   "rendering_method": "svg"
+  },
+  {
+   "shot_id": "S28",
+   "scene_id": "J",
+   "start_time": 59.0,
+   "end_time": 61.7,
+   "narration": "Y sígueme para más: ¿qué pasaría si?",
+   "environment": "sala",
+   "characters": [],
+   "action": "botón + Seguir que un dedo toca",
+   "secondary_action": "el amigo sigue dormido",
+   "composition": "botón centrado abajo",
+   "camera_type": "plano medio",
+   "camera_movement": "fijo",
+   "character_motion": "—",
+   "environment_motion": "el amigo sigue dormido",
+   "lighting": "morada",
+   "palette": [
+    "#ff3b5c"
+   ],
+   "animation_style": "2.5D",
+   "visual_effects": [
+    "pulso del botón"
+   ],
+   "sound_effects": [
+    "pop",
+    "clic"
+   ],
+   "subtitles": "recuadro azul en palabras clave",
+   "on_screen_text": "+ Seguir",
+   "transition": "fin (vuelve al gancho)",
+   "emotional_goal": "cierre",
+   "required_assets": [],
+   "rendering_method": "svg"
+  }
+ ],
+ "thumbnail": {
+  "concepts": [
+   "ola gigante sobre la ciudad",
+   "Tierra partida con STOP",
+   "Tú volando con el café"
+  ],
+  "chosen": 0,
+  "text": "¿Y SI SE DETIENE?",
+  "description": "ola gigante sobre la ciudad, cielo oscuro arriba con el texto"
+ },
+ "publishing_metadata": {
+  "titles": [
+   "¿Qué pasaría si la Tierra dejara de girar 1 segundo? 🌍",
+   "Viajas a 1.700 km/h y no lo sientes",
+   "Si la Tierra frena, tú no",
+   "Un segundo sin giro bastaría",
+   "El día que duraría un año"
+  ],
+  "chosen_title": 0,
+  "descriptions": {
+   "instagram": "Ahora mismo viajas a casi 1.700 km/h y no lo sientes. 🌍",
+   "tiktok": "¿Y si la Tierra frena un segundo? 🌪️🌊",
+   "youtube": "Si la Tierra se frenara un solo segundo, tú, el aire y el océano seguirían de largo.",
+   "facebook": "Envíaselo a alguien que dice que nunca se mueve."
+  },
+  "hashtags": {
+   "instagram": [
+    "#QuePasariaSi",
+    "#Ciencia",
+    "#Curiosidades"
+   ],
+   "tiktok": [
+    "#QuePasariaSi",
+    "#Ciencia",
+    "#DatosCuriosos"
+   ],
+   "youtube": [
+    "#Shorts",
+    "#Ciencia",
+    "#QuePasariaSi"
+   ],
+   "facebook": [
+    "#Ciencia",
+    "#Curiosidades"
+   ]
+  },
+  "pinned_comment": "¿A qué velocidad crees que vas tú ahora mismo? 👀"
+ },
+ "evaluation": {
+  "scores": {
+   "gancho": 14,
+   "interes": 9,
+   "narrativa": 14,
+   "variedad_visual": 14,
+   "direccion": 13,
+   "retencion": 9,
+   "sonido": 4,
+   "precision": 10,
+   "viabilidad": 5
+  },
+  "justification": {
+   "gancho": "pregunta imposible + congelamiento en el segundo 2",
+   "variedad_visual": "7 escenarios distintos, 28 planos",
+   "direccion": "mundo continuo; falta 3D real en el espacio",
+   "sonido": "sin música"
+  },
+  "total": 92
+ },
+ "deliverables": [
+  "video.mp4",
+  "miniatura.png",
+  "guion",
+  "produccion.txt",
+  "produccion.json",
+  "fuentes",
+  "publicación",
+  "reporte de calidad"
+ ]
+}

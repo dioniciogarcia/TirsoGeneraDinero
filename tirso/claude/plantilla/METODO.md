@@ -1,4 +1,4 @@
-# Método TirsoGeneraDinero: videos explicativos en 2D dibujados con código
+# Método TirsoGeneraDinero: videos 2.5D (y 3D cuando hace falta) dibujados con código
 
 Vas a dibujar **un video vertical (1080×1920, 30 fps)** con Remotion (React + SVG). La voz ya está
 grabada y cada palabra tiene su tiempo exacto. Tu trabajo es que cada cosa que dice la voz **se vea
@@ -24,7 +24,27 @@ segundos tiene que pasar algo nuevo.
 - `src/Subs.jsx`: `<Subtitulos t={t} />`, los subtítulos ya hechos (no los cambies).
 - `src/Paneles.jsx`: `FUENTE`, `<Fuentes />`, `Dedo`, `<BotonSeguir t desde toque />`.
 - `src/claves.js`: las palabras que los subtítulos marcan con recuadro azul (tú lo llenas).
-- `ejemplos/`: 4 videos terminados. **Lee `ejemplos/LEEME.md` y al menos uno completo antes de empezar.**
+- `src/Cine.jsx`: herramientas 2.5D listas: `Camara` (pista de cámara con x, y, zoom y giro),
+  `Parallax` (capas por profundidad con desenfoque y oscurecido), `Desenfoque`, `Rayos` (luz
+  volumétrica), `Particulas` (polvo, chispas, nieve), `Niebla`, `Sombra`, `Vineta`, `Resplandor` y
+  `temblor(t, desde)`.
+- `src/Tres.jsx`: `Tres` (lienzo 3D real con @remotion/three) y `EscenaTres` (ejemplo: planeta con luz).
+- `src/Miniatura.jsx`: la portada del video (la reemplazas tú; ver "Miniatura").
+- `public/`: además, `boom.mp3`, `viento.mp3` y `rugido.mp3`.
+- `produccion/` (si existe): el plan del director. **Manda sobre todo lo demás** (ver abajo).
+- `ejemplos/`: 5 videos terminados. **Lee `ejemplos/LEEME.md` y al menos uno completo antes de empezar.**
+  `ejemplos/tierra/` es la referencia de calidad actual (tiene su `produccion.txt` y `produccion.json`).
+
+## Si hay un plan del director (`produccion/produccion_sincronizada.json`)
+
+Es el storyboard aprobado, plano por plano, **con los tiempos ya ajustados a la voz real**.
+- Implementa **cada plano** en su `start_time`–`end_time`: escenario, acción, acción secundaria,
+  composición, tipo y movimiento de cámara, luz, paleta, efectos, sonidos, texto en pantalla y
+  transición. Si algo no se puede hacer igual, haz lo más parecido y dilo en tu respuesta final.
+- Respeta la `character_bible` (mismo personaje, ropa y colores en todo el video) y las
+  `scenario_assumptions` (las reglas del mundo no cambian a mitad del video).
+- Los planos con `rendering_method: "three"` van con `Tres`; los `svg` con SVG y `Cine.jsx`.
+- Al principio de `Video.jsx` deja un comentario con la lista `S01 → segundo → qué pasa`.
 
 ## Lo que tienes que entregar
 
@@ -32,12 +52,17 @@ segundos tiene que pasar algo nuevo.
    `src/*.jsx` nuevos.
 2. `src/claves.js` con 10 a 25 palabras clave del guion (en minúsculas, tal como aparecen, sin signos).
 3. **No edites** `Raiz.jsx`, `index.js`, `Subs.jsx`, `Capa.jsx`, `util.js`, `datos.json`,
-   `palabras.json` ni nada de `public/`. No instales paquetes ni uses internet: solo `remotion` y `react`.
+   `palabras.json`, `Cine.jsx`, `Tres.jsx` ni nada de `public/` o `produccion/`. No instales paquetes
+   ni uses internet: solo `remotion`, `react`, `@remotion/three` y `three`.
+4. `src/Miniatura.jsx` con la portada: la escena del concepto elegido en `thumbnail` (o el momento más
+   impactante), sin subtítulos, con el texto de la miniatura en letras enormes (3–4 palabras, con
+   contorno) en la zona de arriba y el sujeto grande al centro. `Video` acepta `sinSubs`.
+   Haz que `Video` reciba `({ sinSubs = false })` y no dibuje `<Subtitulos>` cuando sea true.
 
 Estructura mínima de `Video.jsx` (copia de los ejemplos):
 
 ```jsx
-export const Video = () => {
+export const Video = ({ sinSubs = false }) => {
   const t = useCurrentFrame() / 30;
   return (
     <AbsoluteFill style={{ background: '#…', overflow: 'hidden' }}>
@@ -47,7 +72,7 @@ export const Video = () => {
       …elementos fijos (medidor, barra de noticias, BotonSeguir)…
       <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.42) 22%, rgba(0,0,0,0) 34%)' }} />
       <Img src={staticFile('grano.png')} style={{ position: 'absolute', inset: 0, width: 1080, height: 1920, opacity: 0.05, mixBlendMode: 'overlay' }} />
-      <Subtitulos t={t} />
+      {sinSubs ? null : <Subtitulos t={t} />}
       <Audio src={staticFile('voz.mp3')} />
       {sonidos.map(([n, en, vol], i) => (
         <Sequence key={i} from={Math.round(en * 30)} durationInFrames={60}><Audio src={staticFile(`${n}.mp3`)} volume={vol} /></Sequence>
@@ -79,15 +104,26 @@ export const Video = () => {
 8. **Final:** muestra la acción de "envíaselo a…" con algo visual (avión de papel, tarjeta que sale
    volando) y luego `<BotonSeguir t={t} desde={cierre_seguir - 0.1} toque={cierre_seguir + 0.6} />`.
    Si `cierre_seguir` es null, ponlo 2 s antes del final.
-9. **Estilo 2D plano:** colores sólidos y saturados sobre fondos oscuros o medios, formas redondeadas,
-   contornos gruesos solo donde ayuden, sombras simples (elipse negra al 20 %), brillos blancos al 20 %.
+9. **Estilo 2.5D (profundidad):** cada escenario tiene **al menos 3 capas** (fondo lejano, plano medio,
+   primer plano) que se mueven a distinta velocidad con `Parallax` o `Camara`. Lo lejano va más
+   pequeño, más claro o azulado y un poco desenfocado; el primer plano pasa cerca de la cámara y
+   también desenfocado. Luz con dirección (un lado iluminado y el otro en sombra, `Rayos`,
+   `Resplandor`), atmósfera (`Niebla`, `Particulas`) y sombras de contacto (`Sombra`). La cámara casi
+   nunca está quieta: dolly in/out, travelling lateral, grúa, órbita falsa (capas que se cruzan),
+   temblor en impactos. Cambios de plano por **match cut** (misma forma o posición) o por zoom
+   continuo con `Capa`. Colores sólidos y saturados, formas redondeadas, brillos blancos al 20 %.
    Que todo se entienda en un teléfono: objetos grandes (el protagonista ocupa 30–50 % del ancho).
+   **Algo visual nuevo cada 1–2 segundos.**
 10. **Efectos de sonido** en cada acción: `whoosh` (movimientos de cámara y cosas que vuelan, vol 0,3–0,4),
     `pop` (algo aparece, 0,3–0,4), `ding` (resultado o dato clave, 0,3), `tic` (pasos, conteos, 0,2–0,3),
-    `clic` (interruptores, golpes, 0,5–0,7), `temblor` (impacto, 0,4–0,6), `alerta` (problema, 0,25).
+    `clic` (interruptores, golpes, 0,5–0,7), `temblor` (impacto, 0,4–0,6), `alerta` (problema, 0,25),
+    `boom` (explosión o golpe grande, 0,5), `viento` (ráfagas, 0,3), `rugido` (agua, monstruo, 0,4).
     Unos 40–70 efectos en un video de 1 minuto. Sin música.
 11. **Humor ligero** cuando cabe (una galleta que se queja, una sombra que se va de vacaciones), sin
     burlarse de grupos de personas.
+12. **3D real** (`Tres`): solo cuando el plano lo pida (planetas, objetos que giran, volúmenes). Una
+    escena 3D sencilla y bien iluminada vale más que una complicada. Mezcla SVG encima (etiquetas,
+    flechas) para que se entienda.
 
 ## Zonas de la pantalla (vertical 1080×1920)
 
@@ -108,6 +144,8 @@ export const Video = () => {
   para entrar, entre 0,2 y 0,35 para salir hacia afuera. Transiciones de 0,6–0,9 s.
 - Los `id` de `clipPath`, `linearGradient` y similares deben ser únicos en todo el video.
 - No uses emojis (no hay fuente para ellos): dibuja los íconos con SVG.
+- `filter: blur()` cuesta: úsalo en pocas capas grandes, no en cientos de elementos.
+- Los `id` de `Rayos`, `Niebla`, `Vineta` y `Resplandor` deben ser únicos.
 - No uses imágenes de internet ni fotos de personas reales. No dibujes logotipos de marcas reales
   ni personajes con derechos de autor. Las marcas pueden nombrarse en la voz; en pantalla usa versiones
   genéricas.
@@ -119,7 +157,8 @@ export const Video = () => {
 
 1. Lee `src/datos.json`, `guion.txt` y `src/palabras.json`. Anota los golpes con su segundo exacto.
 2. Lee `ejemplos/LEEME.md` y el ejemplo más parecido al tema (completo).
-3. Diseña el mundo: 4 a 8 niveles o zonas conectados, un personaje y un hilo visible.
+3. Si hay plan del director, síguelo plano por plano. Si no, diseña el mundo: 4 a 8 niveles o zonas
+   conectados, un personaje y un hilo visible.
 4. Escribe el código. Después el programa compila el video, te dice si hay errores y te manda una
    hoja con fotogramas para que revises y corrijas.
 5. Al terminar responde en una línea qué hiciste. No hace falta explicar el código.

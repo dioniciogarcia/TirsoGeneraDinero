@@ -417,17 +417,28 @@ def leer_investigacion(carpeta: Path) -> dict:
 
 
 def video_con_claude(perfil: Perfil, tema: str, guion: str, carpeta: Path, audio: str, azar) -> Path:
-    """Motor Claude; si falla (sin sesión, límite del plan…) y está permitido, usa el motor Estudio."""
+    """Motor Claude; si falla (sin sesión, límite del plan…) y está permitido, usa el motor Estudio.
+
+    Con Claude Director activado y sin guion, el director escribe el guion; si falla, se usa la IA de textos.
+    """
     from tirso import claude
 
+    def respaldo() -> str:
+        return escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
+
     try:
-        return claude.hacer_video(perfil, tema, guion, carpeta, audio=audio)
+        return claude.hacer_video(perfil, tema, guion, carpeta, audio=audio, guion_respaldo=respaldo)
     except Exception as exc:
         if not claude.ajustes()["respaldo"]:
             raise
         print(f"    ⚠ motor Claude: {str(exc)[:300]}")
         print("    … se usa el motor Estudio para no perder el video")
         from tirso import estudio
+        from tirso.claude import director
+
+        if not guion:
+            plan = director.leer_paquete(carpeta / "claude")
+            guion = (plan[0] if plan else "") or respaldo()
 
         cancion = elegir_musica(perfil, azar)
         return estudio.hacer_video(perfil, tema, guion, carpeta, audio=audio, musica_propia=cancion or "")
@@ -435,12 +446,25 @@ def video_con_claude(perfil: Perfil, tema: str, guion: str, carpeta: Path, audio
 
 def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                    audio: str, azar) -> Path:
-    if not guion:
-        guion = escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
+    textos = None
     if perfil.motor == "claude":
+        from tirso import claude
+        from tirso.claude import director
+
+        if not guion and not claude.ajustes()["director"]:
+            guion = escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
         videos = [str(video_con_claude(perfil, tema, guion, carpeta, audio, azar))]
         guion_final = guion
-    elif perfil.motor == "estudio":
+        paquete = director.leer_paquete(carpeta)  # el director ya escribió guion, títulos y descripciones
+        if paquete:
+            guion_final = paquete[0] or guion
+            textos = paquete[1]
+        elif not guion_final:
+            guion_final = leer_guion_usado(carpeta)
+        return _cerrar_paquete(perfil, carpeta, tema, guion_final, videos, audio, textos)
+    if not guion:
+        guion = escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
+    if perfil.motor == "estudio":
         from tirso import estudio
 
         cancion = elegir_musica(perfil, azar)
@@ -464,7 +488,21 @@ def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
         if not videos:
             raise RuntimeError("MoneyPrinterTurbo terminó sin devolver un video")
         guion_final = resultado.get("script") or guion
-    textos = generar_textos(tema, guion_final, perfil.idioma)
+    return _cerrar_paquete(perfil, carpeta, tema, guion_final, videos, audio, None)
+
+
+def leer_guion_usado(carpeta: Path) -> str:
+    """Guion que terminó usando el motor Claude (lo deja en claude/guion.txt)."""
+    try:
+        return (carpeta / "claude" / "guion.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def _cerrar_paquete(perfil: Perfil, carpeta: Path, tema: str, guion_final: str, videos: list,
+                    audio: str, textos: dict | None) -> Path:
+    if textos is None:
+        textos = generar_textos(tema, guion_final, perfil.idioma)
     video = escribir_paquete(perfil, carpeta, tema, guion_final, Path(videos[0]),
                              textos, uso_ia_voz=not audio)
     if perfil.motor in ("estudio", "claude"):  # el paquete ya tiene su copia (video.mp4)

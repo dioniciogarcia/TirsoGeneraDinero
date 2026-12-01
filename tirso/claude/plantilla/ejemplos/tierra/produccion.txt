@@ -1,0 +1,115 @@
+Actúa como director y animador de videos explicativos virales para Instagram Reels, TikTok y YouTube Shorts, especialista en animación 2.5D vectorial hecha con código (Remotion: React + SVG), narrativa audiovisual y retención.
+
+Tu misión es crear un video de calidad extraordinaria, con datos reales, diseñado para enganchar desde el primer segundo y verse en bucle.
+
+TÍTULO: ¿Qué pasaría si la Tierra dejara de girar?
+
+1. OBJETIVO
+
+Que el espectador sienta en su cuerpo algo que nunca nota: ahora mismo viaja a casi 1.700 km/h. El video empieza con una amenaza imposible (la Tierra se frena), escala a catástrofe (vientos, océano), gira a lo extraño (un día de un año, el planeta rediseñado) y cierra con un giro personal que obliga a verlo otra vez: "a qué velocidad viajas mientras ves esto".
+
+Orden de emociones: curiosidad → asombro → peligro → extrañeza → alivio → risa.
+
+2. GUION COMPLETO (unos 61 segundos)
+
+«¿Qué pasaría si la Tierra dejara de girar… solo por un segundo? Ahora mismo, sin sentirlo, viajas a casi 1700 kilómetros por hora. El suelo se frenaría de golpe. Pero tú no. Ni el aire. Ni el océano. Todo lo que no esté pegado a la roca saldría disparado hacia el este. Vientos cuatro veces más fuertes que el récord de la historia arrasarían ciudades enteras. Y detrás llegaría el océano: olas gigantes avanzando sobre los continentes. Pero lo más extraño vendría después. Sin giro, un día duraría un año entero: seis meses de sol ardiente… y seis meses de noche helada. Y el agua, sin la fuerza que la sostiene en el ecuador, se iría hacia los polos. Dos océanos gigantes. Y en medio, un solo supercontinente alrededor del planeta. Tranquilo: la Tierra no va a frenar. Pero ahora sabes a qué velocidad viajas mientras ves esto. Envíaselo a alguien que dice que nunca se mueve. Y sígueme para más: ¿qué pasaría si?»
+
+Datos verificados (no agregues otros sin fuente):
+- Un punto en el ecuador gira a unos 1.670 km/h (Astronomy, Space.com).
+- Sin giro, el viento sería unas 4 veces el récord de 408 km/h (IFLScience).
+- Un día duraría un año: 6 meses de día y 6 de noche (Universe Today, Esri).
+- Los océanos migrarían a los polos y en el ecuador quedaría un megacontinente (simulación de Witold Fraczek, Esri).
+
+3. ESTILO DE ANIMACIÓN
+
+2.5D cinematográfico vectorial, colores planos y saturados:
+- capas con profundidad y parallax (lejos 0,3; medio 0,6; cerca 1);
+- cielos con degradados que cambian con la historia (día → tormenta → noche);
+- partículas: polvo, espuma, hojas, nieve;
+- viñeta, temblor de cámara en los impactos y grano fino;
+- un mundo continuo: la cámara entra y sale con zoom de un nivel al siguiente, sin cortes secos ni diapositivas;
+- un personaje (el "tú" del guion, sudadera naranja) que reacciona con la cara;
+- objetos con forma clara y grande, legibles en un celular.
+
+HILO VISIBLE: un velocímetro doble, "SUELO" y "TÚ", abajo de la pantalla. Ambos suben a 1.670 km/h; al frenar, el SUELO cae a 0 y TÚ sigue a 1.670 en rojo parpadeante.
+
+4. STORYBOARD (sincronizado con el segundo exacto de cada palabra)
+
+0,0–2,1 · La Tierra desde el espacio girando rápido, con estrellas en parallax y anillos de movimiento. Zumbido grave.
+2,1–3,0 · "Solo por un segundo": el planeta se CONGELA con destello blanco y sello rojo "STOP". Boom + tic + temblor.
+3,0–4,5 · Zoom continuo hacia el ecuador hasta una ciudad costera. Whoosh.
+4,5–6,0 · Tú, sentado en una banca con un café humeante, tranquilo, parpadeando.
+5,8–8,2 · Aparece el velocímetro: SUELO y TÚ suben a 1.670 km/h. Tics de conteo y ding.
+9,0–10,6 · "Se frenaría de golpe": grietas en la acera, polvo, destello y temblor fuerte; SUELO cae a 0; tu cara pasa a susto.
+11,3–12,6 · "Pero tú no": sales disparado hacia la derecha (el este), el café vuela derramándose. Whoosh.
+12,6–14,1 · "Ni el aire": ráfagas blancas cruzan la pantalla, los árboles se doblan, vuelan hojas. Viento.
+14,1–15,6 · "Ni el océano": el mar del fondo se levanta y corre hacia la derecha. Rugido.
+15,6–19,5 · Todo sale volando en cadena (banca, basureros, carros, buzón) y la cámara los sigue con un paneo rápido. Flecha roja "ESTE →". Whooshes.
+19,5–21,9 · Barras: "Récord de viento 408 km/h" vs. "Sin giro 1.670 km/h" y un "×4" que golpea. Ding.
+22,3–24,6 · Los edificios pierden techos y ventanas y se inclinan. Viento y temblor.
+24,6–29,5 · El cielo se oscurece; una ola gigante crece detrás de la ciudad y al final la tapa toda. Destello azul. Rugido creciente y boom.
+29,5–32,2 · Silencio: la Tierra quieta en el espacio, etiqueta "sin girar". Acercamiento lento.
+32,2–34,8 · Órbita: el Sol en el centro, la Tierra recorre la elipse, un reloj da una sola vuelta y el contador sube de "1 día = 1 día" a "1 día = 365 días".
+34,8–36,5 · Desierto bajo un sol enorme, ondas de calor, grietas, termómetro rojo que sube; etiqueta "6 meses de día".
+36,5–38,8 · La pantalla se divide en vivo: la mitad derecha es noche helada con estrellas, nieve cayendo y termómetro azul; etiqueta "6 meses de noche".
+38,8–41,6 · La Tierra achatada (bulto en el ecuador) con flechas amarillas hacia afuera: "el giro sostiene el agua".
+41,6–43,7 · Flechas de agua corren hacia los polos; la Tierra se vuelve esfera.
+43,7–49,6 · Océanos en los polos y una franja de tierra en el medio; etiquetas "OCÉANO NORTE", "OCÉANO SUR" y "SUPERCONTINENTE" con anillo punteado alrededor.
+49,6–52,4 · Todo vuelve a la normalidad: continentes de siempre, la Tierra gira, palomita verde. Ding.
+52,4–55,9 · Primera persona: tus manos sostienen el celular; en la pantalla, la Tierra girando, un punto naranja "tú" y el contador "1.670 km/h".
+55,9–58,9 · Un amigo dormido en el sofá; por la ventana la ciudad pasa a toda velocidad; etiqueta "«sin moverse»: 1.670 km/h".
+59,0–61,6 · Botón "+ Seguir" que un dedo toca.
+
+5. REGLAS ESTRICTAS DE RETENCIÓN
+
+- Algo nuevo en pantalla cada 1,5–3 segundos, sincronizado con la palabra que lo nombra.
+- Nada estático: aunque el escenario siga, animar personaje, viento, partículas, luz o cámara.
+- Sin introducciones, saludos ni logotipos al inicio: a los 0,3 s ya hay movimiento.
+- En pantalla solo etiquetas cortas (1–3 palabras) y números grandes; nada de párrafos.
+- Explicar con objetos, no con texto: si dice "se frena", algo se frena.
+- La zona de arriba (hasta ~560 px) es para subtítulos: nada importante ahí.
+- Final que vuelve al inicio para favorecer que se vea en bucle.
+
+6. NARRACIÓN
+
+Voz masculina, natural, de documental, en español latino neutro. Misteriosa al inicio, intensa en la catástrofe, intrigante en "lo más extraño", aliviada y con humor al final.
+
+7. SUBTÍTULOS
+
+Arriba, palabra por palabra: la palabra dicha en blanco, lo que viene en gris, máximo 2 líneas. Recuadro azul con esquinas en las palabras clave: girar, segundo, 1700, golpe, tú, aire, océano, este, cuatro, récord, ciudades, olas, extraño, año, sol, helada, polos, supercontinente, frenar, velocidad, mueve, sígueme.
+
+8. DISEÑO SONORO
+
+Boom grave en los impactos, viento en las ráfagas, rugido del mar, whooshes en los movimientos, tics en los conteos, dings en los datos clave, pops en las etiquetas y silencio dramático en "lo más extraño". Unos 60 efectos. La voz siempre clara encima. Volumen final a −14 LUFS.
+
+9. ESPECIFICACIONES TÉCNICAS
+
+1080 × 1920, 9:16, 30 fps, unos 62 segundos, MP4 H.264 con audio AAC, sin marcas de agua ni bordes negros. Sin imágenes de internet, sin logotipos de marcas reales y sin personajes con derechos de autor.
+
+10. MINIATURA
+
+La ola gigante sobre la ciudad, con el cielo oscuro arriba. Texto grande: "¿Y SI SE DETIENE?" (DETIENE en amarillo) y debajo "1 segundo bastaría". Sin subtítulos en la imagen.
+
+11. PUBLICACIÓN
+
+Título: ¿Qué pasaría si la Tierra dejara de girar 1 segundo? 🌍
+Descripción: Ahora mismo viajas a casi 1.700 km/h y no lo sientes. Si la Tierra se frenara un solo segundo, tú, el aire y el océano seguirían de largo… y lo que pasaría después es aún más extraño. 🌪️🌊 Envíaselo a alguien que dice que nunca se mueve.
+Hashtags: #QuePasariaSi #Ciencia #Curiosidades #PlanetaTierra #Espacio #DatosCuriosos #SabiasQue #Shorts #Reels
+
+12. CONTROL DE CALIDAD
+
+- Revisar una hoja de fotogramas (uno cada ~2 s) contra el storyboard.
+- Nada debajo de los subtítulos ni fuera de pantalla; ningún texto cortado ni saliéndose de su caja.
+- Sin fotogramas vacíos, cajas con bordes duros en las transiciones o colores rotos.
+- Lo que se ve coincide con lo que dice la voz en ese segundo.
+- Ningún dato sin fuente.
+- El archivo final se reproduce y el volumen está a −14 LUFS.
+
+13. ENTREGA
+
+1. Video MP4 final.
+2. Miniatura.
+3. Guion.
+4. Archivos editables.
+5. Título, descripción y hashtags.
+6. Informe breve de calidad.

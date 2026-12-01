@@ -175,6 +175,16 @@ def _ajustar_largo(guion: str, objetivo: int) -> str:
     return guion
 
 
+def recortar(guion: str, maximo: int) -> str:
+    """Si el guion sigue largo, quita oraciones del medio (conserva el gancho y el cierre)."""
+    import re as _re
+
+    oraciones = [o for o in _re.split(r"(?<=[.!?…])\s+", guion.strip()) if o]
+    while guiones.contar_palabras(" ".join(oraciones)) > maximo and len(oraciones) > 4:
+        del oraciones[len(oraciones) - 3]  # la penúltima oración del cuerpo, antes del cierre
+    return " ".join(oraciones)
+
+
 def crear(perfil, tema: str, gancho_sugerido: str = "", avisar=print) -> dict:
     """Devuelve {"guion", "gancho", "fuentes", "verificacion", "critica", "titulos"}."""
     objetivo = guiones.palabras_objetivo(perfil.duracion, perfil.idioma, perfil.velocidad_voz)
@@ -205,6 +215,8 @@ def crear(perfil, tema: str, gancho_sugerido: str = "", avisar=print) -> dict:
                f"{verificacion['problemas']} corregido(s)")
     except Exception as exc:
         avisar(f"    ⚠ no se pudo verificar ({exc})")
+    # La verificación reescribe el guion y puede alargarlo: se vuelve a medir y, si hace falta, se recorta.
+    guion = recortar(_ajustar_largo(guion, objetivo), round(objetivo * 1.12))
     try:
         lista_titulos = titulos(guion, tema, perfil)
     except Exception:
