@@ -69,12 +69,61 @@ def entorno(base: Path, datos: Path) -> dict:
     return env
 
 
-def panel_activo() -> bool:
+def info_panel() -> dict | None:
+    """Lo que responde el panel que esté usando el puerto (o None si no hay ninguno)."""
     try:
         with urllib.request.urlopen(URL + "/api/version", timeout=1.5) as r:
-            return r.status == 200 and "version" in json.loads(r.read().decode("utf-8"))
+            datos = json.loads(r.read().decode("utf-8"))
+            return datos if r.status == 200 and "version" in datos else None
+    except Exception:
+        return None
+
+
+def panel_activo() -> bool:
+    return info_panel() is not None
+
+
+def pagina_sana() -> bool:
+    try:
+        with urllib.request.urlopen(URL + "/", timeout=3) as r:
+            return r.status == 200
     except Exception:
         return False
+
+
+def es_mismo_panel(info: dict, base: Path) -> bool:
+    """True si el panel abierto es de esta misma carpeta y funciona bien."""
+    carpeta = info.get("carpeta")
+    if not carpeta:  # paneles viejos (1.2.0 o antes) no lo decían
+        return False
+    try:
+        mismo = Path(carpeta).resolve() == base.resolve()
+    except Exception:
+        mismo = False
+    return mismo and pagina_sana()
+
+
+def cerrar_panel_viejo() -> bool:
+    """Pide al panel que ocupa el puerto que se cierre y espera a que lo suelte."""
+    try:
+        pedido = urllib.request.Request(URL + "/api/salir", data=b"", method="POST")
+        urllib.request.urlopen(pedido, timeout=3).close()
+    except Exception:
+        pass
+    for _ in range(40):
+        if not panel_activo():
+            return True
+        time.sleep(0.25)
+    return False
+
+
+def abierto_sin_descomprimir(base: Path) -> bool:
+    """WinRAR/7-Zip/Windows abren el .exe desde una carpeta temporal y la borran enseguida."""
+    texto = str(base).lower().replace("/", "\\")
+    marcas = ("\\rar$", "\\7zo", ".zip\\", "\\temp1_")
+    temporal = os.environ.get("TEMP", "").lower()
+    return any(m in texto for m in marcas) or (bool(temporal) and texto.startswith(temporal)
+                                                 and ".zip" in texto)
 
 
 def traer_ventana() -> bool:
@@ -125,7 +174,14 @@ def main(argv: list[str] | None = None) -> int:
     registros = datos / "logs"
     registros.mkdir(parents=True, exist_ok=True)
     python = base / "python" / ("pythonw.exe" if os.name == "nt" else "bin/python3")
-    if not python.is_file():
+    if abierto_sin_descomprimir(base):
+        mensaje("Abriste TirsoGeneraDinero sin descomprimir el ZIP.\n\n"
+                "1. Cierra esta ventana.\n"
+                "2. Clic derecho en el ZIP → \"Extraer todo...\" (o \"Extraer aquí\" en WinRAR).\n"
+                "3. Abre TirsoGeneraDinero.exe desde la carpeta que se creó.\n\n"
+                "Si lo abres desde dentro del ZIP, Windows borra los archivos y sale \"Internal Server Error\".")
+        return 1
+    if not python.is_file() or not (base / "app" / "tirso" / "panel" / "static" / "index.html").is_file():
         mensaje(f"No se encontró Python en:\n{python}\n\nVuelve a descomprimir el ZIP completo.")
         return 1
     env = entorno(base, datos)
@@ -143,10 +199,18 @@ def main(argv: list[str] | None = None) -> int:
         if crear_accesos_directos(Path(sys.executable).resolve()):
             marca.write_text("ok", encoding="utf-8")
 
-    if panel_activo():
-        if not traer_ventana():
-            webbrowser.open(URL)
-        return 0
+    info = info_panel()
+    if info is not None:
+        if es_mismo_panel(info, base):
+            if not traer_ventana():
+                webbrowser.open(URL)
+            return 0
+        # Hay otro panel (de una carpeta vieja o dañado): se cierra y se abre el bueno.
+        if not cerrar_panel_viejo():
+            mensaje("Hay otro TirsoGeneraDinero abierto que no responde.\n\n"
+                    "Reinicia la computadora (o ciérralo desde el Administrador de tareas: \"pythonw\") "
+                    "y vuelve a abrir el programa.")
+            return 1
 
     log = (registros / "panel.log").open("a", encoding="utf-8")
     log.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M')} =====\n")

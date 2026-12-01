@@ -29,6 +29,13 @@ from tirso import actualizar, configurar, generar, perfiles, tirsodrive
 from tirso.perfiles import PerfilInvalido
 
 ESTATICOS = Path(__file__).resolve().parent / "static"
+PAGINA_FALTAN_ARCHIVOS = """<!doctype html><meta charset="utf-8"><title>TirsoGeneraDinero</title>
+<body style="font-family:Segoe UI,sans-serif;background:#0E1116;color:#E8EAED;padding:48px;max-width:640px">
+<h2>Faltan archivos del programa</h2>
+<p>La carpeta desde donde se abrió TirsoGeneraDinero ya no existe o está incompleta.
+Suele pasar al abrir el .exe directamente desde dentro del ZIP.</p>
+<ol><li>Cierra esta ventana.</li><li>Clic derecho en el ZIP → <b>Extraer todo…</b></li>
+<li>Abre <b>TirsoGeneraDinero.exe</b> desde la carpeta extraída.</li></ol></body>"""
 NOMBRE_TAREA = "TirsoGeneraDinero"
 URL_REPO = "https://github.com/dioniciogarcia/TirsoGeneraDinero"
 EXT_DIRECTAS = {".mp3", ".wav", ".m4a"}
@@ -860,7 +867,8 @@ def crear_app(pin: str = "") -> FastAPI:
     @app.get("/api/version")
     def version():
         return {"version": actualizar.version_actual(), "instalado": actualizar.instalacion() is not None,
-                "releases": actualizar.URL_RELEASES, "ventana": MODO_VENTANA}
+                "releases": actualizar.URL_RELEASES, "ventana": MODO_VENTANA,
+                "carpeta": os.environ.get("TIRSO_INSTALACION", "")}
 
     @app.post("/api/ventana/mostrar")
     def mostrar_ventana(request: Request):
@@ -952,7 +960,10 @@ def crear_app(pin: str = "") -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     def inicio():
-        return (ESTATICOS / "index.html").read_text(encoding="utf-8")
+        try:
+            return (ESTATICOS / "index.html").read_text(encoding="utf-8")
+        except OSError:
+            return HTMLResponse(PAGINA_FALTAN_ARCHIVOS, status_code=500)
 
     app.mount("/", StaticFiles(directory=ESTATICOS), name="estaticos")
     return app

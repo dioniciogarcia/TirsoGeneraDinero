@@ -175,3 +175,45 @@ def test_limpiar_temas_sugeridos():
     texto = "1. Por qué el mar es salado\n- Por que el mar es salado?\n* El origen del chocolate\nok\n"
     assert limpiar_temas(texto, ["El origen del café"], 5) == [
         "Por qué el mar es salado", "El origen del chocolate"]
+
+
+def test_pagina_principal_y_estaticos():
+    cliente = TestClient(servidor.crear_app())
+    for ruta in ("/", "/app.js", "/estilos.css", "/favicon.svg"):
+        assert cliente.get(ruta).status_code == 200, ruta
+    assert "app.js" in cliente.get("/").text
+    assert "carpeta" in cliente.get("/api/version").json()
+
+
+def test_pagina_principal_si_faltan_archivos(tmp_path, monkeypatch):
+    monkeypatch.setattr(servidor, "ESTATICOS", tmp_path)
+    cliente = TestClient(servidor.crear_app())
+    respuesta = cliente.get("/")
+    assert respuesta.status_code == 500
+    assert "Extraer todo" in respuesta.text
+
+
+def test_version_sin_archivo(monkeypatch, tmp_path):
+    from tirso import actualizar
+
+    monkeypatch.setattr(actualizar, "RAIZ_PROYECTO", tmp_path)
+    assert actualizar.version_actual() == "0.0.0"
+
+
+def test_lanzador_detecta_zip_sin_descomprimir():
+    from pathlib import Path
+
+    from tirso import lanzador
+
+    assert lanzador.abierto_sin_descomprimir(
+        Path(r"C:\Users\a\AppData\Local\Temp\Rar$EXa22288.41327.rartemp\TirsoGeneraDinero"))
+    assert lanzador.abierto_sin_descomprimir(Path(r"C:\Users\a\Downloads\TGD.zip\TirsoGeneraDinero"))
+    assert not lanzador.abierto_sin_descomprimir(Path(r"C:\Users\a\Desktop\TirsoGeneraDinero"))
+
+
+def test_lanzador_panel_viejo_sin_carpeta():
+    from pathlib import Path
+
+    from tirso import lanzador
+
+    assert not lanzador.es_mismo_panel({"version": "1.2.0"}, Path("."))
