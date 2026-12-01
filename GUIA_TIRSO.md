@@ -112,6 +112,22 @@ También existen los archivos de doble clic sin panel:
 4. Si la voz fue generada por IA (modo `tts`), marca **"Contenido alterado o sintético: Sí"**.
 5. Guarda el link en `link.txt` dentro de la carpeta del video.
 
+## 3b. TirsoDrive: todos los videos en Telegram
+
+Cada video terminado se guarda en un canal de Telegram de **TirsoDrive** con su **título, descripción y hashtags**. Así Tirso y Ege ven todos los videos (los de los dos), los comparten y los descargan desde cualquier lugar.
+
+**Conectar (una vez):**
+1. En TirsoDrive: **Ajustes › Programas conectados › Conectar otro programa…**
+2. Nombre: `TirsoGeneraDinero`. Canales (opcional): por ejemplo `Tirso, Ege`. TirsoDrive crea un bot solo para este programa, que únicamente puede publicar en esos canales, y guarda `tirsogeneradinero-telegram.json` en `Descargas\TirsoDrive`.
+3. En el panel: **Ajustes › TirsoDrive › Cargar archivo de conexión**.
+4. **Para Ege:** agrégalo a esos canales desde Telegram (o TirsoDrive) y pásale el mismo archivo por un medio privado. Él lo carga en su panel y sus videos llegan a los mismos canales. El archivo permite publicar en tus canales: no lo compartas con nadie más.
+
+**Cómo se usa:**
+- Si "Guardar cada video nuevo automáticamente" está activo, cada video terminado se sube solo. Si un canal de TirsoDrive se llama igual que un canal de video (por ejemplo "Tirso" o "Ege"), va ahí; si no, al canal por defecto.
+- En **Listo para subir** verás "Guardado en TirsoDrive", o un botón para subirlo a mano.
+- La pantalla **TirsoDrive** muestra todos los videos de los canales: filtra por canal, busca por título o hashtag, mira el video, copia los textos, descárgalo y márcalo como publicado (el estado se ve en las dos PCs). Toca **Sincronizar** para traer los nuevos de Ege.
+- La información viaja dentro del texto de cada mensaje de Telegram, así que TirsoDrive en Windows, Android y TV también los muestra (en "Programas"), y una futura app de Android podrá leerlos igual.
+
 ## 4. Reglas para no perder la monetización
 
 - YouTube no monetiza contenido "inauténtico": videos repetitivos o hechos con plantilla y poca variación. Por eso cada canal tiene su propio nicho, voz, estilo de subtítulos y música, y conviene **revisar cada video antes de subirlo**.
@@ -129,6 +145,6 @@ En la página de tu fork en GitHub toca **Sync fork → Update branch**. Despué
 
 ## Para desarrolladores
 
-- La capa propia está en `tirso/` (panel: `tirso/panel/`, FastAPI + HTML/JS sin compilación; lanzador del .exe: `tirso/lanzador.py`; empaquetado: `tirso/empaquetar.py`; actualizaciones: `tirso/actualizar.py`; flujo de compilación: `.github/workflows/tirso-windows.yml`). No se modificó el código de `app/`, para que las actualizaciones del proyecto original no choquen.
-- Pruebas: `uv run python -m pytest test/test_tirso.py test/test_tirso_panel.py test/test_tirso_actualizar.py`
+- La capa propia está en `tirso/` (panel: `tirso/panel/`, FastAPI + HTML/JS sin compilación; lanzador del .exe: `tirso/lanzador.py`; empaquetado: `tirso/empaquetar.py`; actualizaciones: `tirso/actualizar.py`; TirsoDrive: `tirso/tirsodrive.py`; flujo de compilación: `.github/workflows/tirso-windows.yml`). No se modificó el código de `app/`, para que las actualizaciones del proyecto original no choquen.
+- Pruebas: `uv run python -m pytest test/test_tirso.py test/test_tirso_panel.py test/test_tirso_actualizar.py test/test_tirso_tirsodrive.py`
 - El generador llama a `cli.py` de MoneyPrinterTurbo; ver `tirso/generar.py`.

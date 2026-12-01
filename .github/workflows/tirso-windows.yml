@@ -87,7 +87,7 @@ jobs:
           $env:PYTHONNOUSERSITE = "1"
           $env:PATH = "$base\tools;$env:PATH"
           $py = "$base\python\python.exe"
-          & $py -c "import app.config, tirso.panel.servidor, moviepy, edge_tts; print('imports OK')"
+          & $py -c "import app.config, tirso.panel.servidor, moviepy, edge_tts, telethon, tirso.tirsodrive; print('imports OK')"
           if ($LASTEXITCODE -ne 0) { throw "imports" }
           & $py -m tirso.generar --listar
           if ($LASTEXITCODE -ne 0) { throw "generar --listar" }
@@ -172,8 +172,8 @@ jobs:
           $tag = "v$version"
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) { Write-Output "La version $tag ya existe; no se publica de nuevo."; exit 0 }
-          $notas = "TirsoGeneraDinero $version para Windows.`n`nDescarga **TirsoGeneraDinero-windows-x64.zip**, descomprimelo y abre **TirsoGeneraDinero.exe**.`nSi ya lo tienes instalado, actualiza desde el panel: Ajustes > Actualizaciones."
-          gh release create $tag --title "TirsoGeneraDinero $version" --notes $notas `
+          python tirso/notas_version.py $version "$env:RUNNER_TEMP\notas.md"
+          gh release create $tag --title "TirsoGeneraDinero $version" --notes-file "$env:RUNNER_TEMP\notas.md" `
             "$env:RUNNER_TEMP\salida\TirsoGeneraDinero-windows-x64.zip" `
             "$env:RUNNER_TEMP\salida\TirsoGeneraDinero-codigo.zip" `
             "$env:RUNNER_TEMP\salida\manifest.json"

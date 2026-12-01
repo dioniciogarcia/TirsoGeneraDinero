@@ -6,6 +6,17 @@
 // ---------------------------------------------------------------------------
 const TEXTOS = {
   es: {
+    nav_drive: 'TirsoDrive', drive_titulo: 'TirsoDrive', drive_sub: 'Todos los videos guardados en los canales de Telegram de TirsoDrive, con su título, descripción y hashtags.',
+    drive_sincronizar: 'Sincronizar', drive_sincronizando: 'Sincronizando con Telegram…', drive_actualizado: 'Actualizado: {f}', drive_total: '{n} video(s)',
+    drive_todos: 'Todos', drive_buscar: 'Buscar por título, tema o hashtag…', drive_vacio: 'Todavía no hay videos', drive_vacio_p: 'Los videos nuevos se guardan aquí automáticamente. Toca "Sincronizar" para traer los de Ege.',
+    drive_publicado: 'Publicado', drive_pendiente: 'Sin publicar', drive_cargando_video: 'Trayendo el video desde Telegram…',
+    drive_no_conectado: 'Conecta TirsoDrive', drive_paso1: '1. En TirsoDrive abre Ajustes › Programas conectados › Conectar otro programa…',
+    drive_paso2: '2. Nombre: TirsoGeneraDinero. Canales (opcional): por ejemplo "Tirso, Ege". TirsoDrive guarda tirsogeneradinero-telegram.json en Descargas\\TirsoDrive.',
+    drive_paso3: '3. Carga ese archivo aquí.', drive_paso4: 'Para que Ege vea los videos, agrégalo a esos canales desde Telegram y pásale el mismo archivo de conexión (es privado).',
+    drive_cargar: 'Cargar archivo de conexión', drive_cargar_otro: 'Cargar otro archivo', drive_desconectar: 'Desconectar', drive_desconectar_conf: '¿Desconectar TirsoDrive de este programa? Los videos se quedan en Telegram.',
+    drive_conectado: 'Conectado: {p} · bot @{b}', drive_canales: 'Canales: {c}', drive_canal_defecto: 'Canal por defecto', drive_auto: 'Guardar cada video nuevo automáticamente',
+    drive_auto_p: 'Si el nombre de un canal de TirsoDrive coincide con el de un canal de video (por ejemplo "Tirso"), se usa ese; si no, el de por defecto.',
+    drive_guardado: 'Guardado en TirsoDrive', drive_guardar: 'Guardar en TirsoDrive', drive_subiendo: 'Subiendo a TirsoDrive…', drive_solo_pc: 'Solo se puede cargar desde la PC.',
     nav_inicio: 'Inicio', nav_grabar: 'Grabar voz', nav_subir: 'Listo para subir', nav_canales: 'Canales', nav_ajustes: 'Ajustes',
     idioma: 'Idioma', tema: 'Tema', claro: 'Claro', oscuro: 'Oscuro',
     pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
@@ -92,6 +103,17 @@ const TEXTOS = {
     error: 'Algo salió mal: {m}', cargando: 'Cargando…'
   },
   en: {
+    nav_drive: 'TirsoDrive', drive_titulo: 'TirsoDrive', drive_sub: 'All videos saved in the TirsoDrive Telegram channels, with their title, description and hashtags.',
+    drive_sincronizar: 'Sync', drive_sincronizando: 'Syncing with Telegram…', drive_actualizado: 'Updated: {f}', drive_total: '{n} video(s)',
+    drive_todos: 'All', drive_buscar: 'Search by title, topic or hashtag…', drive_vacio: 'No videos yet', drive_vacio_p: 'New videos are saved here automatically. Tap "Sync" to bring Ege\'s too.',
+    drive_publicado: 'Published', drive_pendiente: 'Not published', drive_cargando_video: 'Fetching the video from Telegram…',
+    drive_no_conectado: 'Connect TirsoDrive', drive_paso1: '1. In TirsoDrive open Settings › Connected programs › Connect another program…',
+    drive_paso2: '2. Name: TirsoGeneraDinero. Channels (optional): for example "Tirso, Ege". TirsoDrive saves tirsogeneradinero-telegram.json in Downloads\\TirsoDrive.',
+    drive_paso3: '3. Load that file here.', drive_paso4: 'For Ege to see the videos, add him to those channels in Telegram and give him the same connection file (keep it private).',
+    drive_cargar: 'Load connection file', drive_cargar_otro: 'Load another file', drive_desconectar: 'Disconnect', drive_desconectar_conf: 'Disconnect TirsoDrive from this program? The videos stay in Telegram.',
+    drive_conectado: 'Connected: {p} · bot @{b}', drive_canales: 'Channels: {c}', drive_canal_defecto: 'Default channel', drive_auto: 'Save every new video automatically',
+    drive_auto_p: 'If a TirsoDrive channel name matches a video channel (for example "Tirso"), that one is used; otherwise the default.',
+    drive_guardado: 'Saved in TirsoDrive', drive_guardar: 'Save to TirsoDrive', drive_subiendo: 'Uploading to TirsoDrive…', drive_solo_pc: 'Can only be loaded from the PC.',
     nav_inicio: 'Home', nav_grabar: 'Record voice', nav_subir: 'Ready to upload', nav_canales: 'Channels', nav_ajustes: 'Settings',
     idioma: 'Language', tema: 'Theme', claro: 'Light', oscuro: 'Dark',
     pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
@@ -182,6 +204,7 @@ const S = {
   estado: null,
   grabar: { sel: null, letra: 26, grabador: null, trozos: [], blob: null, url: null },
   subir: { sel: null },
+  drive: { canal: '', q: '', datos: null, sincronizando: false },
   canales: { sel: null, edicion: null, lista: [], sugerencias: null },
   ajustes: null,
   actualizacion: null,
@@ -252,7 +275,8 @@ const ICONOS = {
   atras: '<path d="M15 18l-6-6 6-6"/>',
   basura: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   salir: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-  descargar: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'
+  descargar: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+  drive: '<path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4 4 0 0 1 0 8.99"/><path d="M12 12v8M9 17l3 3 3-3"/>'
 };
 const icono = (n, tam) => '<svg width="' + (tam || 20) + '" height="' + (tam || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[n] + '</svg>';
 const COLORES_CANAL = ['#3DDC84', '#FFB547', '#7CC4FF', '#FF8FC7', '#C4A7FF', '#FFE066'];
@@ -273,7 +297,7 @@ function pintarLateral() {
     item('inicio') +
     item('grabar', c.grabar ? '<span class="insignia naranja">' + c.grabar + '</span>' : '') +
     item('subir', c.subir ? '<span class="insignia verde">' + c.subir + '</span>' : '') +
-    item('canales') + item('ajustes') +
+    item('drive') + item('canales') + item('ajustes') +
     '<div class="relleno"></div>' +
     '<div class="preferencias col" style="gap:10px">' +
       '<div class="etiqueta" style="padding:0 8px">' + t('idioma') + '</div>' +
@@ -406,7 +430,9 @@ async function paginaSubir() {
     '<div class="pestanas" role="tablist">' + lista.map((p) => '<button class="pestana" role="tab" data-accion="elegir-subir" data-canal="' + e(p.canal) + '" data-carpeta="' + e(p.carpeta) + '" aria-selected="' + (p === sel) + '">' + e(p.tema.length > 34 ? p.tema.slice(0, 32) + '…' : p.tema) + '</button>').join('') + '</div>' +
     '<p class="subtitulo solo-movil" style="margin:0">' + t('pasos_movil') + '</p>' +
     '<div class="fila" style="align-items:flex-start;gap:24px">' +
-      '<div class="col" style="flex:0 1 300px;align-items:center"><video class="video" controls playsinline preload="metadata" src="' + base + '/video"></video><div class="subtitulo">' + e(sel.canal_nombre) + '</div></div>' +
+      '<div class="col" style="flex:0 1 300px;align-items:center"><video class="video" controls playsinline preload="metadata" poster="' + base + '/miniatura" src="' + base + '/video"></video><div class="subtitulo">' + e(sel.canal_nombre) + '</div>' +
+      (sel.tirsodrive ? '<span class="chip verde">' + icono('drive', 14) + t('drive_guardado') + ' · ' + e(sel.tirsodrive.canal) + '</span>' :
+        (S.estado.tirsodrive && S.estado.tirsodrive.conectado ? '<button class="btn chico" data-accion="guardar-drive">' + icono('drive', 16) + t('drive_guardar') + '</button>' : '')) + '</div>' +
       '<section class="col" style="flex:999 1 420px;min-width:0;gap:16px">' +
         '<div class="tarjeta col"><div class="fila entre"><label class="etiqueta" for="campo-titulo">' + t('titulo') + '</label><button class="btn chico primario" data-accion="copiar" data-de="campo-titulo">' + t('copiar') + '</button></div>' +
           '<input type="text" id="campo-titulo" value="' + e(sel.titulo) + '"></div>' +
@@ -492,6 +518,73 @@ async function paginaCanales() {
     '</aside></div>';
 }
 
+function pasosDrive() {
+  return '<div class="col" style="gap:6px"><div class="subtitulo">' + t('drive_paso1') + '</div><div class="subtitulo">' + t('drive_paso2') + '</div><div class="subtitulo">' + t('drive_paso3') + '</div><div class="subtitulo">' + t('drive_paso4') + '</div></div>';
+}
+
+function botonCargarDrive(clave) {
+  return '<label class="btn ' + (clave === 'drive_cargar' ? 'primario' : '') + '" style="cursor:pointer">' + icono('drive', 18) + t(clave) + '<input type="file" accept=".json,application/json" class="oculto" data-cambio="conexion-drive"></label>';
+}
+
+function tarjetaDrive(d) {
+  d = d || { conectado: false };
+  if (!d.conectado) return '<section class="tarjeta col"><div class="fila entre"><h2 style="font-size:18px">TirsoDrive</h2><span class="chip naranja">' + t('sin_conectar') + '</span></div>' + pasosDrive() + '<div>' + botonCargarDrive('drive_cargar') + '</div></section>';
+  return '<section class="tarjeta col"><div class="fila entre"><h2 style="font-size:18px">TirsoDrive</h2><span class="chip verde">' + t('conectado') + '</span></div>' +
+    '<div class="subtitulo">' + t('drive_conectado', { p: e(d.programa || 'TirsoGeneraDinero'), b: e(d.bot) }) + '<br>' + t('drive_canales', { c: e(d.canales.join(', ')) }) + '</div>' +
+    '<div class="fila"><label class="check" style="flex:1 1 300px"><input type="checkbox" data-accion="drive-auto"' + (d.auto ? ' checked' : '') + '>' + t('drive_auto') + '</label>' +
+      '<div class="campo" style="flex:0 1 240px"><label for="drive-defecto">' + t('drive_canal_defecto') + '</label><select id="drive-defecto" data-cambio="drive-defecto">' +
+      d.canales.map((c) => '<option' + (c === d.canal_defecto ? ' selected' : '') + '>' + e(c) + '</option>').join('') + '</select></div></div>' +
+    '<div class="subtitulo">' + t('drive_auto_p') + '</div>' +
+    '<div class="fila"><button class="btn" data-accion="probar-drive">' + t('probar') + '</button>' + botonCargarDrive('drive_cargar_otro') +
+      '<button class="btn peligro" data-accion="desconectar-drive">' + t('drive_desconectar') + '</button></div></section>';
+}
+
+async function paginaDrive() {
+  const d = S.drive;
+  if (!d.datos) d.datos = await api('/api/biblioteca');
+  const datos = d.datos;
+  const encabezado = '<div class="encabezado"><div><h1>' + t('drive_titulo') + '</h1><p>' + t('drive_sub') + '</p></div>' +
+    (datos.conectado ? '<button class="btn primario" data-accion="sincronizar-drive"' + (d.sincronizando ? ' disabled' : '') + '>' + (d.sincronizando ? '<span class="girando"></span>' + t('drive_sincronizando') : t('drive_sincronizar')) + '</button>' : '') + '</div>';
+  if (!datos.conectado) return encabezado + '<section class="tarjeta col"><h2>' + t('drive_no_conectado') + '</h2>' + pasosDrive() + '<div>' + botonCargarDrive('drive_cargar') + '</div></section>';
+  const q = d.q.trim().toLowerCase();
+  const lista = datos.videos.filter((v) => (!d.canal || v.canal_td === d.canal) &&
+    (!q || [v.titulo, v.tema, v.descripcion].join(' ').toLowerCase().includes(q)));
+  const fecha = (f) => { try { return new Date(f).toLocaleDateString(S.idioma === 'es' ? 'es-BO' : 'en-US', { day: 'numeric', month: 'short' }); } catch (err) { return ''; } };
+  return encabezado +
+    '<div class="fila entre"><div class="pestanas" role="tablist">' + ['', ...datos.canales].map((c) => '<button class="pestana" role="tab" data-accion="drive-canal" data-valor="' + e(c) + '" aria-selected="' + (d.canal === c) + '">' + (c ? e(c) : t('drive_todos')) + '</button>').join('') + '</div>' +
+    '<span class="subtitulo">' + t('drive_total', { n: lista.length }) + (datos.actualizado ? ' · ' + t('drive_actualizado', { f: e(new Date(datos.actualizado).toLocaleString(S.idioma === 'es' ? 'es-BO' : 'en-US')) }) : '') + '</span></div>' +
+    '<input type="text" data-cambio="drive-buscar" value="' + e(d.q) + '" placeholder="' + t('drive_buscar') + '" aria-label="' + t('drive_buscar') + '">' +
+    (lista.length ? '<div class="rejilla r4">' + lista.map((v) =>
+      '<button class="tarjeta col" style="padding:12px;text-align:left;color:var(--texto)" data-accion="abrir-video" data-chat="' + v.chat_id + '" data-msg="' + v.mensaje_id + '">' +
+        '<img class="video" loading="lazy" alt="" style="width:100%;border-radius:12px" src="/api/biblioteca/' + v.chat_id + '/' + v.mensaje_id + '/miniatura" onerror="this.removeAttribute(\'src\')">' +
+        '<strong style="font-size:15px;line-height:1.3">' + e(v.titulo) + '</strong>' +
+        '<div class="fila entre" style="gap:6px"><span class="subtitulo">' + e(v.canal_td) + ' · ' + fecha(v.fecha) + '</span>' +
+        '<span class="chip ' + (v.estado === 'publicado' ? 'verde' : '') + '">' + t(v.estado === 'publicado' ? 'drive_publicado' : 'drive_pendiente') + '</span></div></button>').join('') + '</div>'
+      : '<div class="tarjeta vacio"><h2>' + t('drive_vacio') + '</h2><p>' + t('drive_vacio_p') + '</p></div>');
+}
+
+function dialogoVideo(v) {
+  const base = '/api/biblioteca/' + v.chat_id + '/' + v.mensaje_id;
+  $('#capa').innerHTML = '<div class="dialogo-fondo" data-accion="cerrar-fondo"><div class="tarjeta dialogo" role="dialog" aria-label="' + e(v.titulo) + '" style="width:min(860px,100%)">' +
+    '<div class="fila" style="align-items:flex-start;gap:20px"><div class="col" style="flex:0 1 260px;align-items:center;position:relative">' +
+      '<video class="video" id="video-drive" controls playsinline poster="' + base + '/miniatura" src="' + base + '/video" style="width:260px"></video>' +
+      '<div class="subtitulo fila" id="cargando-video"><span class="girando"></span>' + t('drive_cargando_video') + '</div></div>' +
+    '<div class="col" style="flex:999 1 320px;min-width:0">' +
+      '<div class="fila entre"><span class="chip">' + e(v.canal_td) + '</span><button class="icono-btn" data-accion="cerrar-capa" aria-label="' + t('cerrar') + '">✕</button></div>' +
+      '<div class="fila entre"><label class="etiqueta" for="d-titulo">' + t('titulo') + '</label><button class="btn chico primario" data-accion="copiar" data-de="d-titulo">' + t('copiar') + '</button></div>' +
+      '<input type="text" id="d-titulo" value="' + e(v.titulo) + '" readonly>' +
+      '<div class="fila entre"><label class="etiqueta" for="d-desc">' + t('descripcion') + '</label><button class="btn chico primario" data-accion="copiar" data-de="d-desc">' + t('copiar') + '</button></div>' +
+      '<textarea id="d-desc" rows="6" readonly>' + e(v.descripcion) + '</textarea>' +
+      '<div class="fila"><a class="btn" href="' + base + '/video" download="' + e(v.titulo) + '.mp4">' + t('descargar') + '</a>' +
+        (v.link ? '<a class="btn" href="' + e(v.link) + '" target="_blank" rel="noopener">' + t('ver_link') + '</a>' : '') + '</div>' +
+      (v.estado === 'publicado' ? '<span class="chip verde" style="align-self:flex-start">' + t('drive_publicado') + '</span>' :
+        '<div class="fila"><input type="url" id="d-link" placeholder="https://youtube.com/shorts/…" style="flex:1 1 200px" aria-label="' + t('link_youtube') + '"><button class="btn primario" data-accion="publicado-drive" data-chat="' + v.chat_id + '" data-msg="' + v.mensaje_id + '">' + t('marcar_publicado') + '</button></div>') +
+    '</div></div></div></div>';
+  const video = $('#video-drive');
+  const quitar = () => { const c = $('#cargando-video'); if (c) c.remove(); };
+  video.addEventListener('loadeddata', quitar); video.addEventListener('error', quitar);
+}
+
 function tarjetaCelular(a) {
   const c = a.celular || {};
   return '<section class="tarjeta col"><div class="fila entre"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('celular_titulo') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('celular_p') + '</p></div>' +
@@ -549,6 +642,7 @@ async function seguirActualizacion(versionAnterior) {
 
 async function paginaAjustes() {
   const a = S.ajustes = await api('/api/ajustes');
+  S.driveConfig = await api('/api/tirsodrive');
   const fila = (id, titulo, clave, enlace) =>
     '<div class="conexion"><div class="info"><div style="font-weight:600">' + titulo + '</div><div class="subtitulo">' + (clave ? t('clave_actual', { k: e(clave) }) : t('sin_clave')) +
     ' · <a href="' + enlace + '" target="_blank" rel="noopener">' + t('como_conseguir') + '</a></div></div>' +
@@ -571,7 +665,7 @@ async function paginaAjustes() {
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
       '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
       '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
-    tarjetaCelular(a) + tarjetaActualizacion(a) +
+    tarjetaDrive(S.driveConfig) + tarjetaCelular(a) + tarjetaActualizacion(a) +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('carpeta') + '</h2><p class="subtitulo" style="margin:6px 0 0;word-break:break-all">' + e(a.carpeta_salida) + '</p></div>' +
       (a.windows ? '<button class="btn" data-accion="abrir-carpeta">' + t('abrir_carpeta') + '</button>' : '') +
       '</section>';
@@ -582,14 +676,14 @@ async function paginaAjustes() {
 // ---------------------------------------------------------------------------
 async function render() {
   const ruta = (location.hash || '#inicio').slice(1);
-  S.ruta = ['inicio', 'grabar', 'subir', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
+  S.ruta = ['inicio', 'grabar', 'subir', 'drive', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
   document.documentElement.lang = S.idioma;
   document.title = t('nav_' + S.ruta) + ' · TirsoGeneraDinero';
   pintarLateral(); pintarTrabajo();
   const vista = $('#vista');
   try {
     if (!S.estado) await cargarEstado();
-    const html = await ({ inicio: async () => paginaInicio(), grabar: paginaGrabar, subir: paginaSubir, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
+    const html = await ({ inicio: async () => paginaInicio(), grabar: paginaGrabar, subir: paginaSubir, drive: paginaDrive, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
     vista.innerHTML = html;
     pintarLateral();
   } catch (err) {
@@ -779,6 +873,35 @@ const ACCIONES = {
     catch (err) { fallo(err); }
   },
   'abrir-carpeta': () => api('/api/abrir-carpeta', { method: 'POST' }).catch(fallo),
+  async 'sincronizar-drive'() {
+    S.drive.sincronizando = true; await render();
+    try { await api('/api/biblioteca/sincronizar', { method: 'POST' }); S.drive.datos = null; }
+    catch (err) { fallo(err); }
+    S.drive.sincronizando = false; await render();
+  },
+  'drive-canal': (el) => { S.drive.canal = el.dataset.valor; render(); },
+  'abrir-video': (el) => { const v = S.drive.datos.videos.find((x) => x.chat_id === +el.dataset.chat && x.mensaje_id === +el.dataset.msg); if (v) dialogoVideo(v); },
+  'cerrar-fondo': (el, ev) => { if (ev.target === el) $('#capa').innerHTML = ''; },
+  async 'publicado-drive'(el) {
+    try { await api('/api/biblioteca/' + el.dataset.chat + '/' + el.dataset.msg + '/publicado', { method: 'POST', json: { link: $('#d-link').value } }); aviso(t('publicado_ok')); $('#capa').innerHTML = ''; S.drive.datos = null; render(); }
+    catch (err) { fallo(err); }
+  },
+  async 'guardar-drive'(el) {
+    const p = S.subir.sel; el.disabled = true; el.innerHTML = '<span class="girando"></span>' + t('drive_subiendo');
+    try { await api('/api/paquetes/' + encodeURIComponent(p.canal) + '/' + encodeURIComponent(p.carpeta) + '/tirsodrive', { method: 'POST' }); aviso(t('drive_guardado')); S.drive.datos = null; await render(); }
+    catch (err) { fallo(err); el.disabled = false; el.textContent = t('drive_guardar'); }
+  },
+  async 'drive-auto'(el) { try { await api('/api/tirsodrive/ajustes', { method: 'PUT', json: { auto: el.checked } }); aviso(t('guardado')); } catch (err) { fallo(err); } },
+  async 'probar-drive'(el) {
+    const viejo = el.textContent; el.disabled = true; el.textContent = t('probando');
+    try { const r = await api('/api/tirsodrive/probar', { method: 'POST' }); const malos = Object.values(r.canales || {}).filter((x) => String(x).startsWith('ERROR')); aviso(malos.length ? t('prueba_mal', { m: malos.join(' · ') }) : t('prueba_ok'), malos.length ? 'error' : ''); }
+    catch (err) { fallo(err); }
+    el.disabled = false; el.textContent = viejo;
+  },
+  async 'desconectar-drive'() {
+    if (!confirm(t('drive_desconectar_conf'))) return;
+    try { await api('/api/tirsodrive/conexion', { method: 'DELETE' }); S.drive.datos = null; await refrescar(); } catch (err) { fallo(err); }
+  },
   async 'buscar-actualizacion'() {
     S.actualizacion = 'buscando'; await render();
     try { S.actualizacion = await api('/api/actualizacion'); } catch (err) { S.actualizacion = { ok: false, mensaje: err.message }; }
@@ -816,8 +939,14 @@ document.addEventListener('click', (ev) => {
   Promise.resolve(accion(el, ev)).catch(() => {});
 });
 
+let temporizadorBusqueda = null;
 document.addEventListener('input', (ev) => {
   const el = ev.target;
+  if (el.dataset.cambio === 'drive-buscar') {
+    S.drive.q = el.value; clearTimeout(temporizadorBusqueda);
+    temporizadorBusqueda = setTimeout(async () => { await render(); const campo = document.querySelector('[data-cambio="drive-buscar"]'); if (campo) { campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); } }, 250);
+    return;
+  }
   if (el.dataset.campo) campoCanal(el);
   if (el.dataset.sub && S.canales.edicion) {
     const v = el.dataset.sub === 'tamano' ? parseInt(el.value, 10) : el.value;
@@ -830,6 +959,17 @@ document.addEventListener('change', async (ev) => {
   if (el.dataset.sub && S.canales.edicion) render();
   if (el.dataset.campo === 'activo') campoCanal(el);
   if (el.dataset.cambio === 'subir-voz' && el.files[0]) subirVoz(el.files[0]);
+  if (el.dataset.cambio === 'conexion-drive' && el.files[0]) {
+    const datos = new FormData(); datos.append('archivo', el.files[0]);
+    try {
+      const r = await fetch('/api/tirsodrive/conexion', { method: 'POST', body: datos });
+      const j = await r.json(); if (!r.ok) throw new Error(r.status === 403 ? t('drive_solo_pc') : j.detail);
+      aviso(t('conectado')); S.drive.datos = null; await refrescar();
+    } catch (err) { fallo(err); }
+  }
+  if (el.dataset.cambio === 'drive-defecto') {
+    try { await api('/api/tirsodrive/ajustes', { method: 'PUT', json: { canal_defecto: el.value } }); aviso(t('guardado')); } catch (err) { fallo(err); }
+  }
   if (el.dataset.cambio === 'subir-musica' && el.files.length) {
     const c = S.canales.edicion;
     for (const archivo of el.files) {
