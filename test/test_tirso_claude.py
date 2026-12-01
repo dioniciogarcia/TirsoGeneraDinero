@@ -113,12 +113,12 @@ def test_preparar_y_restaurar(tmp_path):
 
 def test_segundos_de_revision():
     segundos = claude.segundos_revision(60.0)
-    assert 10 <= len(segundos) <= 16 and segundos[0] == 0.6 and segundos[-1] < 60
+    assert 25 <= len(segundos) <= 32 and segundos[0] == 0.6 and segundos[-1] < 60  # uno cada ~2 s
 
 
 def test_ajustes_por_defecto(tmp_path, monkeypatch):
     monkeypatch.setattr(configurar, "CONFIG", tmp_path / "config.toml")
-    assert claude.ajustes() == {"modelo": "", "revisiones": 2, "respaldo": True, "cli": ""}
+    assert claude.ajustes() == {"modelo": "", "revisiones": 2, "respaldo": True, "cli": "", "director": True}
     (tmp_path / "config.toml").write_text('[tirso]\nclaude_modelo = "opus"\nclaude_revisiones = 9\nclaude_respaldo = false\n')
     a = claude.ajustes()
     assert a["modelo"] == "opus" and a["revisiones"] == 3 and a["respaldo"] is False
@@ -160,6 +160,8 @@ def test_api_claude(tmp_path, monkeypatch):
     datos = cliente.put("/api/claude", json={"modelo": "sonnet", "revisiones": 1, "respaldo": False}).json()
     assert datos["modelo"] == "sonnet" and datos["revisiones"] == 1 and datos["respaldo"] is False
     assert cliente.put("/api/claude", json={"modelo": "otro"}).status_code == 422
+    assert cliente.get("/api/claude").json()["director"] is True
+    assert cliente.put("/api/claude", json={"director": False}).json()["director"] is False
     remoto = TestClient(servidor.crear_app(), client=("192.168.1.20", 5000))
     assert remoto.post("/api/claude/instalar").status_code in (401, 403)
 

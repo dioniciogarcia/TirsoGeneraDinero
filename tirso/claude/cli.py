@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 HERRAMIENTAS = "Read,Write,Edit,Glob,Grep"
+HERRAMIENTAS_DIRECTOR = HERRAMIENTAS + ",WebSearch,WebFetch"  # el director investiga en internet
 SIN_VENTANA = 0x08000000 if os.name == "nt" else 0
 VENTANA_NUEVA = 0x00000010 if os.name == "nt" else 0
 INSTALAR_WINDOWS = "irm https://claude.ai/install.ps1 | iex"
@@ -143,12 +144,17 @@ def _resumen_herramienta(bloque: dict) -> str:
     archivo = entrada.get("file_path") or entrada.get("path") or entrada.get("pattern") or ""
     if archivo:
         archivo = Path(str(archivo)).name
+    if nombre == "WebSearch":
+        return f"investiga «{str(entrada.get('query', ''))[:60]}»"
+    if nombre == "WebFetch":
+        return f"lee una fuente ({str(entrada.get('url', ''))[:60]})"
     verbo = {"Read": "lee", "Write": "escribe", "Edit": "corrige", "Glob": "busca", "Grep": "busca"}.get(nombre, nombre)
     return f"{verbo} {archivo}".strip()
 
 
 def ejecutar(prompt: str, carpeta: Path, sesion_id: str, reanudar: bool = False, modelo: str = "",
-             max_turnos: int = 80, tiempo: float = 1800, avisar=print, configurado: str = "") -> dict:
+             max_turnos: int = 80, tiempo: float = 1800, avisar=print, configurado: str = "",
+             herramientas: str = HERRAMIENTAS) -> dict:
     """Corre Claude Code en `carpeta` con permiso para leer y editar archivos de esa carpeta.
 
     Devuelve {"texto", "session_id", "turnos"}. Lanza ErrorClaude con un mensaje claro si falla.
@@ -156,8 +162,8 @@ def ejecutar(prompt: str, carpeta: Path, sesion_id: str, reanudar: bool = False,
     ruta = buscar(configurado)
     if not ruta:
         raise ErrorClaude("Claude Code no está instalado. Ve a Ajustes → Claude.")
-    comando = [ruta, "-p", "--output-format", "stream-json", "--verbose", "--tools", HERRAMIENTAS,
-               "--allowedTools", HERRAMIENTAS, "--permission-mode", "acceptEdits", "--safe-mode",
+    comando = [ruta, "-p", "--output-format", "stream-json", "--verbose", "--tools", herramientas,
+               "--allowedTools", herramientas, "--permission-mode", "acceptEdits", "--safe-mode",
                "--max-turns", str(max_turnos)]
     comando += ["--resume", sesion_id] if reanudar else ["--session-id", sesion_id]
     if modelo:

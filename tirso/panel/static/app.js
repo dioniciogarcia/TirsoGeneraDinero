@@ -68,7 +68,7 @@ const TEXTOS = {
     claude_instalado: 'Claude Code {v}', claude_no_instalado: 'Claude Code no está instalado', claude_sesion: 'Sesión iniciada', claude_sin_sesion: 'Sin sesión', claude_instalar: '1. Instalar Claude Code', claude_iniciar: '2. Iniciar sesión',
     claude_instalar_p: 'Se abre una ventana azul (PowerShell) que lo instala. Cuando diga que terminó, ciérrala y pulsa «Iniciar sesión».', claude_iniciar_p: 'Se abre una ventana y tu navegador: entra con tu cuenta de Claude y vuelve aquí.',
     claude_actualizar: 'Revisar de nuevo', claude_modelo: 'Modelo', claude_modelo_def: 'El de tu plan (recomendado)', claude_revisiones: 'Revisiones con fotogramas', claude_rev_0: 'Ninguna (más rápido)', claude_rev_n: '{n} ronda(s)',
-    claude_respaldo: 'Si Claude falla (límite del plan, sin sesión…), hacer el video con el motor Estudio', claude_solo_pc: 'Esto solo se puede hacer desde la PC.',
+    claude_respaldo: 'Si Claude falla (límite del plan, sin sesión…), hacer el video con el motor Estudio', claude_director: 'Claude Director 2.0: Claude investiga el tema y escribe una producción detallada (guion, 30–40 planos 2.5D, miniatura y textos) antes de animar', claude_solo_pc: 'Esto solo se puede hacer desde la PC.',
     motor_no: 'El motor Estudio no está listo en esta PC: {m}', logo: 'Logo en el video', logo_subir: 'Subir logo (PNG)', logo_quitar: 'Quitar', logo_palabras: 'Solo en temas con estas palabras (vacío = siempre)', logo_p: 'Va en una esquina y al final del video (motor Estudio).',
     imagenes_t: 'Ilustraciones (motor Estudio)', imagenes_p: 'Gratis. Cloudflare da mejor calidad (cuenta gratis, unas 230 imágenes al día). Pollinations funciona sin cuenta pero es más lento.', proveedor: 'Servicio', cf_cuenta: 'Account ID de Cloudflare', cf_token: 'Token de Workers AI', poll_clave: 'Clave de Pollinations (opcional)', dur_short: 'Short / Reel · unas {p} palabras', dur_largo: 'Más de 3 min: en YouTube ya no cuenta como Short (video normal) · unas {p} palabras', seg: 's',
     canal_activo: 'Canal activo', voz: 'Voz', voz_grabada: 'Mi voz (grabada)', voz_grabada_p: 'Recomendado: canal más auténtico',
@@ -171,7 +171,7 @@ const TEXTOS = {
     claude_instalado: 'Claude Code {v}', claude_no_instalado: 'Claude Code is not installed', claude_sesion: 'Signed in', claude_sin_sesion: 'Not signed in', claude_instalar: '1. Install Claude Code', claude_iniciar: '2. Sign in',
     claude_instalar_p: 'A blue window (PowerShell) opens and installs it. When it says it finished, close it and press “Sign in”.', claude_iniciar_p: 'A window and your browser open: sign in with your Claude account and come back here.',
     claude_actualizar: 'Check again', claude_modelo: 'Model', claude_modelo_def: 'Your plan default (recommended)', claude_revisiones: 'Frame reviews', claude_rev_0: 'None (faster)', claude_rev_n: '{n} round(s)',
-    claude_respaldo: 'If Claude fails (plan limit, not signed in…), make the video with the Studio engine', claude_solo_pc: 'This can only be done from the PC.',
+    claude_respaldo: 'If Claude fails (plan limit, not signed in…), make the video with the Studio engine', claude_director: 'Claude Director 2.0: Claude researches the topic and writes a detailed production (script, 30–40 2.5D shots, thumbnail and texts) before animating', claude_solo_pc: 'This can only be done from the PC.',
     motor_no: 'The Studio engine is not ready on this PC: {m}', logo: 'Logo in the video', logo_subir: 'Upload logo (PNG)', logo_quitar: 'Remove', logo_palabras: 'Only for topics with these words (empty = always)', logo_p: 'Shown in a corner and at the end of the video (Studio engine).',
     imagenes_t: 'Illustrations (Studio engine)', imagenes_p: 'Free. Cloudflare gives better quality (free account, about 230 images a day). Pollinations works without an account but is slower.', proveedor: 'Service', cf_cuenta: 'Cloudflare Account ID', cf_token: 'Workers AI token', poll_clave: 'Pollinations key (optional)', dur_short: 'Short / Reel · about {p} words', dur_largo: 'Over 3 min: on YouTube it is no longer a Short (regular video) · about {p} words', seg: 's',
     canal_activo: 'Channel active', voz: 'Voice', voz_grabada: 'My voice (recorded)', voz_grabada_p: 'Recommended: more authentic channel',
@@ -739,6 +739,7 @@ function tarjetaClaude(c) {
       modelos.map(([v, n]) => '<option value="' + v + '"' + (v === (c.modelo || '') ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
       '<div class="campo"><label for="claude-rev">' + t('claude_revisiones') + '</label><select id="claude-rev" data-cambio="claude-revisiones">' +
       [0, 1, 2, 3].map((n) => '<option value="' + n + '"' + (n === c.revisiones ? ' selected' : '') + '>' + (n ? t('claude_rev_n', { n }) : t('claude_rev_0')) + '</option>').join('') + '</select></div></div>' +
+    '<div class="fila entre"><span class="subtitulo" style="flex:1 1 260px">' + t('claude_director') + '</span><button class="interruptor" role="switch" aria-label="' + t('claude_director') + '" aria-checked="' + (c.director !== false) + '" data-accion="claude-director"></button></div>' +
     '<div class="fila entre"><span class="subtitulo" style="flex:1 1 260px">' + t('claude_respaldo') + '</span><button class="interruptor" role="switch" aria-label="' + t('claude_respaldo') + '" aria-checked="' + !!c.respaldo + '" data-accion="claude-respaldo"></button></div>' +
     '</section>';
 }
@@ -1058,6 +1059,9 @@ const ACCIONES = {
     } catch (err) { fallo(String(err).includes('403') ? new Error(t('claude_solo_pc')) : err); }
   },
   'claude-revisar': async () => { try { S.claude = await api('/api/claude'); render(); } catch (err) { fallo(err); } },
+  'claude-director': async (el) => {
+    try { S.claude = await api('/api/claude', { method: 'PUT', json: { director: el.getAttribute('aria-checked') !== 'true' } }); render(); } catch (err) { fallo(err); }
+  },
   'claude-respaldo': async (el) => {
     try { S.claude = await api('/api/claude', { method: 'PUT', json: { respaldo: el.getAttribute('aria-checked') !== 'true' } }); render(); } catch (err) { fallo(err); }
   },

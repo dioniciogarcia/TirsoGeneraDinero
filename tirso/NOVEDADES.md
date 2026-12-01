@@ -1,5 +1,15 @@
 # Novedades / What's new
 
+## 1.8.0
+- **Claude Director 2.0 (nuevo, activado por defecto en el motor Claude):** con solo el tema, Claude investiga en internet (con fuentes), elige el estilo (2.5D, 3D o 2D) y escribe una producción completa: un prompt de 25 secciones (`produccion.txt`) y un plan plano por plano (`produccion.json`, 30–40 planos por minuto con cámara, luz, efectos, sonido y transición de cada uno), igual que el prompt de «El último humano». El programa lo revisa y, si algo no cumple, se lo devuelve a Claude para corregirlo (hasta 3 veces).
+- **Arreglado: videos de 2 minutos cuando el canal dice 1.** El guion se alargaba al verificar los datos. Ahora se vuelve a ajustar después y, si sigue largo, se recortan frases del medio (se conservan el gancho y el cierre). Con el director, el guion debe quedar entre el 85 % y el 112 % de las palabras de la duración elegida, o se rechaza.
+- **La voz primero, los planos después:** la voz final se graba con el guion del director y el programa mueve cada plano al segundo exacto en que suena su frase.
+- **Más 2.5D:** Claude tiene herramientas nuevas para dar profundidad (capas con parallax y desenfoque, cámara virtual, rayos de luz, partículas, niebla, sombras, viñeta, resplandor, temblor) y puede usar **3D real** (Three.js) en los planos que lo necesiten. El video de la Tierra quedó como ejemplo de referencia, con su producción completa.
+- **Revisión más estricta:** Claude revisa un fotograma cada ~2 segundos (antes 16 en total) y el programa le avisa dónde la imagen casi no se mueve ("se ve como diapositiva").
+- **Paquete completo por video:** `miniatura.png` (portada sin subtítulos con el texto del concepto elegido), `publicacion.txt` (5 títulos, descripción y hashtags para YouTube, TikTok, Instagram y Facebook, comentario fijado, fuentes), `calidad.json` (puntaje del prompt /100, rondas de revisión, tramos quietos), `reproducibilidad.json` y la carpeta `produccion/`.
+- **Aprende de cada video:** se guarda un registro de cómo salió cada uno y el director lo lee antes del siguiente. Puedes marcar un video aprobado como referencia (ver PROGRESO.md).
+- Ajustes → Claude: interruptor «Claude Director 2.0» (si lo apagas, el motor Claude funciona como en 1.7). Si el director falla, el video se hace igual con el guion de la IA de textos.
+
 ## 1.7.2
 - **Arreglado (motor Estudio):** Pollinations gratis solo da 1 imagen cada 45 segundos por conexión; antes fallaban casi todas las ilustraciones y salían círculos vacíos. Ahora espera lo que pide y la vuelve a pedir. Con Cloudflare (Ajustes → Avanzado) es mucho más rápido.
 

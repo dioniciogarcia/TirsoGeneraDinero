@@ -37,6 +37,9 @@ def main(salida: str) -> None:
             hojas = claude.hojas(fotos["fotos"], proyecto / "revision")
             print("fotogramas:", len(fotos["fotos"]), "hojas:", len(hojas))
             claude.renderizar(proyecto, Path(salida).resolve(), 6.0)
+            miniatura = claude.renderizar_miniatura(proyecto, Path(salida).resolve().with_suffix(".png"))
+            assert miniatura, "no se pudo dibujar la miniatura"
+            print("miniatura:", miniatura)
         finally:
             claude.quitar_enlace(proyecto)
     print("Motor Claude OK:", salida)
