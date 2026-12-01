@@ -19,6 +19,8 @@ import requests
 
 ESTILO = (", single object centered, stylized 3D render, soft studio lighting, "
           "plain solid dark grey background, no text, no people, high detail")
+ESTILO_2D = (", single object centered, flat 2D vector illustration, cartoon style, thick black outlines, "
+             "vibrant flat colors, simple shapes, no shading, plain solid light grey background, no text, no people")
 PROVEEDORES = ("cloudflare", "pollinations")
 URL_CLOUDFLARE = ("https://api.cloudflare.com/client/v4/accounts/{cuenta}/ai/run/"
                   "@cf/black-forest-labs/flux-1-schnell")
@@ -137,10 +139,10 @@ def _a_png(imagen) -> bytes:
 
 
 def generar(prompt: str, destino: Path, cache: Path, ajustes: dict, semilla: int = 7,
-            carpeta_modelos: Path | None = None) -> Path:
+            carpeta_modelos: Path | None = None, estilo: str = "3d") -> Path:
     """Crea (o toma de la caché) la ilustración recortada en destino (.png)."""
     proveedor = ajustes.get("proveedor_imagenes", "pollinations")
-    completo = prompt.strip() + ESTILO
+    completo = prompt.strip() + (ESTILO_2D if estilo == "2d" else ESTILO)
     huella = hashlib.sha1(f"{proveedor}|{completo}|{semilla}".encode()).hexdigest()[:16]
     cache.mkdir(parents=True, exist_ok=True)
     guardada = cache / f"{huella}.png"

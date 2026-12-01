@@ -31,7 +31,7 @@ const VERTICALES = new Array(9).fill(0).map((_, k) => {
 });
 const CISURA = 'M 214 318 C 262 300 300 286 338 262 C 366 246 398 236 438 236';
 
-export const Cerebro = ({ resaltar, y = 0.58 }) => {
+export const Cerebro = ({ resaltar, y = 0.58, plano = false }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const e = spring({ frame: f, fps, config: { damping: 15 } });
@@ -53,10 +53,10 @@ export const Cerebro = ({ resaltar, y = 0.58 }) => {
           </filter>
           <clipPath id="dentro"><path d={CONTORNO} /></clipPath>
         </defs>
-        <path d="M 432 372 C 432 410 420 440 414 478" stroke="#9b7bff" strokeWidth="26" strokeLinecap="round" fill="none" filter="url(#neon)" opacity="0.85" />
-        <path d={CONTORNO} fill="url(#relleno)" />
+        <path d="M 432 372 C 432 410 420 440 414 478" stroke={plano ? '#f27aa5' : '#9b7bff'} strokeWidth="26" strokeLinecap="round" fill="none" filter={plano ? undefined : 'url(#neon)'} opacity="0.85" />
+        <path d={CONTORNO} fill={plano ? '#ff9ec0' : 'url(#relleno)'} />
         <g clipPath="url(#dentro)">
-          {pliegues.map((d, i) => <path key={`p${i}`} d={d} stroke="#3a1f9a" strokeWidth="13" fill="none" opacity="0.55" strokeLinecap="round" />)}
+          {pliegues.map((d, i) => <path key={`p${i}`} d={d} stroke={plano ? '#e0628f' : '#3a1f9a'} strokeWidth="13" fill="none" opacity={plano ? 0.9 : 0.55} strokeLinecap="round" />)}
           {VERTICALES.map((d, i) => <path key={`v${i}`} d={d} stroke="#3a1f9a" strokeWidth="9" fill="none" opacity="0.35" strokeLinecap="round" />)}
           {pliegues.map((d, i) => <path key={`q${i}`} d={d} stroke="#9f86ff" strokeWidth="2" fill="none" opacity="0.5" transform="translate(0 -7)" />)}
           <path d={CISURA} stroke="#1c0b5c" strokeWidth="16" fill="none" opacity="0.85" strokeLinecap="round" />
@@ -70,8 +70,8 @@ export const Cerebro = ({ resaltar, y = 0.58 }) => {
           })}
           {fibras.map((d, i) => <path key={`b${i}`} d={d} stroke="#a88cff" strokeWidth="1" fill="none" opacity="0.35" />)}
         </g>
-        <path d={CEREBELO} fill="url(#relleno)" stroke="#a98bff" strokeWidth="5" filter="url(#neon)" />
-        <path d={CONTORNO} fill="none" stroke="#b49cff" strokeWidth="6" filter="url(#neon)" />
+        <path d={CEREBELO} fill={plano ? '#f27aa5' : 'url(#relleno)'} stroke={plano ? '#1d1d2b' : '#a98bff'} strokeWidth={plano ? 10 : 5} filter={plano ? undefined : 'url(#neon)'} />
+        <path d={CONTORNO} fill="none" stroke={plano ? '#1d1d2b' : '#b49cff'} strokeWidth={plano ? 12 : 6} filter={plano ? undefined : 'url(#neon)'} />
         {resaltar ? (
           <circle cx="300" cy="275" r={46 + pulso * 16} fill="#ffb347" opacity={0.25 + pulso * 0.35} filter="url(#neon)" />
         ) : null}

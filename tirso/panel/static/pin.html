@@ -21,6 +21,7 @@
 </main>
 <script>
   if (location.search.indexOf('error') >= 0) document.getElementById('error').style.display = 'inline-flex';
+  if (location.search.indexOf('bloqueado') >= 0) document.getElementById('error').textContent = 'Demasiados intentos: espera 15 minutos · Too many tries: wait 15 minutes';
   try { document.documentElement.dataset.theme = localStorage.getItem('tirso.tema') || 'dark'; } catch (e) {}
 </script>
 </body>

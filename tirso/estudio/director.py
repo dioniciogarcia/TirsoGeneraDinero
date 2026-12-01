@@ -10,15 +10,19 @@ import json
 import re
 
 FONDOS = ("calida", "noche", "neon", "fria", "verde")
-EFECTOS = ("vapor", "brillo", "moleculas", "chispas", "ninguno")
+EFECTOS = ("vapor", "brillo", "moleculas", "chispas", "estrellas", "ninguno")
 VARIANTES = ("normal", "dorado", "gris", "apagado", "recuerdo")
 GRAFICOS = ("cerebro", "termometro", "moleculas")
-TIPOS = ("objeto", "iconos", "texto", "cierre")
+TIPOS = ("objeto", "iconos", "texto", "cierre", "comparacion", "lista", "barras", "impacto")
+ACCIONES = ("rebote", "girar", "temblar", "latido", "cruzar", "caer", "flotar")
+EFECTOS_2D = ("estrellas",)
 MAX_OBJETOS = 10
 
 
-def armar_prompt(guion: str, tema: str, nicho: str, idioma: str = "es") -> str:
-    return f"""Eres director de arte de videos educativos verticales (estilo explicativo con ilustraciones 3D).
+def armar_prompt(guion: str, tema: str, nicho: str, idioma: str = "es", estilo: str = "3d") -> str:
+    estilo_txt = ("animación 2D tipo caricatura: colores planos, contornos gruesos, todo rebota y se mueve"
+                  if estilo == "2d" else "explicativo con ilustraciones 3D")
+    return f"""Eres director de arte de videos educativos verticales (estilo {estilo_txt}).
 Convierte este guion en escenas. Tema: {tema}. Canal: {nicho}.
 
 GUION:
@@ -29,7 +33,11 @@ Devuelve SOLO un JSON válido con esta forma:
   "objetos": {{"clave_corta": "English prompt describing ONE physical object, e.g. 'a fresh golden bread loaf'"}},
   "escenas": [
     {{"desde": "primeras 3 a 5 palabras EXACTAS de la frase donde empieza la escena",
-      "tipo": "objeto | iconos | texto | cierre",
+      "tipo": "objeto | iconos | texto | comparacion | lista | barras | impacto | cierre",
+      "accion": "rebote | girar | temblar | latido | cruzar | caer | flotar (cómo se mueve el objeto)",
+      "izquierda": "clave (comparacion)", "derecha": "clave (comparacion)", "etiquetas": ["texto izq.", "texto der."],
+      "items": [{{"texto": "renglón corto (lista)", "palabra": "palabra exacta donde aparece"}}],
+      "datos": [{{"etiqueta": "corta", "valor": 140}}], "sufijo": "unidad (barras)",
       "objeto": "clave de objetos (para tipo objeto)",
       "grafico": "cerebro | termometro | moleculas | null",
       "fondo": "calida | noche | neon | fria | verde",
@@ -56,6 +64,10 @@ Reglas:
 - "numero" solo si ese número aparece escrito en el guion, con el mismo valor.
 - Usa "grafico": "cerebro" cuando se hable de la mente o el cerebro, "termometro" con temperaturas.
 - "iconos": 2 a 4 objetos cuando el guion enumera cosas; "palabra" es cuando aparece cada uno.
+- Variedad: usa "comparacion" cuando el guion compara dos cosas, "lista" cuando enumera,
+  "barras" cuando hay 2 o más números comparables (solo números del guion), "impacto" para UNA palabra
+  o frase cortísima que debe golpear (máx. 3 palabras). Ningún tipo más de 3 veces seguidas.
+- "accion": que los objetos se muevan distinto en cada escena (no siempre lo mismo).
 - La última escena es "cierre" y empieza donde el guion invita a seguir el canal (si no hay invitación, en la última frase).
 - Fondos: calida (comida, hogar), noche (sueño, espacio), neon (mente, tecnología), fria (agua, salud), verde (naturaleza, dinero).
 - Las claves de objetos en minúsculas sin espacios. Los prompts de objetos SIEMPRE en inglés.
@@ -130,7 +142,7 @@ def validar(datos: dict, guion: str) -> dict:
                     limpia["objeto"] = iconos[0]["objeto"]
             else:
                 limpia["iconos"] = iconos
-        if tipo == "texto":
+        if limpia["tipo"] == "texto":
             limpia["texto"] = str(e.get("texto") or "").strip()[:90]
             if not limpia["texto"]:
                 limpia["tipo"] = "objeto"
@@ -139,6 +151,39 @@ def validar(datos: dict, guion: str) -> dict:
             clave_capa = re.sub(r"[^a-z0-9_]", "", str(capa.get("objeto") or "").lower())
             if clave_capa in objetos:
                 limpia["capa"] = {"objeto": clave_capa, "palabra": str(capa.get("palabra") or "")[:40]}
+        if e.get("accion") in ACCIONES:
+            limpia["accion"] = e["accion"]
+        if tipo == "comparacion":
+            izq = re.sub(r"[^a-z0-9_]", "", str(e.get("izquierda") or "").lower())
+            der = re.sub(r"[^a-z0-9_]", "", str(e.get("derecha") or "").lower())
+            if izq in objetos and der in objetos:
+                limpia.update(izquierda=izq, derecha=der,
+                              etiquetas=[str(x)[:24] for x in (e.get("etiquetas") or [])][:2])
+            else:
+                limpia["tipo"] = "objeto"
+        if tipo == "lista":
+            items = [{"texto": str(i.get("texto", "")).strip()[:40], "palabra": str(i.get("palabra") or "")[:40]}
+                     for i in (e.get("items") or []) if isinstance(i, dict) and str(i.get("texto", "")).strip()][:4]
+            if len(items) >= 2:
+                limpia["items"] = items
+            else:
+                limpia["tipo"] = "objeto"
+        if tipo == "barras":
+            datos = []
+            for d in (e.get("datos") or []):
+                n = _numero({"valor": d.get("valor")} if isinstance(d, dict) else None, guion)
+                if n:
+                    datos.append({"etiqueta": str(d.get("etiqueta", ""))[:18], "valor": n["valor"]})
+            if len(datos) >= 2:
+                limpia["datos"], limpia["sufijo"] = datos[:5], str(e.get("sufijo") or "")[:8]
+            else:
+                limpia["tipo"] = "objeto"
+        if tipo == "impacto":
+            texto_impacto = " ".join(str(e.get("texto") or "").split()[:3])
+            if texto_impacto:
+                limpia["texto"] = texto_impacto
+            else:
+                limpia["tipo"] = "objeto"
         if isinstance(e.get("enfasis"), str) and e["enfasis"].strip():
             limpia["enfasis"] = e["enfasis"].strip()[:40]
         if tipo == "cierre":
@@ -169,7 +214,7 @@ def plan_de_respaldo(guion: str) -> dict:
     return {"objetos": {}, "escenas": escenas}
 
 
-def dirigir(guion: str, tema: str, nicho: str, idioma: str = "es", generar=None) -> dict:
+def dirigir(guion: str, tema: str, nicho: str, idioma: str = "es", generar=None, estilo: str = "3d") -> dict:
     if generar is None:
         from app.services import llm  # importación tardía: requiere config.toml
 
@@ -177,7 +222,7 @@ def dirigir(guion: str, tema: str, nicho: str, idioma: str = "es", generar=None)
     ultimo_error = None
     for _ in range(2):
         try:
-            respuesta = generar(armar_prompt(guion, tema, nicho, idioma)) or ""
+            respuesta = generar(armar_prompt(guion, tema, nicho, idioma, estilo)) or ""
             if respuesta.strip().lower().startswith("error:"):
                 raise RuntimeError(respuesta.strip()[6:].strip())
             return validar(_extraer_json(respuesta), guion)

@@ -57,7 +57,7 @@ class Trabajos:
     def ocupado(self) -> bool:
         return bool(self.actual and self.actual["estado"] == "corriendo")
 
-    def iniciar(self, tipo: str, argumentos: list[str], descripcion: str) -> dict:
+    def iniciar(self, tipo: str, argumentos: list[str], descripcion: str, estimado: float = 0) -> dict:
         with self.lock:
             if self.ocupado():
                 raise HTTPException(409, "ocupado")
@@ -72,7 +72,7 @@ class Trabajos:
             self.actual = {
                 "id": secrets.token_hex(4), "tipo": tipo, "descripcion": descripcion,
                 "estado": "corriendo", "inicio": time.time(), "fin": None,
-                "lineas": deque(maxlen=400), "codigo": None,
+                "lineas": deque(maxlen=400), "codigo": None, "estimado": round(estimado),
             }
             threading.Thread(target=self._leer, args=(self.proceso, self.actual),
                              daemon=True).start()
@@ -97,6 +97,7 @@ class Trabajos:
             return None
         datos = {k: v for k, v in self.actual.items() if k != "lineas"}
         datos["lineas"] = list(self.actual["lineas"])[-60:]
+        datos["transcurrido"] = round((self.actual["fin"] or time.time()) - self.actual["inicio"])
         return datos
 
 
@@ -151,6 +152,10 @@ def guardar_preferencias(cambios: dict) -> dict:
 
 
 def es_local(request: Request) -> bool:
+    from tirso.panel.remoto import viene_del_tunel
+
+    if viene_del_tunel(request.headers):  # el túnel entra por 127.0.0.1, pero es alguien de afuera
+        return False
     return (request.client.host if request.client else "") in ("127.0.0.1", "::1", "localhost", "testclient")
 
 
@@ -254,7 +259,8 @@ def perfil_a_dict(perfil: perfiles.Perfil, historial: dict | None = None) -> dic
         "hashtags_fijos": perfil.hashtags_fijos, "firma": perfil.firma,
         "formato": perfil.formato, "transicion": perfil.transicion,
         "duracion_clip": perfil.duracion_clip, "duracion": perfil.duracion,
-        "motor": perfil.motor, "logo": bool(perfil.logo and (perfiles.CARPETA_LOGOS / perfil.logo).is_file()),
+        "motor": perfil.motor, "estilo_visual": perfil.estilo_visual,
+        "voz_proveedor": perfil.voz_proveedor, "voz_elevenlabs": perfil.voz_elevenlabs, "logo": bool(perfil.logo and (perfiles.CARPETA_LOGOS / perfil.logo).is_file()),
         "logo_palabras": perfil.logo_palabras,
         "subtitulos": perfil.subtitulos, "musica": perfil.musica,
         "canciones": canciones,
@@ -286,6 +292,22 @@ def guardar_config(cambios: list[tuple[str, str, object]]) -> None:
         texto = configurar.poner_valor(texto, seccion, clave, valor)
     tomllib.loads(texto)
     configurar.CONFIG.write_text(texto, encoding="utf-8")
+
+
+def estimaciones(canal: str = "", cantidad: int = 0, un_tema: bool = False) -> list[dict]:
+    """Tiempo estimado por video y total para hoy, por canal (según lo medido en esta PC)."""
+    from tirso import tiempos
+
+    lista = [perfiles.buscar_perfil(canal)] if canal else [p for p in perfiles.listar_perfiles() if p.activo]
+    salida = []
+    for perfil in lista:
+        estimado = tiempos.estimar(perfil)
+        n = 1 if un_tema else (cantidad or perfil.videos_por_dia)
+        if perfil.modo_voz == "grabacion":  # solo se escribe el guion; el video sale después con tu voz
+            estimado = {**estimado, "por_video": 90 if perfil.viral else 25, "fuente": "guion"}
+        salida.append({"canal": perfil.id, "nombre": perfil.nombre, "por_video": estimado["por_video"],
+                       "fuente": estimado["fuente"], "videos": n, "total": estimado["por_video"] * n})
+    return salida
 
 
 def estado_estudio() -> dict:
@@ -371,6 +393,9 @@ class PedidoCanal(BaseModel):
     instrucciones_guion: str = ""
     duracion: int = 60
     motor: str = Field("clasico", pattern="^(clasico|estudio)$")
+    estilo_visual: str = Field("2d", pattern="^(2d|3d)$")
+    voz_proveedor: str = Field("edge", pattern="^(edge|elevenlabs)$")
+    voz_elevenlabs: str = ""
     logo_palabras: list[str] = []
     hashtags_fijos: list[str] = []
     firma: str = ""
@@ -399,6 +424,7 @@ class PedidoClaves(BaseModel):
     telegram_token: str | None = None
     proveedor_imagenes: str | None = Field(None, pattern="^(pollinations|cloudflare)$")
     youtube_clave: str | None = None
+    elevenlabs_clave: str | None = None
     cloudflare_cuenta: str | None = None
     cloudflare_token: str | None = None
     pollinations_clave: str | None = None
@@ -426,10 +452,19 @@ def crear_app(pin: str = "") -> FastAPI:
     perfiles.preparar_datos()
     app = FastAPI(title="TirsoGeneraDinero", docs_url=None, redoc_url=None)
 
+    from tirso.panel.remoto import TUNEL, viene_del_tunel
+
     @app.middleware("http")
     async def proteger_con_pin(request: Request, siguiente):
         local = es_local(request)
         libre = request.url.path in ("/pin", "/estilos.css", "/favicon.svg")
+        if viene_del_tunel(request.headers):
+            galleta = request.cookies.get("tirso_remoto", "")
+            if not libre and (not TUNEL.pin or not secrets.compare_digest(galleta, TUNEL.pin)):
+                if request.url.path.startswith("/api/"):
+                    return JSONResponse({"detail": "pin"}, status_code=401)
+                return RedirectResponse("/pin")
+            return await siguiente(request)
         if pin and not local and not libre and request.cookies.get("tirso_pin") != pin:
             if request.url.path.startswith("/api/"):
                 return JSONResponse({"detail": "pin"}, status_code=401)
@@ -443,6 +478,16 @@ def crear_app(pin: str = "") -> FastAPI:
     @app.post("/pin")
     async def validar_pin(request: Request):
         formulario = await request.form()
+        if viene_del_tunel(request.headers):
+            quien = request.headers.get("cf-connecting-ip", "?")
+            if TUNEL.bloqueado(quien):
+                return RedirectResponse("/pin?error=bloqueado", status_code=303)
+            if TUNEL.probar_pin(quien, str(formulario.get("pin", ""))):
+                respuesta = RedirectResponse("/", status_code=303)
+                respuesta.set_cookie("tirso_remoto", TUNEL.pin, httponly=True, secure=True, samesite="strict",
+                                     max_age=60 * 60 * 12)
+                return respuesta
+            return RedirectResponse("/pin?error=1", status_code=303)
         if pin and secrets.compare_digest(str(formulario.get("pin", "")), pin):
             respuesta = RedirectResponse("/", status_code=303)
             respuesta.set_cookie("tirso_pin", pin, httponly=True, samesite="strict",
@@ -495,7 +540,42 @@ def crear_app(pin: str = "") -> FastAPI:
             argumentos += ["--cantidad", str(pedido.cantidad)]
         if pedido.tema:
             argumentos += ["--tema", pedido.tema]
-        return TRABAJOS.iniciar("generar", argumentos, pedido.canal or "todos")
+        total = sum(c["total"] for c in estimaciones(pedido.canal, pedido.cantidad, bool(pedido.tema)))
+        return TRABAJOS.iniciar("generar", argumentos, pedido.canal or "todos", estimado=total)
+
+    @app.get("/api/estimacion")
+    def estimacion(canal: str = ""):
+        lista = estimaciones(canal)
+        return {"canales": lista, "total": sum(c["total"] for c in lista)}
+
+    @app.get("/api/elevenlabs/voces")
+    def voces_elevenlabs():
+        from tirso.estudio import voz as voz_estudio
+
+        clave = leer_config().get("tirso", {}).get("elevenlabs_clave", "")
+        if not clave:
+            return {"ok": False, "voces": [], "mensaje": "sin_clave"}
+        try:
+            return {"ok": True, "voces": voz_estudio.elevenlabs_voces(clave)}
+        except Exception as exc:
+            return {"ok": False, "voces": [], "mensaje": str(exc)}
+
+    @app.get("/api/remoto")
+    def ver_remoto(request: Request):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        return TUNEL.estado(mostrar_pin=True)
+
+    @app.post("/api/remoto")
+    def cambiar_remoto(request: Request, pedido: PedidoCelular):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        if pedido.activo:
+            import atexit
+
+            atexit.register(TUNEL.detener)
+            return TUNEL.iniciar(PUERTO)
+        return TUNEL.detener()
 
     @app.get("/api/ideas")
     def ver_ideas(canal: str = ""):
@@ -799,6 +879,7 @@ def crear_app(pin: str = "") -> FastAPI:
             "cloudflare_token": ocultar(tirso_cfg.get("cloudflare_token", "")),
             "pollinations_clave": ocultar(tirso_cfg.get("pollinations_clave", "")),
             "youtube_clave": ocultar(tirso_cfg.get("youtube_clave", "")),
+            "elevenlabs_clave": ocultar(tirso_cfg.get("elevenlabs_clave", "")),
             "estudio": estado_estudio(),
             "programacion": estado_programacion(),
             "carpeta_salida": str(perfiles.CARPETA_SALIDA),
@@ -824,7 +905,7 @@ def crear_app(pin: str = "") -> FastAPI:
         if pedido.telegram_token is not None:
             cambios.append(("tirso", "telegram_token", pedido.telegram_token.strip()))
         for campo in ("proveedor_imagenes", "cloudflare_cuenta", "cloudflare_token", "pollinations_clave",
-                      "youtube_clave"):
+                      "youtube_clave", "elevenlabs_clave"):
             valor = getattr(pedido, campo)
             if valor is not None:
                 cambios.append(("tirso", campo, valor.strip()))
@@ -856,6 +937,16 @@ def crear_app(pin: str = "") -> FastAPI:
                                  headers={"Authorization": clave}, timeout=20)
                 return {"ok": r.status_code == 200, "mensaje": f"HTTP {r.status_code}"}
             except requests.RequestException as exc:
+                return {"ok": False, "mensaje": str(exc)}
+        if servicio in ("elevenlabs", "elevenlabs_clave"):
+            from tirso.estudio import voz as voz_estudio
+
+            clave = config.get("tirso", {}).get("elevenlabs_clave", "")
+            if not clave:
+                return {"ok": False, "mensaje": "sin_clave"}
+            try:
+                return {"ok": True, "mensaje": f"{len(voz_estudio.elevenlabs_voces(clave))} voces"}
+            except Exception as exc:
                 return {"ok": False, "mensaje": str(exc)}
         if servicio in ("youtube", "youtube_clave"):
             from tirso.viral import fuentes

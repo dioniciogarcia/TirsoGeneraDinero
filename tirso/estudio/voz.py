@@ -106,6 +106,80 @@ def voz_automatica(guion: str, voz: str, velocidad: float, carpeta: Path, idioma
     return destino, alinear(tokens, dichos, oidas)
 
 
+URL_ELEVENLABS = "https://api.elevenlabs.io/v1"
+MODELO_ELEVENLABS = "eleven_multilingual_v2"
+
+
+class ErrorElevenLabs(RuntimeError):
+    pass
+
+
+def elevenlabs_voces(clave: str) -> list[dict]:
+    """Voces de tu cuenta (incluye las que agregaste desde la biblioteca, como «Jaider»)."""
+    import requests
+
+    r = requests.get(f"{URL_ELEVENLABS}/voices", headers={"xi-api-key": clave}, timeout=20)
+    if r.status_code != 200:
+        raise ErrorElevenLabs(f"ElevenLabs respondió {r.status_code}: {r.text[:160]}")
+    voces = []
+    for v in r.json().get("voices", []):
+        etiquetas = v.get("labels") or {}
+        detalle = " · ".join(x for x in (etiquetas.get("accent"), etiquetas.get("gender"), etiquetas.get("age")) if x)
+        voces.append({"id": v.get("voice_id", ""), "nombre": v.get("name", ""), "detalle": detalle,
+                      "muestra": v.get("preview_url", "")})
+    return voces
+
+
+def palabras_de_caracteres(alineacion: dict) -> list[tuple[str, float, float]]:
+    """ElevenLabs da el tiempo de cada letra; aquí se juntan en palabras."""
+    letras = alineacion.get("characters") or []
+    inicios = alineacion.get("character_start_times_seconds") or []
+    finales = alineacion.get("character_end_times_seconds") or []
+    palabras, actual, ini, fin = [], "", None, 0.0
+    for letra, a, b in zip(letras, inicios, finales):
+        if letra.isspace():
+            if actual:
+                palabras.append((actual, ini, fin))
+            actual, ini = "", None
+            continue
+        if ini is None:
+            ini = a
+        actual += letra
+        fin = b
+    if actual:
+        palabras.append((actual, ini or 0.0, fin))
+    return palabras
+
+
+def voz_elevenlabs(guion: str, clave: str, voz_id: str, carpeta: Path, idioma: str = "es",
+                   velocidad: float = 1.0) -> tuple[Path, list[dict]]:
+    import base64
+
+    import requests
+
+    if not clave or not voz_id:
+        raise ErrorElevenLabs("faltan la clave de ElevenLabs o la voz del canal")
+    tokens, dichos = texto_para_voz(guion, idioma)
+    r = requests.post(
+        f"{URL_ELEVENLABS}/text-to-speech/{voz_id}/with-timestamps",
+        params={"output_format": "mp3_44100_128"}, headers={"xi-api-key": clave}, timeout=180,
+        json={"text": " ".join(dichos), "model_id": MODELO_ELEVENLABS,
+              "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.35,
+                                 "use_speaker_boost": True, "speed": max(0.7, min(1.2, velocidad * 1.05))}})
+    if r.status_code != 200:
+        detalle = r.text[:200]
+        if r.status_code == 401:
+            detalle = "la clave no es válida"
+        elif "quota" in r.text.lower() or r.status_code == 429:
+            detalle = "se acabaron los créditos del mes o hay demasiados pedidos"
+        raise ErrorElevenLabs(f"ElevenLabs: {detalle}")
+    datos = r.json()
+    destino = carpeta / "voz.mp3"
+    destino.write_bytes(base64.b64decode(datos["audio_base64"]))
+    oidas = palabras_de_caracteres(datos.get("normalized_alignment") or datos.get("alignment") or {})
+    return destino, alinear(tokens, dichos, oidas)
+
+
 def escuchar(audio: Path, idioma: str = "es", modelo: str = "base") -> list[tuple[str, float, float]]:
     from faster_whisper import WhisperModel
 

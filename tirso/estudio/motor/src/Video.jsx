@@ -4,6 +4,7 @@ import {
   useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import { Cerebro, Moleculas, Termometro, Vapor, Brillo, Chispas } from './Graficos';
+import { Barras, Comparacion, Cortina, Estrellas, FondoPlano, Impacto, Lista, Objeto2D, TINTA } from './Plano';
 
 const FUENTE = 'TirsoFuente';
 const ENTRADA = 10; // fotogramas de transición entre escenas
@@ -86,7 +87,7 @@ const formatear = (n, decimales, idioma) => {
   return texto;
 };
 
-const Numero = ({ valor, prefijo = '', sufijo = '', decimales = 0, y = 0.36, idioma = 'es' }) => {
+const Numero = ({ valor, prefijo = '', sufijo = '', decimales = 0, y = 0.36, idioma = 'es', plano = false }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const entra = spring({ frame: f - 4, fps, config: { damping: 14 } });
@@ -97,8 +98,8 @@ const Numero = ({ valor, prefijo = '', sufijo = '', decimales = 0, y = 0.36, idi
     <div style={{ position: 'absolute', top: height * y, width, display: 'flex', justifyContent: 'center', transform: `translateX(${sacudida}px)` }}>
       <div style={{
         transform: `scale(${0.7 + 0.3 * entra})`, opacity: entra, padding: '10px 34px 16px', borderRadius: 26,
-        background: 'rgba(18,12,8,0.78)', border: '1.5px solid rgba(255,255,255,0.12)',
-        boxShadow: '0 20px 50px rgba(0,0,0,0.45)', color: '#ffe7c7', fontFamily: FUENTE, fontWeight: 700,
+        background: plano ? '#fff' : 'rgba(18,12,8,0.78)', border: plano ? `7px solid ${TINTA}` : '1.5px solid rgba(255,255,255,0.12)',
+        boxShadow: plano ? `10px 12px 0 ${TINTA}` : '0 20px 50px rgba(0,0,0,0.45)', color: plano ? TINTA : '#ffe7c7', fontFamily: FUENTE, fontWeight: 700,
         display: 'flex', alignItems: 'baseline', gap: 12, whiteSpace: 'nowrap',
       }}>
         <span style={{ fontSize: 128, letterSpacing: -2 }}>{prefijo}{formatear(valor * avance, decimales, idioma)}</span>
@@ -123,7 +124,7 @@ const Capa = ({ src, x = 0.5, y = 0.42, tam = 0.35, retraso = 0 }) => {
 };
 
 // Etiqueta con el nombre de un concepto ("Reacción de Maillard").
-const Etiqueta = ({ texto, y = 0.33, retraso = 0 }) => {
+const Etiqueta = ({ texto, y = 0.33, retraso = 0, plano = false }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const entra = spring({ frame: f - retraso, fps, config: { damping: 13 } });
@@ -131,9 +132,9 @@ const Etiqueta = ({ texto, y = 0.33, retraso = 0 }) => {
     <div style={{ position: 'absolute', top: height * y, width, display: 'flex', justifyContent: 'center' }}>
       <div style={{
         transform: `translateY(${(1 - entra) * 30}px) rotate(${(1 - entra) * -4}deg)`, opacity: entra,
-        padding: '12px 30px', borderRadius: 16, background: 'rgba(40,28,14,0.88)', color: '#ffd38a',
-        border: '2px solid rgba(255,200,120,0.55)', fontFamily: FUENTE, fontWeight: 700, fontSize: 54,
-        boxShadow: '0 12px 30px rgba(0,0,0,0.4)', whiteSpace: 'nowrap',
+        padding: '12px 30px', borderRadius: 16, background: plano ? '#ffe14d' : 'rgba(40,28,14,0.88)', color: plano ? TINTA : '#ffd38a',
+        border: plano ? `6px solid ${TINTA}` : '2px solid rgba(255,200,120,0.55)', fontFamily: FUENTE, fontWeight: 700, fontSize: 54,
+        boxShadow: plano ? `8px 9px 0 ${TINTA}` : '0 12px 30px rgba(0,0,0,0.4)', whiteSpace: 'nowrap',
       }}>{texto}</div>
     </div>
   );
@@ -221,25 +222,36 @@ const Escena = ({ e, plan, indice }) => {
   const flash = indice === 0 ? interpolate(f, [0, 5], [0.85, 0], { extrapolateRight: 'clamp' }) : 0;
   const conNumero = e.numero && e.numero.valor !== undefined;
   const yObjeto = conNumero || e.etiqueta ? 0.62 : 0.58;
+  const plano = plan.estilo === '2d';
+  const especial = ['comparacion', 'lista', 'barras', 'impacto'].includes(e.tipo);
   return (
-    <AbsoluteFill style={{ opacity: indice === 0 ? 1 : entra, transform: `scale(${zoom * golpe})` }}>
-      <Fondo paleta={e.fondo} semilla={indice + 1} />
+    <AbsoluteFill style={{ opacity: indice === 0 || plano ? 1 : entra, transform: `scale(${zoom * golpe})` }}>
+      {plano ? <FondoPlano paleta={e.fondo} semilla={indice + 1} /> : <Fondo paleta={e.fondo} semilla={indice + 1} />}
       {e.efecto === 'brillo' ? <Brillo y={yObjeto} /> : null}
-      {e.grafico === 'cerebro' ? <Cerebro resaltar={e.resaltar} duracion={duracion} /> : null}
+      {e.grafico === 'cerebro' && !especial ? <Cerebro resaltar={e.resaltar} duracion={duracion} plano={plano} /> : null}
       {e.grafico === 'termometro' ? <Termometro valor={e.numero ? e.numero.valor : 100} maximo={e.maximo || 250} /> : null}
-      {e.objeto && e.tipo !== 'iconos' ? (
+      {e.objeto && e.tipo !== 'iconos' && !especial ? (plano ? (
+        <Objeto2D src={e.objeto} variante={e.variante} accion={e.accion || 'rebote'} duracion={duracion}
+          tam={e.grafico === 'termometro' ? 0.5 : (e.tam || 0.66)} x={e.grafico === 'termometro' ? 0.62 : 0.5} y={yObjeto} />
+      ) : (
         <Objeto src={e.objeto} variante={e.variante} camara={e.camara} duracion={duracion}
           tam={e.grafico === 'termometro' ? 0.5 : (e.tam || 0.7)} x={e.grafico === 'termometro' ? 0.62 : 0.5} y={yObjeto} />
-      ) : null}
+      )) : null}
+      {e.tipo === 'comparacion' ? <Comparacion izquierda={e.izquierda} derecha={e.derecha} etiquetas={e.etiquetas || []} /> : null}
+      {e.tipo === 'lista' ? <Lista items={e.items || []} inicio={inicioEscena} /> : null}
+      {e.tipo === 'barras' ? <Barras datos={e.datos || []} sufijo={e.sufijo || ''} idioma={plan.idioma} /> : null}
+      {e.tipo === 'impacto' ? <Impacto texto={e.texto} /> : null}
+      {plano && (e.efecto === 'estrellas' || e.efecto === 'chispas') && !especial ? <Estrellas y={yObjeto} /> : null}
       {e.capa && e.capa.objeto ? <Capa src={e.capa.objeto} x={e.capa.x || 0.5} y={e.capa.y || yObjeto - 0.06} tam={e.capa.tam || 0.34}
         retraso={seg(e.capa.en !== undefined ? e.capa.en - (indice === 0 ? e.ini : e.ini - ENTRADA / fps) : 0.4, fps)} /> : null}
       {e.tipo === 'iconos' ? <Iconos items={(e.iconos || []).map((it) => ({ ...it, en: it.en - e.ini }))} /> : null}
       {e.efecto === 'vapor' ? <Vapor y={yObjeto} /> : null}
       {e.efecto === 'moleculas' || e.grafico === 'moleculas' ? <Moleculas y={yObjeto} /> : null}
-      {e.efecto === 'chispas' ? <Chispas /> : null}
+      {e.efecto === 'chispas' && !plano ? <Chispas /> : null}
       {e.variante === 'recuerdo' ? <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 55%, rgba(255,210,150,0) 40%, rgba(70,40,10,0.55) 100%)' }} /> : null}
-      {conNumero ? <Numero {...e.numero} idioma={plan.idioma} y={e.grafico === 'termometro' ? 0.3 : 0.36} /> : null}
-      {e.etiqueta ? <Etiqueta texto={e.etiqueta} retraso={seg(e.etiqueta_en ? e.etiqueta_en - e.ini : 0.2, fps)} y={conNumero ? 0.47 : 0.36} /> : null}
+      {conNumero && !especial ? <Numero {...e.numero} idioma={plan.idioma} plano={plano} y={e.grafico === 'termometro' ? 0.3 : 0.36} /> : null}
+      {e.etiqueta && !especial ? <Etiqueta texto={e.etiqueta} plano={plano} retraso={seg(e.etiqueta_en ? e.etiqueta_en - inicioEscena : 0.2, fps)} y={conNumero ? 0.47 : 0.36} /> : null}
+      {plano && indice > 0 ? <Cortina /> : null}
       {e.tipo === 'texto' ? <TextoGrande texto={e.texto} /> : null}
       {flash > 0 ? <AbsoluteFill style={{ background: '#fff', opacity: flash }} /> : null}
       {e.tipo === 'cierre' ? <Cierre logo={plan.logo && plan.logo.archivo} texto={e.texto || 'Sígueme'} subtitulo={e.subtitulo} credito={plan.credito} /> : null}
@@ -275,7 +287,7 @@ const armarBloques = (palabras, maxLinea = 21) => {
   return bloques;
 };
 
-const Subtitulos = ({ palabras, y = 0.165 }) => {
+const Subtitulos = ({ palabras, y = 0.165, plano = false }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const t = f / fps;
@@ -297,13 +309,18 @@ const Subtitulos = ({ palabras, y = 0.165 }) => {
             const dicha = k <= actual;
             const suena = k === actual && t <= p.fin + 0.35;
             return (
-              <span key={k} style={{
+              <span key={k} style={plano ? {
+                position: 'relative', fontFamily: FUENTE, fontSize: 74, lineHeight: 1.2, fontWeight: 700, padding: '0 10px', borderRadius: 14,
+                color: suena ? TINTA : '#ffffff', background: suena ? '#ffe14d' : 'transparent',
+                WebkitTextStroke: suena ? '0' : `7px ${TINTA}`, paintOrder: 'stroke', opacity: dicha ? 1 : 0.85,
+                transform: suena ? 'scale(1.08) rotate(-2deg)' : 'none', display: 'inline-block',
+              } : {
                 position: 'relative', fontFamily: FUENTE, fontSize: 70, lineHeight: 1.18,
                 fontWeight: dicha ? 700 : 500, color: dicha ? '#ffffff' : 'rgba(255,255,255,0.55)',
                 textShadow: '0 3px 14px rgba(0,0,0,0.65)', padding: '0 6px',
               }}>
                 {p.texto}
-                {suena ? (
+                {suena && !plano ? (
                   <span style={{ position: 'absolute', inset: '2px -4px', border: '3px solid #5b8cff', borderRadius: 4 }}>
                     {[[-7, -7], [-7, 'r'], ['b', -7], ['b', 'r']].map(([a, c], z) => (
                       <span key={z} style={{
@@ -364,7 +381,7 @@ export const Video = ({ plan }) => {
       <Sequence from={0} durationInFrames={ultima && ultima.tipo === 'cierre' ? Math.max(1, seg(ultima.ini, fps) - ENTRADA) : durationInFrames}>
         <Marca logo={plan.logo} />
       </Sequence>
-      <Subtitulos palabras={plan.palabras || []} />
+      <Subtitulos palabras={plan.palabras || []} plano={plan.estilo === '2d'} />
       <Progreso />
       {plan.audio && plan.audio.voz ? <Audio src={staticFile(plan.audio.voz)} /> : null}
       {plan.audio && plan.audio.musica ? (

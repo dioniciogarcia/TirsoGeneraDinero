@@ -156,6 +156,17 @@ minuto de video. La primera vez descarga un modelo de 179 MB para recortar las i
 - Cada guion pasa por: investigación → 10 ganchos → guion → editor IA → verificación de datos → 5 títulos.
   Revisa siempre el resumen de datos en **PARA_SUBIR.txt** antes de publicar.
 
+## 3e. Acceso desde cualquier lugar, tiempos y ElevenLabs
+
+- **Desde fuera de casa:** en **Ajustes → Acceso desde cualquier lugar**, enciende el interruptor. Aparece un
+  enlace https://….trycloudflare.com y un PIN de 8 dígitos. Ábrelo en el celular. La PC debe quedar encendida
+  con el programa abierto. Apágalo cuando no lo uses (el enlace cambia cada vez).
+- **Tiempo estimado:** Inicio y cada canal muestran cuánto tardará. Tras 2 videos, el cálculo usa lo que tarda tu PC.
+- **ElevenLabs:** crea una cuenta en elevenlabs.io, copia tu API key (Settings → API Keys) y pégala en **Ajustes**.
+  En la biblioteca de voces, pulsa *Add to My Voices* en la que te guste (por ejemplo «Jaider»). Luego, en el canal,
+  elige **ElevenLabs** y la voz. Ojo: el plan gratis (unos 10 minutos al mes) no permite uso comercial; para
+  canales monetizados hace falta un plan de pago.
+
 ## 4. Reglas para no perder la monetización
 
 - YouTube no monetiza contenido "inauténtico": videos repetitivos o hechos con plantilla y poca variación. Por eso cada canal tiene su propio nicho, voz, estilo de subtítulos y música, y conviene **revisar cada video antes de subirlo**.

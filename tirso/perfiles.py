@@ -72,6 +72,8 @@ class Perfil:
     modo_voz: str = "tts"
     voz: str = "es-BO-MarceloNeural-Male"
     velocidad_voz: float = 1.0
+    voz_proveedor: str = "edge"
+    voz_elevenlabs: str = ""
     instrucciones_guion: str = ""
     parrafos: int = 1
     hashtags_fijos: list[str] = field(default_factory=list)
@@ -83,6 +85,7 @@ class Perfil:
     duracion: int = 60
     viral: bool = True
     motor: str = "clasico"
+    estilo_visual: str = "2d"
     logo: str = ""
     logo_palabras: list[str] = field(default_factory=list)
     subtitulos: dict = field(default_factory=dict)
@@ -148,6 +151,8 @@ def cargar_perfil(archivo: Path) -> Perfil:
         modo_voz=str(voz.get("modo", "tts")),
         voz=str(voz.get("nombre", "es-BO-MarceloNeural-Male")),
         velocidad_voz=float(voz.get("velocidad", 1.0)),
+        voz_proveedor=str(voz.get("proveedor", "edge")),
+        voz_elevenlabs=str(voz.get("elevenlabs", "")),
         instrucciones_guion=str(guion.get("instrucciones", "")),
         parrafos=int(guion.get("parrafos", 1)),
         viral=bool(guion.get("viral", True)),
@@ -159,6 +164,7 @@ def cargar_perfil(archivo: Path) -> Perfil:
         duracion_clip=int(video.get("duracion_clip", 3)),
         duracion=int(video.get("duracion", 60)),
         motor=str(video.get("motor", "clasico")),
+        estilo_visual=str(video.get("estilo", "2d")),
         logo=str(datos.get("marca", {}).get("logo", "")),
         logo_palabras=[str(p) for p in datos.get("marca", {}).get("palabras", [])],
         subtitulos=dict(datos.get("subtitulos", {})),
@@ -174,7 +180,9 @@ def cargar_perfil(archivo: Path) -> Perfil:
     _exigir(1 <= perfil.parrafos <= 10, archivo, "parrafos debe estar entre 1 y 10")
     from tirso.guiones import DURACIONES
 
+    _exigir(perfil.voz_proveedor in ("edge", "elevenlabs"), archivo, "voz.proveedor debe ser edge o elevenlabs")
     _exigir(perfil.motor in MOTORES, archivo, f"video.motor debe ser uno de {MOTORES}")
+    _exigir(perfil.estilo_visual in ("2d", "3d"), archivo, "video.estilo debe ser 2d o 3d")
     _exigir(perfil.duracion in DURACIONES, archivo,
             f"video.duracion debe ser uno de {DURACIONES} (segundos)")
     _exigir(0.5 <= perfil.velocidad_voz <= 2.0, archivo,
@@ -243,10 +251,11 @@ def perfil_a_toml(perfil: Perfil) -> str:
             "nombre": perfil.nombre, "nicho": perfil.nicho, "idioma": perfil.idioma,
             "activo": perfil.activo, "videos_por_dia": perfil.videos_por_dia,
         },
-        "voz": {"modo": perfil.modo_voz, "nombre": perfil.voz,
+        "voz": {"modo": perfil.modo_voz, "proveedor": perfil.voz_proveedor, "elevenlabs": perfil.voz_elevenlabs,
+                "nombre": perfil.voz,
                 "velocidad": perfil.velocidad_voz},
         "guion": {"viral": perfil.viral, "parrafos": perfil.parrafos, "instrucciones": perfil.instrucciones_guion},
-        "video": {"motor": perfil.motor, "duracion": perfil.duracion, "fuente": perfil.fuente_videos, "formato": perfil.formato,
+        "video": {"motor": perfil.motor, "estilo": perfil.estilo_visual, "duracion": perfil.duracion, "fuente": perfil.fuente_videos, "formato": perfil.formato,
                   "duracion_clip": perfil.duracion_clip, "transicion": perfil.transicion},
         "subtitulos": dict(perfil.subtitulos),
         "musica": dict(perfil.musica),

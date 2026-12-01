@@ -119,6 +119,19 @@ jobs:
           if (-not $r.instalado) { throw "no detecto la instalacion" }
           $estado = Invoke-RestMethod "http://127.0.0.1:8600/api/estado"
           Write-Output "Canales: $($estado.canales.Count)"
+          # Túnel real: el panel debe pedir PIN a quien entra desde internet.
+          $remoto = Invoke-RestMethod -Method Post "http://127.0.0.1:8600/api/remoto" -ContentType "application/json" -Body '{"activo": true}'
+          Write-Output "Tunel: $($remoto.url) (activo=$($remoto.activo))"
+          if ($remoto.url) {
+            $codigo = 0
+            for ($i = 0; $i -lt 20 -and $codigo -ne 401; $i++) {
+              Start-Sleep -Seconds 3
+              try { Invoke-WebRequest "$($remoto.url)/api/estado" -UseBasicParsing | Out-Null; $codigo = 200 } catch { $codigo = [int]$_.Exception.Response.StatusCode }
+            }
+            if ($codigo -eq 200) { throw "el tunel dejo entrar sin PIN" }
+            Write-Output "Tunel pide PIN: $codigo"
+          } else { Write-Warning "No se pudo abrir el tunel de prueba: $($remoto.error)" }
+          Invoke-RestMethod -Method Post "http://127.0.0.1:8600/api/remoto" -ContentType "application/json" -Body '{"activo": false}' | Out-Null
           Stop-Process -Id $proceso.Id -Force
           # Render real sin internet: clip local + audio local, sin subtitulos.
           & "$base\tools\ffmpeg.exe" -loglevel error -y -f lavfi -i testsrc=size=1080x1920:rate=30 -t 4 "$env:RUNNER_TEMP\clip.mp4"
