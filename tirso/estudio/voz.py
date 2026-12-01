@@ -157,8 +157,13 @@ def voz_elevenlabs(guion: str, clave: str, voz_id: str, carpeta: Path, idioma: s
 
     import requests
 
-    if not clave or not voz_id:
-        raise ErrorElevenLabs("faltan la clave de ElevenLabs o la voz del canal")
+    if not clave:
+        raise ErrorElevenLabs("falta la clave de ElevenLabs (Ajustes)")
+    if not voz_id:  # canal sin voz elegida: la primera de «My Voices»
+        voces = elevenlabs_voces(clave)
+        if not voces:
+            raise ErrorElevenLabs("tu cuenta de ElevenLabs no tiene voces en «My Voices»")
+        voz_id = voces[0]["id"]
     tokens, dichos = texto_para_voz(guion, idioma)
     r = requests.post(
         f"{URL_ELEVENLABS}/text-to-speech/{voz_id}/with-timestamps",

@@ -1,5 +1,11 @@
 # Novedades / What's new
 
+## 1.7.1
+- **El botón verde lo hace todo:** si un canal está en «grabar mi voz», Inicio te ofrece pasarlo a voz IA (ElevenLabs si pusiste la clave) con un clic. Los guiones que ya esperaban tu grabación se pueden terminar con voz IA («Terminar con voz IA»). Si el canal no tiene una voz de ElevenLabs elegida, se usa la primera de «My Voices».
+- **Más simple, con ElevenLabs al centro:** cada canal muestra primero «Voz del narrador (ElevenLabs)» con un botón ▶ Escuchar; grabar tu voz y la voz gratis quedan en «Otras opciones de voz». Los canales nuevos nacen con ElevenLabs. En Ajustes, ElevenLabs va primero y lo opcional (clips de stock, ilustraciones, YouTube) queda dentro de «Avanzado». Si falta la clave, Inicio te lo avisa.
+- **Botón «Generar 1 video de prueba»** en Inicio (con selector de canal si tienes varios activos). «Generar ahora para este canal» en Canales también hace 1 solo video.
+- **Arreglado:** con el plan gratis de Groq, «Rate limit reached… try again in 1.4s» hacía saltar la verificación de datos; ahora espera lo que pide Groq y lo intenta de nuevo.
+
 ## 1.7.0
 - **Motor Claude (nuevo):** tu suscripción de Claude (Pro o Max) dibuja cada video a la medida, con la calidad de los ejemplos que hicimos (procesador, sal, galletas, parodia): un mundo continuo donde la cámara viaja, personajes con cara, un "hilo" que conecta la historia (medidor, carrera, contador), todo sincronizado con cada palabra de la voz y unos 50 efectos de sonido. Se elige por canal en Canales → Estilo del video → **Claude**.
 - **Claude se revisa solo:** después de dibujar, el programa compila el video y le manda hojas con fotogramas; Claude corrige lo que se vea mal (texto encimado, escenas vacías, cosas fuera de pantalla). De 0 a 3 rondas (2 por defecto).

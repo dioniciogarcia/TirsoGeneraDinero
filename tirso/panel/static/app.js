@@ -21,8 +21,10 @@ const TEXTOS = {
     idioma: 'Idioma', tema: 'Tema', claro: 'Claro', oscuro: 'Oscuro',
     pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
     hola: 'Hola', hoy_titulo: 'Videos de hoy',
-    hoy_texto: 'Se escriben los guiones de tus canales activos. Tú solo grabas tu voz y subes los videos desde el celular.',
-    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes',
+    hoy_texto: 'Se hace todo solo para tus canales activos: guion, voz de ElevenLabs y video. Tú solo los subes desde el celular.',
+    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes', uno_boton: 'Generar 1 video de prueba', uno_canal: 'Canal para el video de prueba', voz_principal: 'Voz del narrador (ElevenLabs)', voz_escuchar: '▶ Escuchar', voz_otras: 'Otras opciones de voz (grabar tu voz o voz gratis)', voz_usa_otra: 'Este canal usa {v}.', voz_usar_eleven: 'Usar ElevenLabs', voz_edge_n: 'la voz gratis de Microsoft', voz_mia_n: 'tu voz grabada',
+    eleven_falta_t: 'Conecta ElevenLabs para voces naturales', eleven_falta_p: 'Pega tu clave en Ajustes y todos los canales usarán tus voces de «My Voices».', avanzado: 'Avanzado (opcional)', avanzado_p: 'Clips de stock, ilustraciones del motor Estudio y estadísticas de YouTube.', vozia_t: 'Estos canales esperan que grabes tu voz: {c}', vozia_p: 'Pásalos a voz IA y el botón verde hará todo solo: guion, voz de ElevenLabs y video.', vozia_boton: 'Usar voz IA en todos', vozia_listo: 'Listo: {c} ahora usan voz IA', vozia_eleven: ' (ElevenLabs)',
+    completar_ia_t: 'Tienes {n} guion(es) esperando tu voz', completar_ia_p: 'Termínalos ahora con voz IA: se hacen los videos sin grabar nada.', completar_ia_boton: 'Terminar con voz IA',
     sin_canales_activos: 'No hay canales activos. Activa uno en Canales.',
     paso1: 'Generados hoy', paso1_p: 'Guiones o videos creados hoy',
     paso2: 'Grabar tu voz', paso2_p: 'Esperan tu grabación',
@@ -125,8 +127,10 @@ const TEXTOS = {
     idioma: 'Language', tema: 'Theme', claro: 'Light', oscuro: 'Dark',
     pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
     hola: 'Hi', hoy_titulo: "Today's videos",
-    hoy_texto: 'Scripts are written for your active channels. You just record your voice and upload the videos from your phone.',
-    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings',
+    hoy_texto: 'Everything is done for your active channels: script, ElevenLabs voice and video. You just upload them from your phone.',
+    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings', uno_boton: 'Generate 1 test video', uno_canal: 'Channel for the test video', voz_principal: 'Narrator voice (ElevenLabs)', voz_escuchar: '▶ Listen', voz_otras: 'Other voice options (record your voice or free voice)', voz_usa_otra: 'This channel uses {v}.', voz_usar_eleven: 'Use ElevenLabs', voz_edge_n: 'the free Microsoft voice', voz_mia_n: 'your recorded voice',
+    eleven_falta_t: 'Connect ElevenLabs for natural voices', eleven_falta_p: 'Paste your key in Settings and every channel will use your “My Voices”.', avanzado: 'Advanced (optional)', avanzado_p: 'Stock clips, Studio engine illustrations and YouTube stats.', vozia_t: 'These channels wait for you to record your voice: {c}', vozia_p: 'Switch them to AI voice and the green button does everything: script, ElevenLabs voice and video.', vozia_boton: 'Use AI voice on all', vozia_listo: 'Done: {c} now use AI voice', vozia_eleven: ' (ElevenLabs)',
+    completar_ia_t: 'You have {n} script(s) waiting for your voice', completar_ia_p: 'Finish them now with AI voice: the videos are made without recording anything.', completar_ia_boton: 'Finish with AI voice',
     sin_canales_activos: 'No active channels. Turn one on in Channels.',
     paso1: 'Created today', paso1_p: 'Scripts or videos made today',
     paso2: 'Record your voice', paso2_p: 'Waiting for your recording',
@@ -391,6 +395,7 @@ function textoEstimacion(est) {
 function paginaInicio() {
   const est = S.estado, c = est.contadores;
   const activos = est.canales.filter((x) => x.activo);
+  const grabando = activos.filter((x) => x.modo_voz === 'grabacion');
   const corriendo = est.trabajo && est.trabajo.estado === 'corriendo';
   let fecha = new Date().toLocaleDateString(S.idioma === 'es' ? 'es-BO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   fecha = fecha.charAt(0).toUpperCase() + fecha.slice(1);
@@ -398,9 +403,17 @@ function paginaInicio() {
   let accion;
   if (!est.listo_para_generar) accion = '<div class="col" style="align-items:flex-start"><span class="chip naranja">' + t('faltan_claves') + '</span><a class="btn primario grande" href="#ajustes">' + t('ir_ajustes') + '</a></div>';
   else if (!activos.length) accion = '<a class="btn primario grande" href="#canales">' + t('sin_canales_activos') + '</a>';
-  else accion = '<div class="col" style="align-items:flex-start"><button class="btn primario grande" data-accion="generar-hoy"' + (corriendo ? ' disabled' : '') + '>' + icono('play') + t('hoy_boton') + '</button>' + textoEstimacion(S.estimacion) + '</div>';
+  else accion = '<div class="col" style="align-items:flex-start"><button class="btn primario grande" data-accion="generar-hoy"' + (corriendo ? ' disabled' : '') + '>' + icono('play') + t('hoy_boton') + '</button>' + textoEstimacion(S.estimacion) +
+    '<div class="fila" style="gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      (activos.length > 1 ? '<select id="uno-canal" aria-label="' + t('uno_canal') + '" style="width:auto">' + activos.map((x) => '<option value="' + e(x.id) + '">' + e(x.nombre) + '</option>').join('') + '</select>' : '') +
+      '<button class="btn" data-accion="generar-uno" data-canal="' + e(activos[0].id) + '"' + (corriendo ? ' disabled' : '') + '>' + icono('play', 16) + t('uno_boton') + '</button></div></div>';
   return '<div class="encabezado"><div><div class="subtitulo">' + e(fecha) + '</div><h1>' + t('hola') + '</h1></div></div>' +
     '<section class="tarjeta hero"><div class="texto"><h2>' + t('hoy_titulo') + '</h2><p>' + t('hoy_texto') + '</p></div>' + accion + '</section>' +
+    (est.elevenlabs === false ? '<section class="tarjeta fila entre" style="border-color:#e8833a"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + t('eleven_falta_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('eleven_falta_p') + '</p></div><a class="btn primario" href="#ajustes">' + t('ir_ajustes') + '</a></section>' : '') +
+    (grabando.length ? '<section class="tarjeta fila entre" style="border-color:#e8833a"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + e(t('vozia_t', { c: grabando.map((x) => x.nombre).join(', ') })) + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('vozia_p') + '</p></div>' +
+      '<button class="btn primario" data-accion="voz-ia-todos"' + (corriendo ? ' disabled' : '') + '>' + t('vozia_boton') + '</button></section>' : '') +
+    (c.grabar ? '<section class="tarjeta fila entre"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + e(t('completar_ia_t', { n: c.grabar })) + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('completar_ia_p') + '</p></div>' +
+      '<button class="btn" data-accion="completar-ia"' + (corriendo ? ' disabled' : '') + '>' + t('completar_ia_boton') + '</button></section>' : '') +
     '<section class="rejilla r4 pasos">' +
       paso(1, '', c.hoy, t('paso1'), t('paso1_p'), 'inicio') +
       paso(2, c.grabar ? 'naranja' : '', c.grabar, t('paso2'), t('paso2_p'), 'grabar') +
@@ -494,12 +507,49 @@ const COLORES_SUB = ['#FFFFFF', '#FFD54A', '#7CF7FF', '#FF8FC7', '#3DDC84'];
 const VOCES = ['es-BO-MarceloNeural-Male', 'es-BO-SofiaNeural-Female', 'es-MX-JorgeNeural-Male', 'es-MX-DaliaNeural-Female', 'es-US-AlonsoNeural-Male', 'es-US-PalomaNeural-Female', 'es-ES-AlvaroNeural-Male', 'es-ES-ElviraNeural-Female', 'es-AR-TomasNeural-Male', 'es-CO-SalomeNeural-Female', 'en-US-GuyNeural-Male', 'en-US-JennyNeural-Female'];
 const POSICIONES = { top: '12%', center: '45%', two_thirds_bottom: '62%', bottom: '78%' };
 
+function seccionVoz(c, opcionesVoz) {
+  const eleven = c.modo_voz === 'tts' && c.voz_proveedor === 'elevenlabs';
+  const voces = S.vocesEleven || [];
+  const velocidad = '<div class="campo"><label for="c-vel2">' + t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)</label><input type="range" id="c-vel2" min="0.8" max="1.4" step="0.05" data-campo="velocidad_voz" value="' + c.velocidad_voz + '"></div>';
+  let principal;
+  if (!S.hayEleven) {
+    principal = '<div class="tarjeta col" style="gap:6px;border-color:#e8833a"><strong>' + t('eleven_falta_t') + '</strong><span class="subtitulo">' + t('eleven_falta_p') + '</span><a class="btn chico" href="#ajustes" style="align-self:flex-start">' + t('ir_ajustes') + '</a></div>';
+  } else if (!eleven) {
+    const actual = c.modo_voz === 'grabacion' ? t('voz_mia_n') : t('voz_edge_n');
+    principal = '<div class="fila" style="gap:10px;flex-wrap:wrap"><span class="subtitulo">' + e(t('voz_usa_otra', { v: actual })) + '</span><button class="btn primario chico" data-accion="usar-eleven">' + t('voz_usar_eleven') + '</button></div>';
+  } else if (!voces.length) {
+    principal = '<div class="subtitulo" style="font-size:13px">' + t('eleven_sin') + '</div>';
+  } else {
+    const elegida = voces.find((v) => v.id === c.voz_elevenlabs) || voces[0];
+    principal = '<div class="rejilla r2"><div class="campo"><label for="c-eleven">' + t('eleven_voz') + '</label><div class="fila" style="gap:8px;flex-wrap:nowrap">' +
+      '<select id="c-eleven" data-campo="voz_elevenlabs" style="flex:1 1 auto">' +
+      voces.map((v) => '<option value="' + e(v.id) + '"' + (v.id === elegida.id ? ' selected' : '') + '>' + e(v.nombre + (v.detalle ? ' · ' + v.detalle : '')) + '</option>').join('') + '</select>' +
+      (elegida.muestra ? '<button class="btn chico" type="button" data-accion="escuchar-voz" data-url="' + e(elegida.muestra) + '">' + t('voz_escuchar') + '</button>' : '') + '</div></div>' + velocidad + '</div>';
+  }
+  return '<div class="campo"><span class="etiqueta">' + t('voz_principal') + '</span>' + principal + '</div>' +
+    '<details class="campo"' + (eleven || !S.hayEleven ? '' : ' open') + '><summary class="subtitulo" style="cursor:pointer">' + t('voz_otras') + '</summary><div class="col" style="gap:12px;margin-top:10px">' +
+      '<div class="campo"><span class="etiqueta">' + t('voz') + '</span><div class="rejilla r2">' +
+      '<button class="opcion" data-accion="modo-voz" data-valor="grabacion" aria-pressed="' + (c.modo_voz === 'grabacion') + '"><div class="t">' + t('voz_grabada') + '</div><div class="d">' + t('voz_grabada_p') + '</div></button>' +
+      '<button class="opcion" data-accion="modo-voz" data-valor="tts" aria-pressed="' + (c.modo_voz === 'tts') + '"><div class="t">' + t('voz_auto') + '</div><div class="d">' + t('voz_auto_p') + '</div></button></div></div>' +
+    (c.modo_voz === 'tts' ? '<div class="campo"><span class="etiqueta">' + t('prov_voz') + '</span><div class="segmentado">' +
+      '<button data-accion="proveedor-voz" data-valor="edge" aria-pressed="' + (c.voz_proveedor !== 'elevenlabs') + '">' + t('prov_edge') + '</button>' +
+      '<button data-accion="proveedor-voz" data-valor="elevenlabs" aria-pressed="' + (c.voz_proveedor === 'elevenlabs') + '">' + t('prov_eleven') + '</button></div></div>' : '') +
+    (c.modo_voz === 'tts' && !(c.voz_proveedor === 'elevenlabs' && S.hayEleven) ? '<div class="rejilla r2"><div class="campo">' + (c.voz_proveedor === 'elevenlabs'
+      ? ((S.vocesEleven && S.vocesEleven.length) ? '<label for="c-eleven">' + t('eleven_voz') + '</label><select id="c-eleven" data-campo="voz_elevenlabs"><option value="">—</option>' +
+          S.vocesEleven.map((v) => '<option value="' + e(v.id) + '"' + (v.id === c.voz_elevenlabs ? ' selected' : '') + '>' + e(v.nombre + (v.detalle ? ' · ' + v.detalle : '')) + '</option>').join('') + '</select>'
+        : '<div class="subtitulo" style="font-size:13px">' + t('eleven_sin') + ' <a href="#ajustes">' + t('ir_ajustes') + '</a></div>')
+      : '<label for="c-voz">' + t('voz_elegir') + '</label><select id="c-voz" data-campo="voz">' + opcionesVoz + '</select>') + '</div>' +
+      '<div class="campo"><label for="c-vel">' + t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)</label><input type="range" id="c-vel" min="0.8" max="1.4" step="0.05" data-campo="velocidad_voz" value="' + c.velocidad_voz + '"></div></div>' : '') +
+    '</div></details>';
+}
+
 async function paginaCanales() {
   const lista = await api('/api/canales');
   lista.sort((a, b) => (b.activo - a.activo));
   const elegido = (S.canales.edicion && S.canales.edicion.id) || S.canales.sel || (lista[0] && lista[0].id);
   try { if (elegido) { const est = await api('/api/estimacion?canal=' + encodeURIComponent(elegido)); S.estimacionCanal = est.canales[0]; } } catch (err) { S.estimacionCanal = null; }
-  if (!S.vocesEleven && lista.some((x) => x.voz_proveedor === 'elevenlabs')) { try { S.vocesEleven = (await api('/api/elevenlabs/voces')).voces; } catch (err) { S.vocesEleven = []; } }
+  try { if (S.hayEleven === undefined) S.hayEleven = !!(await api('/api/ajustes')).elevenlabs_clave; } catch (err) { S.hayEleven = false; }
+  if (!S.vocesEleven && S.hayEleven) { try { S.vocesEleven = (await api('/api/elevenlabs/voces')).voces; } catch (err) { S.vocesEleven = []; } }
   S.canales.lista = lista;
   const encabezado = '<div class="encabezado"><div><h1>' + t('canales_titulo') + '</h1><p>' + t('canales_sub') + '</p></div><button class="btn contorno" data-accion="nuevo-canal">' + t('nuevo_canal') + '</button></div>';
   if (!lista.length) return encabezado;
@@ -549,18 +599,7 @@ async function paginaCanales() {
         (c.logo ? '<button class="btn chico" data-accion="quitar-logo">' + t('logo_quitar') + '</button>' : '') + '</div>' +
         '<div class="d" style="font-size:13px;opacity:.75;margin-top:4px">' + t('logo_p') + '</div>' +
         (c.logo ? '<input type="text" data-campo="logo_palabras" style="margin-top:8px" placeholder="' + t('logo_palabras') + '" aria-label="' + t('logo_palabras') + '" value="' + e((c.logo_palabras || []).join(', ')) + '">' : '') + '</div>' +
-      '<div class="campo"><span class="etiqueta">' + t('voz') + '</span><div class="rejilla r2">' +
-        '<button class="opcion" data-accion="modo-voz" data-valor="grabacion" aria-pressed="' + (c.modo_voz === 'grabacion') + '"><div class="t">' + t('voz_grabada') + '</div><div class="d">' + t('voz_grabada_p') + '</div></button>' +
-        '<button class="opcion" data-accion="modo-voz" data-valor="tts" aria-pressed="' + (c.modo_voz === 'tts') + '"><div class="t">' + t('voz_auto') + '</div><div class="d">' + t('voz_auto_p') + '</div></button></div></div>' +
-      (c.modo_voz === 'tts' ? '<div class="campo"><span class="etiqueta">' + t('prov_voz') + '</span><div class="segmentado">' +
-        '<button data-accion="proveedor-voz" data-valor="edge" aria-pressed="' + (c.voz_proveedor !== 'elevenlabs') + '">' + t('prov_edge') + '</button>' +
-        '<button data-accion="proveedor-voz" data-valor="elevenlabs" aria-pressed="' + (c.voz_proveedor === 'elevenlabs') + '">' + t('prov_eleven') + '</button></div></div>' : '') +
-      (c.modo_voz === 'tts' ? '<div class="rejilla r2"><div class="campo">' + (c.voz_proveedor === 'elevenlabs'
-        ? ((S.vocesEleven && S.vocesEleven.length) ? '<label for="c-eleven">' + t('eleven_voz') + '</label><select id="c-eleven" data-campo="voz_elevenlabs"><option value="">—</option>' +
-            S.vocesEleven.map((v) => '<option value="' + e(v.id) + '"' + (v.id === c.voz_elevenlabs ? ' selected' : '') + '>' + e(v.nombre + (v.detalle ? ' · ' + v.detalle : '')) + '</option>').join('') + '</select>'
-          : '<div class="subtitulo" style="font-size:13px">' + t('eleven_sin') + ' <a href="#ajustes">' + t('ir_ajustes') + '</a></div>')
-        : '<label for="c-voz">' + t('voz_elegir') + '</label><select id="c-voz" data-campo="voz">' + opcionesVoz + '</select>') + '</div>' +
-        '<div class="campo"><label for="c-vel">' + t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)</label><input type="range" id="c-vel" min="0.8" max="1.4" step="0.05" data-campo="velocidad_voz" value="' + c.velocidad_voz + '"></div></div>' : '') +
+      seccionVoz(c, opcionesVoz) +
       '<div class="campo"><label for="c-estilo">' + t('estilo_guion') + '</label><textarea id="c-estilo" rows="4" data-campo="instrucciones_guion">' + e(c.instrucciones_guion.trim()) + '</textarea></div>' +
       '<div class="rejilla r2"><div class="campo"><label for="c-hash">' + t('hashtags') + '</label><input type="text" id="c-hash" data-campo="hashtags_fijos" value="' + e(c.hashtags_fijos.join(' ')) + '"></div>' +
         '<div class="campo"><label for="c-firma">' + t('firma') + '</label><input type="text" id="c-firma" data-campo="firma" value="' + e(c.firma) + '"></div></div>' +
@@ -789,17 +828,18 @@ async function paginaAjustes() {
       '<div class="segmentado"><button data-accion="idioma" data-valor="es" aria-pressed="' + (S.idioma === 'es') + '">Español</button><button data-accion="idioma" data-valor="en" aria-pressed="' + (S.idioma === 'en') + '">English</button></div>' +
       '<div class="segmentado"><button data-accion="tema" data-valor="light" aria-pressed="' + (S.tema === 'light') + '">' + icono('sol', 16) + t('claro') + '</button><button data-accion="tema" data-valor="dark" aria-pressed="' + (S.tema === 'dark') + '">' + icono('luna', 16) + t('oscuro') + '</button></div></div></section>' +
     '<section class="tarjeta"><h2 style="font-size:18px;margin-bottom:4px">' + t('conexiones') + '</h2>' +
-      fila('groq', t('groq_t'), a.groq, 'https://console.groq.com/keys') +
-      fila('pixabay', t('pixabay_t'), a.pixabay, 'https://pixabay.com/api/docs/') +
-      fila('youtube_clave', t('youtube_t'), a.youtube_clave, 'https://developers.google.com/youtube/v3/getting-started') +
       fila('elevenlabs_clave', t('eleven_t'), a.elevenlabs_clave, 'https://elevenlabs.io/app/settings/api-keys') +
-      fila('pexels', t('pexels_t'), a.pexels, 'https://www.pexels.com/api/') +
+      fila('groq', t('groq_t'), a.groq, 'https://console.groq.com/keys') +
       '<div class="conexion"><div class="info"><div style="font-weight:600">' + t('telegram_t') + '</div><div class="subtitulo">' + t('telegram_paso1') + '<br>' + t('telegram_paso2') + '<br>' + t('telegram_paso3') + '</div></div>' +
         '<span class="chip ' + (a.telegram ? 'verde' : 'naranja') + '">' + t(a.telegram ? 'conectado' : 'sin_conectar') + '</span>' +
         '<form class="fila" data-envio="clave" data-servicio="telegram_token" style="flex:1 1 100%"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.telegram_token ? t('clave_actual', { k: e(a.telegram_token) }) : 'Token @BotFather') + '" style="flex:1 1 240px" aria-label="Token"><button class="btn" type="submit">' + t('guardar') + '</button>' +
         '<button class="btn" type="button" data-accion="buscar-chat"' + (a.telegram_token ? '' : ' disabled') + '>' + t('buscar_chat') + '</button>' +
         '<button class="btn" type="button" data-accion="probar" data-servicio="telegram"' + (a.telegram ? '' : ' disabled') + '>' + t('probar') + '</button></form></div></section>' +
-    '<section class="tarjeta col" style="gap:12px"><div><h2 style="font-size:18px">' + t('imagenes_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('imagenes_p') + '</p></div>' +
+    '<details class="tarjeta col" style="gap:12px"' + (a.pixabay || a.youtube_clave || a.pexels ? '' : '') + '><summary style="cursor:pointer"><strong style="font-size:18px">' + t('avanzado') + '</strong> <span class="subtitulo">· ' + t('avanzado_p') + '</span></summary>' +
+      fila('pixabay', t('pixabay_t'), a.pixabay, 'https://pixabay.com/api/docs/') +
+      fila('youtube_clave', t('youtube_t'), a.youtube_clave, 'https://developers.google.com/youtube/v3/getting-started') +
+      fila('pexels', t('pexels_t'), a.pexels, 'https://www.pexels.com/api/') +
+    '<section class="col" style="gap:12px;margin-top:12px"><div><h2 style="font-size:18px">' + t('imagenes_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('imagenes_p') + '</p></div>' +
       '<div class="fila"><span class="subtitulo">' + t('proveedor') + '</span><div class="segmentado">' +
         '<button data-accion="proveedor-imagenes" data-valor="cloudflare" aria-pressed="' + (a.proveedor_imagenes === 'cloudflare') + '">Cloudflare</button>' +
         '<button data-accion="proveedor-imagenes" data-valor="pollinations" aria-pressed="' + (a.proveedor_imagenes !== 'cloudflare') + '">Pollinations</button></div>' +
@@ -809,7 +849,7 @@ async function paginaAjustes() {
         '<form class="fila" data-envio="clave" data-servicio="cloudflare_cuenta"><input type="text" name="valor" autocomplete="off" placeholder="' + (a.cloudflare_cuenta ? e(a.cloudflare_cuenta) : t('cf_cuenta')) + '" style="flex:1 1 240px" aria-label="' + t('cf_cuenta') + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>' +
         '<form class="fila" data-envio="clave" data-servicio="cloudflare_token"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.cloudflare_token ? t('clave_actual', { k: e(a.cloudflare_token) }) : t('cf_token')) + '" style="flex:1 1 240px" aria-label="' + t('cf_token') + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>'
         : '<form class="fila" data-envio="clave" data-servicio="pollinations_clave"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.pollinations_clave ? t('clave_actual', { k: e(a.pollinations_clave) }) : t('poll_clave')) + '" style="flex:1 1 240px" aria-label="' + t('poll_clave') + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>') +
-    '</section>' +
+    '</section></details>' +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
       '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
       '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
@@ -930,6 +970,22 @@ const ACCIONES = {
   async idioma(el) { S.idioma = el.dataset.valor; try { localStorage.setItem('tirso.idioma', S.idioma); } catch (err) {} await render(); },
   async tema(el) { S.tema = el.dataset.valor; document.documentElement.dataset.theme = S.tema; try { localStorage.setItem('tirso.tema', S.tema); } catch (err) {} pintarLateral(); if (S.ruta === 'ajustes') await render(); },
   'generar-hoy': () => iniciarTrabajo('/api/generar', {}),
+  'generar-uno': (el) => { const sel = $('#uno-canal'); iniciarTrabajo('/api/generar', { canal: sel ? sel.value : el.dataset.canal, cantidad: 1 }); },
+  'voz-ia-todos': async () => {
+    try {
+      const r = await api('/api/canales/voz-ia', { method: 'POST' });
+      aviso(t('vozia_listo', { c: r.cambiados.join(', ') }) + (r.elevenlabs ? t('vozia_eleven') : ''));
+      await refrescar();
+    } catch (err) { fallo(err); }
+  },
+  'completar-ia': () => iniciarTrabajo('/api/completar-ia', {}),
+  'usar-eleven': () => {
+    const c = S.canales.edicion;
+    c.modo_voz = 'tts'; c.voz_proveedor = 'elevenlabs';
+    if (!c.voz_elevenlabs && S.vocesEleven && S.vocesEleven[0]) c.voz_elevenlabs = S.vocesEleven[0].id;
+    render();
+  },
+  'escuchar-voz': (el) => { try { if (S.audioVoz) S.audioVoz.pause(); S.audioVoz = new Audio(el.dataset.url); S.audioVoz.play(); } catch (err) { fallo(err); } },
   'ideas-buscar': () => iniciarTrabajo('/api/ideas/buscar', { canal: S.ideas.canal }),
   'ideas-canal': (el) => { S.ideas.canal = el.dataset.canal; render(); },
   'actualizar-vistas': () => iniciarTrabajo('/api/ideas/estadisticas', {}),
@@ -939,7 +995,7 @@ const ACCIONES = {
   'idea-descartar': async (el) => {
     try { await api('/api/ideas/' + encodeURIComponent(S.ideas.canal), { method: 'DELETE', json: { tema: el.dataset.tema } }); render(); } catch (err) { fallo(err); }
   },
-  'generar-canal': async () => { await ACCIONES['guardar-canal'](null, true); iniciarTrabajo('/api/generar', { canal: S.canales.edicion.id }); },
+  'generar-canal': async () => { await ACCIONES['guardar-canal'](null, true); iniciarTrabajo('/api/generar', { canal: S.canales.edicion.id, cantidad: 1 }); },
   'cancelar-trabajo': async () => { await api('/api/trabajo/cancelar', { method: 'POST' }); sondear(); },
   'cerrar-trabajo': () => { if (S.estado.trabajo) S.estado.trabajo.oculto = true; pintarTrabajo(); },
   'abrir-canal': (el) => { S.canales.sel = el.dataset.canal; S.canales.edicion = null; },
@@ -1215,6 +1271,7 @@ document.addEventListener('submit', async (ev) => {
       const cuerpo = {}; cuerpo[form.dataset.servicio === 'telegram_token' ? 'telegram_token' : form.dataset.servicio] = form.valor.value;
       if (!form.valor.value.trim()) return;
       await api('/api/ajustes/claves', { method: 'PUT', json: cuerpo });
+      if (form.dataset.servicio === 'elevenlabs_clave') { S.hayEleven = undefined; S.vocesEleven = null; }
       aviso(t('guardado')); await refrescar();
     } else if (tipo === 'crear-canal') {
       const nombre = form.nombre.value.trim();
