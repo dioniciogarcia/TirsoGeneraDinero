@@ -100,7 +100,7 @@ def test_flujo_completo_tts_simulado(tmp_path, monkeypatch):
         return {"videos": [str(video_falso)], "script": "Guion generado"}
 
     monkeypatch.setattr(generar, "ejecutar_mpt", mpt_falso)
-    monkeypatch.setattr(generar, "escribir_guion", lambda p, t: "Guion generado")
+    monkeypatch.setattr(generar, "escribir_guion", lambda p, t, *a: "Guion generado")
     monkeypatch.setattr(generar, "generar_textos", lambda t, g, i: {
         "titulo": "Título", "descripcion": "Desc", "hashtags": ["#shorts", "#Ciencia"]})
 
@@ -131,7 +131,7 @@ def test_flujo_grabacion_simulado(tmp_path, monkeypatch):
         return {"videos": [str(video_falso)]}
 
     monkeypatch.setattr(generar, "ejecutar_mpt", mpt_falso)
-    monkeypatch.setattr(generar, "escribir_guion", lambda p, t: "Lee esto en voz alta")
+    monkeypatch.setattr(generar, "escribir_guion", lambda p, t, *a: "Lee esto en voz alta")
     monkeypatch.setattr(generar, "generar_textos", lambda t, g, i: {
         "titulo": "T", "descripcion": "D", "hashtags": []})
 

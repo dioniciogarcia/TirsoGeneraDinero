@@ -290,7 +290,14 @@ def escribir_paquete(perfil: Perfil, carpeta: Path, tema: str, guion: str,
     shutil.copy2(video, destino_video)
 
     hashtags = unir_hashtags(perfil.hashtags_fijos, textos["hashtags"])
+    investigacion = leer_investigacion(carpeta)
+    titulos = [t for t in investigacion.get("titulos", []) if t]
+    if titulos:
+        textos = {**textos, "titulo": titulos[0]}
     descripcion = textos["descripcion"].strip()
+    fuentes_txt = "\n".join(f"• {f['titulo']}: {f['url']}" for f in investigacion.get("fuentes", []) if f.get("url"))
+    if fuentes_txt:
+        descripcion = f"{descripcion}\n\nFuentes:\n{fuentes_txt}"
     if perfil.firma:
         descripcion = f"{descripcion}\n\n{perfil.firma.strip()}".strip()
     descripcion_completa = f"{descripcion}\n\n{' '.join(hashtags)}".strip()
@@ -309,6 +316,8 @@ def escribir_paquete(perfil: Perfil, carpeta: Path, tema: str, guion: str,
         f"CANAL: {perfil.nombre}\n"
         f"TEMA: {tema}\n\n"
         f"=== TÍTULO ===\n{textos['titulo']}\n\n"
+        + (f"=== OTROS TÍTULOS (para probar) ===\n" + "\n".join(titulos[1:]) + "\n\n" if len(titulos) > 1 else "")
+        + resumen_verificacion(investigacion) +
         f"=== DESCRIPCIÓN (copiar todo) ===\n{descripcion_completa}\n\n"
         "=== ANTES DE PUBLICAR ===\n"
         "[ ] Mira el video completo: ¿los clips coinciden con lo que se dice?\n"
@@ -319,6 +328,35 @@ def escribir_paquete(perfil: Perfil, carpeta: Path, tema: str, guion: str,
         encoding="utf-8",
     )
     return destino_video
+
+
+def resumen_verificacion(investigacion: dict) -> str:
+    verificacion = investigacion.get("verificacion") or {}
+    afirmaciones = verificacion.get("afirmaciones") or []
+    if not afirmaciones:
+        return ""
+    lineas = [f"=== DATOS REVISADOS POR LA IA ({len(afirmaciones)}) ==="]
+    for a in afirmaciones[:12]:
+        marca = {"ok": "✓", "dudoso": "?", "falso": "✗"}.get(a.get("estado"), "·")
+        extra = f" → corregido: {a['correccion']}" if a.get("estado") != "ok" and a.get("correccion") else ""
+        lineas.append(f"{marca} {a['texto']}{extra}")
+    critica = investigacion.get("critica") or {}
+    if critica.get("promedio"):
+        lineas.append(f"Nota del editor IA: {critica['promedio']}/10")
+    return "\n".join(lineas) + "\n\n"
+
+
+def gancho_de_tema(perfil: Perfil, tema: str) -> str:
+    """Si el tema vino del buscador de ideas, usa su gancho como punto de partida."""
+    try:
+        from tirso.viral import ideas
+
+        for idea in ideas.leer(perfil):
+            if idea.get("tema") == tema:
+                return str(idea.get("gancho", ""))
+    except Exception:
+        pass
+    return ""
 
 
 def guardar_info(carpeta: Path, info: dict) -> None:
@@ -349,18 +387,38 @@ def registrar(perfil: Perfil, tema: str, carpeta: Path, estado: str) -> None:
 # Flujos principales
 # ---------------------------------------------------------------------------
 
-def escribir_guion(perfil: Perfil, tema: str) -> str:
-    """Guion a la medida de la duración elegida para el canal."""
+def escribir_guion(perfil: Perfil, tema: str, carpeta: Path | None = None, gancho: str = "") -> str:
+    """Guion a la medida de la duración. Con modo viral: investiga, elige gancho, critica y verifica."""
     from tirso import guiones
 
+    if perfil.viral:
+        from tirso.viral import guion_viral
+
+        try:
+            resultado = guion_viral.crear(perfil, tema, gancho)
+            if carpeta is not None:
+                extra = {k: resultado[k] for k in ("gancho", "titulos", "fuentes", "verificacion", "critica")}
+                (carpeta / "investigacion.json").write_text(json.dumps(extra, ensure_ascii=False, indent=1),
+                                                            encoding="utf-8")
+            if resultado["guion"].strip():
+                return resultado["guion"]
+        except Exception as exc:  # si algo falla, el guion simple sigue funcionando
+            print(f"    ⚠ modo viral no disponible ({str(exc)[:120]}); se usa el guion simple")
     return guiones.escribir_guion(tema, perfil.nicho, perfil.duracion, perfil.idioma,
                                   perfil.instrucciones_guion, perfil.velocidad_voz)
+
+
+def leer_investigacion(carpeta: Path) -> dict:
+    try:
+        return json.loads((carpeta / "investigacion.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                    audio: str, azar) -> Path:
     if not guion:
-        guion = escribir_guion(perfil, tema)
+        guion = escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
     if perfil.motor == "estudio":
         from tirso import estudio
 
@@ -429,7 +487,7 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
         carpeta = nueva_carpeta(perfil, tema, datetime.now())
         try:
             if perfil.modo_voz == "grabacion":
-                guion = escribir_guion(perfil, tema)
+                guion = escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
                 (carpeta / "GUION_PARA_GRABAR.txt").write_text(
                     f"TEMA: {tema}\n\nLee este texto en voz alta y graba con el celular.\n"
                     "Guarda la grabación en esta carpeta con el nombre voz "
@@ -501,6 +559,51 @@ def completar_grabaciones(perfiles: list[Perfil], azar=None, avisar=None,
     return hechos
 
 
+def clave_youtube() -> str:
+    import tomllib
+
+    from tirso.configurar import CONFIG
+
+    try:
+        return tomllib.loads(CONFIG.read_text(encoding="utf-8")).get("tirso", {}).get("youtube_clave", "")
+    except (OSError, tomllib.TOMLDecodeError):
+        return ""
+
+
+def buscar_ideas(perfiles: list[Perfil], solo_estadisticas: bool = False) -> int:
+    from tirso.viral import estadisticas, ideas
+
+    clave = clave_youtube()
+    if clave:
+        datos = estadisticas.actualizar(listar_perfiles(False), clave)
+        print(f"  ✓ Estadísticas: {len(datos)} video(s) publicados con vistas")
+    elif solo_estadisticas:
+        print("  ⚠ Falta la clave de YouTube (Ajustes) para leer las vistas")
+        return 1
+    if solo_estadisticas:
+        return 0
+    total = 0
+    for perfil in perfiles:
+        print(f"→ {perfil.nombre}: buscando ideas")
+        historial = leer_historial(perfil)
+        usados = leer_temas(perfil) + historial.get("temas_usados", [])
+        exitosos = [f"{v.get('titulo') or v['tema']} ({v.get('vistas', 0):,} vistas)"
+                    for v in estadisticas.mejores(perfil.id)]
+        try:
+            nuevas = ideas.buscar(perfil, 15, clave, usados, exitosos, avisar=print)
+        except Exception as exc:
+            print(f"  ✗ {perfil.nombre}: {str(exc)[:200]}")
+            ERRORES.append(str(exc))
+            continue
+        anteriores = [i for i in ideas.leer(perfil) if not es_parecido(i.get("tema", ""), [n["tema"] for n in nuevas])]
+        ideas.guardar(perfil, sorted(nuevas + anteriores, key=lambda x: x.get("puntaje", 0), reverse=True))
+        total += len(nuevas)
+        for idea in nuevas[:3]:
+            print(f"  ✓ {idea['puntaje']:.1f} · {idea['tema']}")
+    print(f"Listo: {total} idea(s) nuevas.")
+    return 0 if total or not ERRORES else 1
+
+
 def mostrar_estado(perfiles: list[Perfil]) -> None:
     for perfil in perfiles:
         historial = leer_historial(perfil)
@@ -522,6 +625,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="con --completar: solo esta carpeta (nombre dentro de salida/<canal>)")
     parser.add_argument("--listar", action="store_true", help="mostrar canales y temas")
     parser.add_argument("--sin-telegram", action="store_true", help="no enviar nada a Telegram")
+    parser.add_argument("--ideas", action="store_true", help="buscar ideas virales para los canales")
+    parser.add_argument("--estadisticas", action="store_true", help="actualizar vistas de los videos publicados")
     args = parser.parse_args(argv)
     preparar_datos()
 
@@ -537,6 +642,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.listar:
         mostrar_estado(perfiles)
         return 0
+
+    if args.ideas or args.estadisticas:
+        return buscar_ideas(perfiles, solo_estadisticas=args.estadisticas and not args.ideas)
 
     avisar = None
     if not args.sin_telegram:

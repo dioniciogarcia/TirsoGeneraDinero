@@ -347,6 +347,14 @@ class PedidoGenerar(BaseModel):
     tema: str = ""
 
 
+class PedidoIdeas(BaseModel):
+    canal: str = ""
+
+
+class PedidoQuitarIdea(BaseModel):
+    tema: str
+
+
 class PedidoCompletar(BaseModel):
     canal: str
     carpeta: str
@@ -390,6 +398,7 @@ class PedidoClaves(BaseModel):
     pixabay: str | None = None
     telegram_token: str | None = None
     proveedor_imagenes: str | None = Field(None, pattern="^(pollinations|cloudflare)$")
+    youtube_clave: str | None = None
     cloudflare_cuenta: str | None = None
     cloudflare_token: str | None = None
     pollinations_clave: str | None = None
@@ -487,6 +496,40 @@ def crear_app(pin: str = "") -> FastAPI:
         if pedido.tema:
             argumentos += ["--tema", pedido.tema]
         return TRABAJOS.iniciar("generar", argumentos, pedido.canal or "todos")
+
+    @app.get("/api/ideas")
+    def ver_ideas(canal: str = ""):
+        from tirso.viral import estadisticas, ideas
+
+        lista = perfiles.listar_perfiles(False)
+        if canal:
+            lista = [perfiles.buscar_perfil(canal)]
+        por_canal = {}
+        for perfil in lista:
+            pendientes = set(generar.leer_temas(perfil))
+            por_canal[perfil.id] = [{**i, "agregada": i.get("tema") in pendientes} for i in ideas.leer(perfil)]
+        return {"ideas": por_canal, "mejores": estadisticas.mejores(canal, 15),
+                "youtube": bool(leer_config().get("tirso", {}).get("youtube_clave"))}
+
+    @app.post("/api/ideas/buscar")
+    def buscar_ideas(pedido: PedidoIdeas):
+        argumentos = ["--ideas"]
+        if pedido.canal:
+            perfiles.buscar_perfil(pedido.canal)
+            argumentos += ["--canal", pedido.canal]
+        return TRABAJOS.iniciar("ideas", argumentos, pedido.canal or "todos")
+
+    @app.post("/api/ideas/estadisticas")
+    def actualizar_estadisticas():
+        return TRABAJOS.iniciar("estadisticas", ["--estadisticas"], "estadísticas")
+
+    @app.delete("/api/ideas/{canal}")
+    def descartar_idea(canal: str, pedido: PedidoQuitarIdea):
+        from tirso.viral import ideas
+
+        perfil = perfiles.buscar_perfil(canal)
+        ideas.guardar(perfil, [i for i in ideas.leer(perfil) if i.get("tema") != pedido.tema])
+        return {"ok": True}
 
     @app.post("/api/completar")
     def iniciar_completar(pedido: PedidoCompletar):
@@ -755,6 +798,7 @@ def crear_app(pin: str = "") -> FastAPI:
             "cloudflare_cuenta": tirso_cfg.get("cloudflare_cuenta", ""),
             "cloudflare_token": ocultar(tirso_cfg.get("cloudflare_token", "")),
             "pollinations_clave": ocultar(tirso_cfg.get("pollinations_clave", "")),
+            "youtube_clave": ocultar(tirso_cfg.get("youtube_clave", "")),
             "estudio": estado_estudio(),
             "programacion": estado_programacion(),
             "carpeta_salida": str(perfiles.CARPETA_SALIDA),
@@ -779,7 +823,8 @@ def crear_app(pin: str = "") -> FastAPI:
             cambios.append(("app", "pexels_api_keys", [valor] if valor else []))
         if pedido.telegram_token is not None:
             cambios.append(("tirso", "telegram_token", pedido.telegram_token.strip()))
-        for campo in ("proveedor_imagenes", "cloudflare_cuenta", "cloudflare_token", "pollinations_clave"):
+        for campo in ("proveedor_imagenes", "cloudflare_cuenta", "cloudflare_token", "pollinations_clave",
+                      "youtube_clave"):
             valor = getattr(pedido, campo)
             if valor is not None:
                 cambios.append(("tirso", campo, valor.strip()))
@@ -812,6 +857,14 @@ def crear_app(pin: str = "") -> FastAPI:
                 return {"ok": r.status_code == 200, "mensaje": f"HTTP {r.status_code}"}
             except requests.RequestException as exc:
                 return {"ok": False, "mensaje": str(exc)}
+        if servicio in ("youtube", "youtube_clave"):
+            from tirso.viral import fuentes
+
+            clave = config.get("tirso", {}).get("youtube_clave", "")
+            if not clave:
+                return {"ok": False, "mensaje": "sin_clave"}
+            datos = fuentes.youtube_estadisticas(clave, ["dQw4w9WgXcQ"])
+            return {"ok": bool(datos), "mensaje": "OK" if datos else "la clave no funciona o no tiene YouTube Data API v3"}
         if servicio == "imagenes":
             from tirso import estudio
             from tirso.estudio import imagenes

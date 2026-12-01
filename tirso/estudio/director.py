@@ -40,12 +40,14 @@ Devuelve SOLO un JSON válido con esta forma:
       "etiqueta": "nombre corto de un concepto (máx. 4 palabras) o null",
       "etiqueta_palabra": "palabra exacta del guion donde aparece la etiqueta o null",
       "iconos": [{{"objeto": "clave", "palabra": "palabra exacta del guion"}}],
-      "texto": "solo para tipo texto: frase corta"}}
+      "texto": "solo para tipo texto: frase corta",
+      "capa": {{"objeto": "clave de otro objeto que BROTA o APARECE encima del principal", "palabra": "palabra exacta donde aparece"}} o null,
+      "enfasis": "la palabra más fuerte de la escena (exacta del guion): ahí la cámara da un golpe"}}
   ]
 }}
 
 Reglas:
-- Una escena por frase, de 2 a 4 segundos (unas 6 a 10 palabras). Si una frase es larga, pártela en dos escenas
+- Una escena por frase, de 1,5 a 3 segundos (unas 4 a 8 palabras). Si una frase es larga, pártela en dos escenas
   (la segunda con "desde" en la mitad de la frase). En orden, sin saltarse partes del guion.
 - Alterna: objeto → gráfico → objeto con número/etiqueta → íconos. Que la imagen cambie seguido.
 - "desde" debe copiar EXACTAMENTE palabras del guion, con sus tildes y signos.
@@ -132,6 +134,13 @@ def validar(datos: dict, guion: str) -> dict:
             limpia["texto"] = str(e.get("texto") or "").strip()[:90]
             if not limpia["texto"]:
                 limpia["tipo"] = "objeto"
+        capa = e.get("capa")
+        if isinstance(capa, dict):
+            clave_capa = re.sub(r"[^a-z0-9_]", "", str(capa.get("objeto") or "").lower())
+            if clave_capa in objetos:
+                limpia["capa"] = {"objeto": clave_capa, "palabra": str(capa.get("palabra") or "")[:40]}
+        if isinstance(e.get("enfasis"), str) and e["enfasis"].strip():
+            limpia["enfasis"] = e["enfasis"].strip()[:40]
         if tipo == "cierre":
             limpia["texto"] = str(e.get("texto") or "").strip()[:20]
         # Una escena de objeto sin objeto ni gráfico se queda con el último objeto usado.

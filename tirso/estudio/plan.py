@@ -60,6 +60,20 @@ def armar(director: dict, palabras: list[dict], duracion: float, imagenes: dict,
                            "en": palabras[k]["ini"] if k is not None else e["ini"] + 0.3 * (len(iconos) + 1)})
         if e.get("tipo") == "iconos":
             e["iconos"] = iconos
+        if isinstance(e.get("capa"), dict):
+            capa = dict(e["capa"])
+            if capa.get("objeto") in imagenes:
+                capa["objeto"] = imagenes[capa["objeto"]]
+                k = buscar(palabras, capa.get("palabra", ""), i) if capa.get("palabra") else None
+                if k is not None:
+                    capa["en"] = palabras[k]["ini"]
+                e["capa"] = capa
+            else:
+                e.pop("capa")
+        if e.get("enfasis"):
+            k = buscar(palabras, e["enfasis"], i)
+            if k is not None:
+                e["enfasis_en"] = palabras[k]["ini"]
         if e.get("etiqueta_palabra"):
             k = buscar(palabras, e["etiqueta_palabra"], i)
             if k is not None:
@@ -78,6 +92,8 @@ def armar(director: dict, palabras: list[dict], duracion: float, imagenes: dict,
             sonidos.append({"en": it["en"], "archivo": "sfx/pop.mp3", "volumen": 0.35})
         if e.get("numero"):
             sonidos.append({"en": e["ini"] + 0.15, "archivo": "sfx/tic.mp3", "volumen": 0.3})
+        if e.get("enfasis_en"):
+            sonidos.append({"en": e["enfasis_en"], "archivo": "sfx/pop.mp3", "volumen": 0.22})
         if e.get("etiqueta"):
             sonidos.append({"en": e.get("etiqueta_en", e["ini"] + 0.2), "archivo": "sfx/ding.mp3", "volumen": 0.3})
     return {"duracion": duracion, "palabras": palabras, "escenas": escenas, "sonidos": sonidos, **(extra or {})}

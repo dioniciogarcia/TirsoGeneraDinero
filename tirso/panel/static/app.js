@@ -17,7 +17,7 @@ const TEXTOS = {
     drive_conectado: 'Conectado: {p} · bot @{b}', drive_canales: 'Canales: {c}', drive_canal_defecto: 'Canal por defecto', drive_auto: 'Guardar cada video nuevo automáticamente',
     drive_auto_p: 'Si el nombre de un canal de TirsoDrive coincide con el de un canal de video (por ejemplo "Tirso"), se usa ese; si no, el de por defecto.',
     drive_guardado: 'Guardado en TirsoDrive', drive_guardar: 'Guardar en TirsoDrive', drive_subiendo: 'Subiendo a TirsoDrive…', drive_solo_pc: 'Solo se puede cargar desde la PC.',
-    nav_inicio: 'Inicio', nav_grabar: 'Grabar voz', nav_subir: 'Listo para subir', nav_canales: 'Canales', nav_ajustes: 'Ajustes',
+    nav_inicio: 'Inicio', nav_ideas: 'Ideas virales', ideas_titulo: 'Ideas virales', ideas_sub: 'La IA mira lo que está pegando hoy (Google Trends, Wikipedia, Reddit y YouTube) y propone temas con un dato sorprendente, puntuados para tu canal.', ideas_buscar: 'Buscar ideas nuevas', ideas_vacio: 'Todavía no hay ideas para este canal. Pulsa «Buscar ideas nuevas».', ideas_agregar: '+ Agregar a temas', ideas_agregada: 'En la lista de temas', ideas_descartar: 'Descartar', ideas_gancho: 'Gancho', ideas_dato: 'Dato clave', ideas_porque: 'Por qué funciona', ideas_yt: 'Tip: con una clave gratis de YouTube (Ajustes) también verás qué Shorts de tu nicho están explotando y cuántas vistas tienen tus videos.', rend_titulo: 'Tus videos con más vistas', rend_vacio: 'Cuando publiques y pegues el link de cada video, aquí verás sus vistas.', rend_actualizar: 'Actualizar vistas', vistas: 'vistas', youtube_t: 'YouTube Data API · ideas y vistas (opcional)', nav_grabar: 'Grabar voz', nav_subir: 'Listo para subir', nav_canales: 'Canales', nav_ajustes: 'Ajustes',
     idioma: 'Idioma', tema: 'Tema', claro: 'Claro', oscuro: 'Oscuro',
     pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
     hola: 'Hola', hoy_titulo: 'Videos de hoy',
@@ -31,7 +31,7 @@ const TEXTOS = {
     tus_canales: 'Tus canales', ver_todos: 'Ver todos', temas_restantes: 'Temas restantes',
     activo: 'Activo', pausado: 'Pausado', mi_voz: 'Voz grabada', voz_ia: 'Voz IA',
     trabajando: 'Trabajando…', trabajo_ok: 'Terminado', trabajo_error: 'Terminó con errores', cancelar: 'Cancelar', cerrar: 'Cerrar',
-    trabajo_generar: 'Generando videos', trabajo_completar: 'Armando video con tu voz',
+    trabajo_generar: 'Generando videos', trabajo_completar: 'Armando video con tu voz', trabajo_ideas: 'Buscando ideas virales', trabajo_estadisticas: 'Actualizando vistas',
     ocupado: 'Ya hay un trabajo en curso. Espera a que termine.',
     // Grabar
     grabar_titulo: 'Grabar tu voz', grabar_sub: '{n} guion(es) esperan tu grabación. Lee el texto en voz alta y sube el audio.',
@@ -116,7 +116,7 @@ const TEXTOS = {
     drive_conectado: 'Connected: {p} · bot @{b}', drive_canales: 'Channels: {c}', drive_canal_defecto: 'Default channel', drive_auto: 'Save every new video automatically',
     drive_auto_p: 'If a TirsoDrive channel name matches a video channel (for example "Tirso"), that one is used; otherwise the default.',
     drive_guardado: 'Saved in TirsoDrive', drive_guardar: 'Save to TirsoDrive', drive_subiendo: 'Uploading to TirsoDrive…', drive_solo_pc: 'Can only be loaded from the PC.',
-    nav_inicio: 'Home', nav_grabar: 'Record voice', nav_subir: 'Ready to upload', nav_canales: 'Channels', nav_ajustes: 'Settings',
+    nav_inicio: 'Home', nav_ideas: 'Viral ideas', ideas_titulo: 'Viral ideas', ideas_sub: 'The AI looks at what is trending today (Google Trends, Wikipedia, Reddit and YouTube) and proposes topics with a surprising fact, scored for your channel.', ideas_buscar: 'Find new ideas', ideas_vacio: 'No ideas for this channel yet. Press “Find new ideas”.', ideas_agregar: '+ Add to topics', ideas_agregada: 'In the topic list', ideas_descartar: 'Dismiss', ideas_gancho: 'Hook', ideas_dato: 'Key fact', ideas_porque: 'Why it works', ideas_yt: 'Tip: with a free YouTube key (Settings) you will also see which Shorts in your niche are exploding and how many views your videos get.', rend_titulo: 'Your most viewed videos', rend_vacio: 'When you publish and paste each video link, you will see its views here.', rend_actualizar: 'Refresh views', vistas: 'views', youtube_t: 'YouTube Data API · ideas and views (optional)', nav_grabar: 'Record voice', nav_subir: 'Ready to upload', nav_canales: 'Channels', nav_ajustes: 'Settings',
     idioma: 'Language', tema: 'Theme', claro: 'Light', oscuro: 'Dark',
     pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
     hola: 'Hi', hoy_titulo: "Today's videos",
@@ -130,7 +130,7 @@ const TEXTOS = {
     tus_canales: 'Your channels', ver_todos: 'See all', temas_restantes: 'Topics left',
     activo: 'Active', pausado: 'Paused', mi_voz: 'Recorded voice', voz_ia: 'AI voice',
     trabajando: 'Working…', trabajo_ok: 'Done', trabajo_error: 'Finished with errors', cancelar: 'Cancel', cerrar: 'Close',
-    trabajo_generar: 'Generating videos', trabajo_completar: 'Building video with your voice',
+    trabajo_generar: 'Generating videos', trabajo_completar: 'Building video with your voice', trabajo_ideas: 'Finding viral ideas', trabajo_estadisticas: 'Refreshing views',
     ocupado: 'A job is already running. Please wait for it to finish.',
     grabar_titulo: 'Record your voice', grabar_sub: '{n} script(s) waiting for your recording. Read the text aloud and upload the audio.',
     grabar_vacio: 'No scripts to record', grabar_vacio_p: 'When you generate videos for a "recorded voice" channel, scripts will show up here.',
@@ -209,6 +209,7 @@ const S = {
   grabar: { sel: null, letra: 26, grabador: null, trozos: [], blob: null, url: null },
   subir: { sel: null },
   drive: { canal: '', q: '', datos: null, sincronizando: false },
+  ideas: { canal: '' },
   canales: { sel: null, edicion: null, lista: [], sugerencias: null },
   ajustes: null,
   ventana: false,
@@ -281,6 +282,7 @@ const ICONOS = {
   basura: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   salir: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   descargar: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+  ideas: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
   drive: '<path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4 4 0 0 1 0 8.99"/><path d="M12 12v8M9 17l3 3 3-3"/>'
 };
 const icono = (n, tam) => '<svg width="' + (tam || 20) + '" height="' + (tam || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[n] + '</svg>';
@@ -302,7 +304,7 @@ function pintarLateral() {
     item('inicio') +
     item('grabar', c.grabar ? '<span class="insignia naranja">' + c.grabar + '</span>' : '') +
     item('subir', c.subir ? '<span class="insignia verde">' + c.subir + '</span>' : '') +
-    item('drive') + item('canales') + item('ajustes') +
+    item('ideas') + item('drive') + item('canales') + item('ajustes') +
     '<div class="relleno"></div>' +
     '<div class="preferencias col" style="gap:10px">' +
       '<div class="etiqueta" style="padding:0 8px">' + t('idioma') + '</div>' +
@@ -321,7 +323,7 @@ function pintarTrabajo() {
   const zona = $('#trabajo');
   if (!tr || tr.oculto) { zona.innerHTML = ''; return; }
   const corriendo = tr.estado === 'corriendo';
-  const titulo = corriendo ? t(tr.tipo === 'completar' ? 'trabajo_completar' : 'trabajo_generar') : t(tr.estado === 'terminado' ? 'trabajo_ok' : 'trabajo_error');
+  const titulo = corriendo ? t({ completar: 'trabajo_completar', ideas: 'trabajo_ideas', estadisticas: 'trabajo_estadisticas' }[tr.tipo] || 'trabajo_generar') : t(tr.estado === 'terminado' ? 'trabajo_ok' : 'trabajo_error');
   zona.innerHTML = '<section class="tarjeta col" style="max-width:1180px;margin-bottom:24px;border-color:' + (corriendo ? 'var(--verde)' : tr.estado === 'error' ? 'var(--rojo)' : 'var(--borde)') + '">' +
     '<div class="fila entre"><div class="fila">' + (corriendo ? '<span class="girando" aria-hidden="true"></span>' : '<span class="punto' + (tr.estado === 'error' ? ' naranja' : '') + '"></span>') +
     '<strong>' + e(titulo) + '</strong></div>' +
@@ -560,6 +562,38 @@ function tarjetaDrive(d) {
       '<button class="btn peligro" data-accion="desconectar-drive">' + t('drive_desconectar') + '</button></div></section>';
 }
 
+async function paginaIdeas() {
+  if (!S.estado) await cargarEstado();
+  const canales = S.estado.canales || [];
+  if (!S.ideas.canal || !canales.some((c) => c.id === S.ideas.canal)) S.ideas.canal = (canales.find((c) => c.activo) || canales[0] || {}).id || '';
+  const datos = await api('/api/ideas');
+  const lista = (datos.ideas || {})[S.ideas.canal] || [];
+  const color = (p) => (p >= 8 ? 'verde' : p >= 6.5 ? 'naranja' : '');
+  const tarjetas = lista.length ? lista.map((i) =>
+    '<article class="tarjeta col" style="gap:8px">' +
+      '<div class="fila entre" style="align-items:flex-start;gap:12px"><h3 style="margin:0;font-size:18px;flex:1">' + e(i.tema) + '</h3>' +
+        '<span class="chip ' + color(i.puntaje) + '" title="Puntaje">' + Number(i.puntaje || 0).toFixed(1) + '</span></div>' +
+      (i.gancho ? '<div><span class="etiqueta">' + t('ideas_gancho') + '</span><div style="font-style:italic">“' + e(i.gancho) + '”</div></div>' : '') +
+      (i.dato_clave ? '<div><span class="etiqueta">' + t('ideas_dato') + '</span><div>' + e(i.dato_clave) + '</div></div>' : '') +
+      (i.por_que ? '<div class="subtitulo">' + t('ideas_porque') + ': ' + e(i.por_que) + '</div>' : '') +
+      '<div class="fila" style="gap:8px;flex-wrap:wrap">' + (i.formato ? '<span class="chip">' + e(i.formato) + '</span>' : '') +
+        (i.inspiracion ? '<span class="chip">' + e(String(i.inspiracion).slice(0, 60)) + '</span>' : '') + '</div>' +
+      '<div class="fila" style="gap:8px">' + (i.agregada ? '<span class="chip verde">' + t('ideas_agregada') + '</span>' :
+        '<button class="btn chico primario" data-accion="idea-agregar" data-tema="' + e(i.tema) + '">' + t('ideas_agregar') + '</button>') +
+        '<button class="btn chico" data-accion="idea-descartar" data-tema="' + e(i.tema) + '">' + t('ideas_descartar') + '</button></div>' +
+    '</article>').join('') : '<div class="tarjeta subtitulo">' + t('ideas_vacio') + '</div>';
+  const mejores = datos.mejores || [];
+  const rendimiento = '<section class="tarjeta col" style="gap:10px"><div class="fila entre"><h2 style="font-size:18px;margin:0">' + t('rend_titulo') + '</h2>' +
+      (datos.youtube ? '<button class="btn chico" data-accion="actualizar-vistas">' + t('rend_actualizar') + '</button>' : '') + '</div>' +
+    (mejores.length ? mejores.map((v, n) => '<div class="fila entre" style="gap:10px"><span>' + (n + 1) + '. <a href="' + e(v.link) + '" target="_blank" rel="noopener">' + e(v.titulo || v.tema) + '</a></span><b>' + Number(v.vistas || 0).toLocaleString() + ' ' + t('vistas') + '</b></div>').join('')
+      : '<div class="subtitulo">' + t('rend_vacio') + '</div>') + '</section>';
+  return '<div class="encabezado"><div><h1>' + t('ideas_titulo') + '</h1><p class="subtitulo">' + t('ideas_sub') + '</p></div>' +
+      '<button class="btn primario" data-accion="ideas-buscar">' + icono('ideas', 18) + t('ideas_buscar') + '</button></div>' +
+    '<div class="pestanas" role="tablist">' + canales.map((c) => '<button class="pestana" role="tab" data-accion="ideas-canal" data-canal="' + e(c.id) + '" aria-selected="' + (c.id === S.ideas.canal) + '">' + e(c.nombre) + '</button>').join('') + '</div>' +
+    (datos.youtube ? '' : '<div class="tarjeta subtitulo">' + t('ideas_yt') + ' <a href="#ajustes">' + t('ir_ajustes') + '</a></div>') +
+    '<div class="rejilla r2" style="align-items:start">' + tarjetas + '</div>' + rendimiento;
+}
+
 async function paginaDrive() {
   const d = S.drive;
   if (!d.datos) d.datos = await api('/api/biblioteca');
@@ -679,6 +713,7 @@ async function paginaAjustes() {
     '<section class="tarjeta"><h2 style="font-size:18px;margin-bottom:4px">' + t('conexiones') + '</h2>' +
       fila('groq', t('groq_t'), a.groq, 'https://console.groq.com/keys') +
       fila('pixabay', t('pixabay_t'), a.pixabay, 'https://pixabay.com/api/docs/') +
+      fila('youtube_clave', t('youtube_t'), a.youtube_clave, 'https://developers.google.com/youtube/v3/getting-started') +
       fila('pexels', t('pexels_t'), a.pexels, 'https://www.pexels.com/api/') +
       '<div class="conexion"><div class="info"><div style="font-weight:600">' + t('telegram_t') + '</div><div class="subtitulo">' + t('telegram_paso1') + '<br>' + t('telegram_paso2') + '<br>' + t('telegram_paso3') + '</div></div>' +
         '<span class="chip ' + (a.telegram ? 'verde' : 'naranja') + '">' + t(a.telegram ? 'conectado' : 'sin_conectar') + '</span>' +
@@ -711,14 +746,14 @@ async function paginaAjustes() {
 // ---------------------------------------------------------------------------
 async function render() {
   const ruta = (location.hash || '#inicio').slice(1);
-  S.ruta = ['inicio', 'grabar', 'subir', 'drive', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
+  S.ruta = ['inicio', 'grabar', 'subir', 'ideas', 'drive', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
   document.documentElement.lang = S.idioma;
   document.title = t('nav_' + S.ruta) + ' · TirsoGeneraDinero';
   pintarLateral(); pintarTrabajo();
   const vista = $('#vista');
   try {
     if (!S.estado) await cargarEstado();
-    const html = await ({ inicio: async () => paginaInicio(), grabar: paginaGrabar, subir: paginaSubir, drive: paginaDrive, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
+    const html = await ({ inicio: async () => paginaInicio(), grabar: paginaGrabar, subir: paginaSubir, drive: paginaDrive, ideas: paginaIdeas, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
     vista.innerHTML = html;
     pintarLateral();
   } catch (err) {
@@ -738,14 +773,14 @@ async function esperarRegreso() {
 // ---------------------------------------------------------------------------
 // Acciones
 // ---------------------------------------------------------------------------
-const DURACIONES = [30, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600];
+const DURACIONES = [30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600];
 function nombreDuracion(d) {
   if (d < 60) return d + ' ' + t('seg');
   const m = d / 60;
   return (S.idioma === 'en' ? String(m) : String(m).replace('.', ',')) + ' min';
 }
 function ayudaDuracion(c) {
-  const p = Math.round(c.duracion * ((c.idioma || 'es').startsWith('en') ? 2.5 : 2.6) * (c.modo_voz === 'tts' ? c.velocidad_voz : 1));
+  const p = Math.round(c.duracion * ((c.idioma || 'es').startsWith('en') ? 2.7 : 2.8) * (c.modo_voz === 'tts' ? c.velocidad_voz : 1));
   return t(c.duracion > 180 ? 'dur_largo' : 'dur_short', { p: p });
 }
 
@@ -816,6 +851,15 @@ const ACCIONES = {
   async idioma(el) { S.idioma = el.dataset.valor; try { localStorage.setItem('tirso.idioma', S.idioma); } catch (err) {} await render(); },
   async tema(el) { S.tema = el.dataset.valor; document.documentElement.dataset.theme = S.tema; try { localStorage.setItem('tirso.tema', S.tema); } catch (err) {} pintarLateral(); if (S.ruta === 'ajustes') await render(); },
   'generar-hoy': () => iniciarTrabajo('/api/generar', {}),
+  'ideas-buscar': () => iniciarTrabajo('/api/ideas/buscar', { canal: S.ideas.canal }),
+  'ideas-canal': (el) => { S.ideas.canal = el.dataset.canal; render(); },
+  'actualizar-vistas': () => iniciarTrabajo('/api/ideas/estadisticas', {}),
+  'idea-agregar': async (el) => {
+    try { await api('/api/canales/' + encodeURIComponent(S.ideas.canal) + '/temas', { method: 'POST', json: { temas: [el.dataset.tema] } }); aviso(t('guardado')); render(); } catch (err) { fallo(err); }
+  },
+  'idea-descartar': async (el) => {
+    try { await api('/api/ideas/' + encodeURIComponent(S.ideas.canal), { method: 'DELETE', json: { tema: el.dataset.tema } }); render(); } catch (err) { fallo(err); }
+  },
   'generar-canal': async () => { await ACCIONES['guardar-canal'](null, true); iniciarTrabajo('/api/generar', { canal: S.canales.edicion.id }); },
   'cancelar-trabajo': async () => { await api('/api/trabajo/cancelar', { method: 'POST' }); sondear(); },
   'cerrar-trabajo': () => { if (S.estado.trabajo) S.estado.trabajo.oculto = true; pintarTrabajo(); },

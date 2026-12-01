@@ -230,6 +230,15 @@ def _sanitize_error_message(error: object) -> str:
     return message
 
 
+def _extra_chat_options(llm_provider: str, model_name: str) -> dict:
+    """Groq's gpt-oss models reason before answering and those tokens count
+    toward the output limit; with the default limit a long script can be cut
+    off (finish_reason=length). Ask for brief reasoning and a larger limit."""
+    if llm_provider == "groq" and "gpt-oss" in (model_name or ""):
+        return {"reasoning_effort": "low", "max_completion_tokens": 16384}
+    return {}
+
+
 def _reject_truncated_response(finish_reason, llm_provider: str) -> None:
     """Fail an answer that the provider stopped at its output token limit.
 
@@ -848,7 +857,8 @@ def _generate_response(
 
         response = trace_sdk_call(
             llm_provider, base_url, client.chat.completions.create,
-            model=model_name, messages=[{"role": "user", "content": prompt}]
+            model=model_name, messages=[{"role": "user", "content": prompt}],
+            **_extra_chat_options(llm_provider, model_name),
         )
         if response:
             if isinstance(response, ChatCompletion):

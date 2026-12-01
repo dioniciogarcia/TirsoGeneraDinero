@@ -2,8 +2,8 @@ from tirso import guiones
 
 
 def test_palabras_por_duracion():
-    assert guiones.palabras_objetivo(60, "es") == 156
-    assert guiones.palabras_objetivo(600, "en") == 1500
+    assert guiones.palabras_objetivo(60, "es") == 168
+    assert guiones.palabras_objetivo(600, "en") == 1620
     assert guiones.nombre_duracion(90) == "1,5 min"
     assert guiones.nombre_duracion(30) == "30 s"
 
@@ -30,5 +30,5 @@ def test_error_de_la_ia_no_se_usa_como_guion():
 
 def test_prompt_largo_y_corto():
     largo = guiones.armar_prompt("Tema", "historia", 600, "en")
-    assert "bloques" in largo and "English" in largo and "1500" in largo
+    assert "bloques" in largo and "English" in largo and "1620" in largo
     assert "compacta" in guiones.armar_prompt("Tema", "historia", 30)

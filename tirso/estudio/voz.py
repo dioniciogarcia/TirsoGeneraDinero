@@ -86,7 +86,7 @@ async def _edge(texto: str, voz: str, velocidad: float, destino: Path) -> list[t
     import edge_tts
 
     nombre = voz.rsplit("-", 1)[0] if voz.endswith(("-Male", "-Female")) else voz
-    porcentaje = round((velocidad - 1) * 100)
+    porcentaje = round((velocidad * 1.08 - 1) * 100)  # un poco más rápido: ritmo de Shorts
     comunicar = edge_tts.Communicate(texto, nombre, rate=f"{porcentaje:+d}%", boundary="WordBoundary")
     oidas = []
     with destino.open("wb") as archivo:

@@ -12,11 +12,11 @@ from __future__ import annotations
 import re
 
 # Duraciones que se pueden elegir (segundos).
-DURACIONES = (30, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600)
+DURACIONES = (30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600)
 LIMITE_SHORT = 180  # YouTube: más de 3 min ya no cuenta como Short
 
 # Palabras por segundo de una narración natural (con pausas entre frases).
-PALABRAS_POR_SEGUNDO = {"es": 2.6, "en": 2.5}
+PALABRAS_POR_SEGUNDO = {"es": 2.8, "en": 2.7}  # ritmo de Shorts que retienen
 
 IDIOMAS = {"es": "español neutro latinoamericano", "en": "natural American English"}
 
@@ -107,6 +107,8 @@ def escribir_guion(tema: str, nicho: str, segundos: int, idioma: str = "es",
 
     def generar(prompt: str) -> str:  # la IA de MoneyPrinterTurbo devuelve "Error: ..." en vez de fallar
         respuesta = (original(prompt) or "").strip()
+        if respuesta.lower().startswith("error:") and "cut off" in respuesta:  # se quedó sin espacio: otra vez
+            respuesta = (original(prompt + "\n\n(Responde de forma breve y directa.)") or "").strip()
         if respuesta.lower().startswith("error:"):
             raise RuntimeError(respuesta[6:].strip() or "la IA no respondió")
         return respuesta

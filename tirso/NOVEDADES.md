@@ -1,5 +1,15 @@
 # Novedades / What's new
 
+## 1.5.0
+- **Arreglado:** «response was cut off at the output token limit» con Groq. El modelo gastaba su espacio pensando; ahora piensa breve, tiene más espacio y, si aun así se corta, se reintenta una vez.
+- **Ideas virales (nueva página):** la IA mira lo que está pegando hoy (Google Trends, lo más leído de Wikipedia, Reddit y, con clave gratis, los Shorts de tu nicho con muchas más vistas que suscriptores) y propone temas con un dato sorprendente, puntuados por sorpresa, curiosidad y ganas de compartir. Un clic los agrega a tus temas.
+- **Guiones que enganchan:** antes de escribir, la IA investiga el tema (Wikipedia), escribe 10 ganchos y elige el mejor, arma el guion con datos cada vez más sorprendentes y un final que vuelve al inicio (para que se vea en bucle).
+- **Editor IA:** califica el guion (gancho, ritmo, novedad, claridad, final) y lo reescribe si saca menos de 8/10.
+- **Verificación de datos:** otra IA revisa cada afirmación contra las fuentes y corrige o quita lo dudoso. Las fuentes van en la descripción y el resumen en PARA_SUBIR.txt.
+- **5 títulos por video** para probar cuál funciona mejor.
+- **Tus vistas:** con la clave de YouTube, la página de ideas muestra tus videos más vistos y la IA aprende de ellos.
+- **Más ritmo:** narración más rápida (2,8 palabras por segundo), escenas de 1,5 a 3 segundos, golpe de cámara en la palabra más fuerte, entrada con zoom y destello, números que tiemblan al llegar, y objetos que brotan encima de otros. Nueva duración de 45 s.
+
 ## 1.4.1
 - **Pixabay en lugar de Pexels:** Pexels pausó las claves nuevas. Ahora puedes poner una clave gratis de Pixabay en Ajustes; si no hay clave de Pexels, los clips salen de Pixabay automáticamente.
 - Los canales con estilo Estudio ya no necesitan clave de clips de video.
