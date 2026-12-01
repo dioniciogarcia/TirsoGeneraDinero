@@ -61,7 +61,9 @@ const TEXTOS = {
     publicados_recientes: 'Publicados recientemente', ver_link: 'Ver en YouTube',
     // Canales
     canales_titulo: 'Canales', canales_sub: 'Cada canal tiene su propio estilo para que ninguno se parezca a otro.',
-    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)',
+    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)', duracion: 'Duración del video', motor: 'Estilo del video', motor_clasico: 'Clásico', motor_clasico_p: 'Clips de stock (Pexels) · rápido', motor_estudio: 'Estudio', motor_estudio_p: 'Ilustraciones animadas, números y subtítulos palabra por palabra',
+    motor_no: 'El motor Estudio no está listo en esta PC: {m}', logo: 'Logo en el video', logo_subir: 'Subir logo (PNG)', logo_quitar: 'Quitar', logo_palabras: 'Solo en temas con estas palabras (vacío = siempre)', logo_p: 'Va en una esquina y al final del video (motor Estudio).',
+    imagenes_t: 'Ilustraciones (motor Estudio)', imagenes_p: 'Gratis. Cloudflare da mejor calidad (cuenta gratis, unas 230 imágenes al día). Pollinations funciona sin cuenta pero es más lento.', proveedor: 'Servicio', cf_cuenta: 'Account ID de Cloudflare', cf_token: 'Token de Workers AI', poll_clave: 'Clave de Pollinations (opcional)', dur_short: 'Short / Reel · unas {p} palabras', dur_largo: 'Más de 3 min: en YouTube ya no cuenta como Short (video normal) · unas {p} palabras', seg: 's',
     canal_activo: 'Canal activo', voz: 'Voz', voz_grabada: 'Mi voz (grabada)', voz_grabada_p: 'Recomendado: canal más auténtico',
     voz_auto: 'Voz automática', voz_auto_p: 'Gratis · marcar "contenido sintético"', voz_elegir: 'Voz automática', velocidad_voz: 'Velocidad',
     estilo_guion: 'Estilo del guion', hashtags: 'Hashtags fijos (separados por espacio)', firma: 'Firma al final de la descripción',
@@ -155,7 +157,9 @@ const TEXTOS = {
     abrir_youtube: 'Open YouTube to upload', pasos_movil: 'From your phone: 1) download the video, 2) copy the title, 3) copy the description, 4) open YouTube.',
     publicados_recientes: 'Recently published', ver_link: 'View on YouTube',
     canales_titulo: 'Channels', canales_sub: 'Each channel has its own style so none looks like another.',
-    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)',
+    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)', duracion: 'Video length', motor: 'Video style', motor_clasico: 'Classic', motor_clasico_p: 'Stock clips (Pexels) · fast', motor_estudio: 'Studio', motor_estudio_p: 'Animated illustrations, numbers and word-by-word captions',
+    motor_no: 'The Studio engine is not ready on this PC: {m}', logo: 'Logo in the video', logo_subir: 'Upload logo (PNG)', logo_quitar: 'Remove', logo_palabras: 'Only for topics with these words (empty = always)', logo_p: 'Shown in a corner and at the end of the video (Studio engine).',
+    imagenes_t: 'Illustrations (Studio engine)', imagenes_p: 'Free. Cloudflare gives better quality (free account, about 230 images a day). Pollinations works without an account but is slower.', proveedor: 'Service', cf_cuenta: 'Cloudflare Account ID', cf_token: 'Workers AI token', poll_clave: 'Pollinations key (optional)', dur_short: 'Short / Reel · about {p} words', dur_largo: 'Over 3 min: on YouTube it is no longer a Short (regular video) · about {p} words', seg: 's',
     canal_activo: 'Channel active', voz: 'Voice', voz_grabada: 'My voice (recorded)', voz_grabada_p: 'Recommended: more authentic channel',
     voz_auto: 'Automatic voice', voz_auto_p: 'Free · mark as "synthetic content"', voz_elegir: 'Automatic voice', velocidad_voz: 'Speed',
     estilo_guion: 'Script style', hashtags: 'Fixed hashtags (space separated)', firma: 'Signature at the end of the description',
@@ -493,6 +497,19 @@ async function paginaCanales() {
       '<div class="rejilla r2"><div class="campo"><label for="c-nombre">' + t('nombre_canal') + '</label><input type="text" id="c-nombre" data-campo="nombre" value="' + e(c.nombre) + '"></div>' +
         '<div class="campo"><label for="c-vpd">' + t('videos_dia') + '</label><input type="number" min="1" max="20" id="c-vpd" data-campo="videos_por_dia" value="' + c.videos_por_dia + '"></div></div>' +
       '<div class="campo"><label for="c-nicho">' + t('nicho') + '</label><input type="text" id="c-nicho" data-campo="nicho" value="' + e(c.nicho) + '"></div>' +
+      '<div class="campo"><label for="c-dur">' + t('duracion') + '</label><select id="c-dur" data-campo="duracion">' +
+        DURACIONES.map((d) => '<option value="' + d + '"' + (d === c.duracion ? ' selected' : '') + '>' + nombreDuracion(d) + '</option>').join('') +
+        '</select><div class="d" id="c-dur-ayuda" style="font-size:13px;opacity:.75;margin-top:4px">' + ayudaDuracion(c) + '</div></div>' +
+      '<div class="campo"><span class="etiqueta">' + t('motor') + '</span><div class="rejilla r2">' +
+        '<button class="opcion" data-accion="motor" data-valor="clasico" aria-pressed="' + (c.motor !== 'estudio') + '"><div class="t">' + t('motor_clasico') + '</div><div class="d">' + t('motor_clasico_p') + '</div></button>' +
+        '<button class="opcion" data-accion="motor" data-valor="estudio" aria-pressed="' + (c.motor === 'estudio') + '"><div class="t">' + t('motor_estudio') + '</div><div class="d">' + t('motor_estudio_p') + '</div></button></div>' +
+        (c.motor === 'estudio' && S.estudio && !S.estudio.ok ? '<div class="d" style="font-size:13px;color:#e8833a;margin-top:6px">' + e(t('motor_no', { m: S.estudio.motivo })) + '</div>' : '') + '</div>' +
+      '<div class="campo"><span class="etiqueta">' + t('logo') + '</span><div class="fila" style="gap:14px;align-items:center">' +
+        (c.logo ? '<img src="/api/canales/' + encodeURIComponent(c.id) + '/logo?v=' + Date.now() + '" alt="logo" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#20242c;padding:4px">' : '') +
+        '<label class="btn chico">' + t('logo_subir') + '<input type="file" accept="image/png,image/webp,image/jpeg" data-cambio="subir-logo" hidden></label>' +
+        (c.logo ? '<button class="btn chico" data-accion="quitar-logo">' + t('logo_quitar') + '</button>' : '') + '</div>' +
+        '<div class="d" style="font-size:13px;opacity:.75;margin-top:4px">' + t('logo_p') + '</div>' +
+        (c.logo ? '<input type="text" data-campo="logo_palabras" style="margin-top:8px" placeholder="' + t('logo_palabras') + '" aria-label="' + t('logo_palabras') + '" value="' + e((c.logo_palabras || []).join(', ')) + '">' : '') + '</div>' +
       '<div class="campo"><span class="etiqueta">' + t('voz') + '</span><div class="rejilla r2">' +
         '<button class="opcion" data-accion="modo-voz" data-valor="grabacion" aria-pressed="' + (c.modo_voz === 'grabacion') + '"><div class="t">' + t('voz_grabada') + '</div><div class="d">' + t('voz_grabada_p') + '</div></button>' +
         '<button class="opcion" data-accion="modo-voz" data-valor="tts" aria-pressed="' + (c.modo_voz === 'tts') + '"><div class="t">' + t('voz_auto') + '</div><div class="d">' + t('voz_auto_p') + '</div></button></div></div>' +
@@ -646,6 +663,7 @@ async function seguirActualizacion(versionAnterior) {
 
 async function paginaAjustes() {
   const a = S.ajustes = await api('/api/ajustes');
+  S.estudio = a.estudio;
   S.driveConfig = await api('/api/tirsodrive');
   const fila = (id, titulo, clave, enlace) =>
     '<div class="conexion"><div class="info"><div style="font-weight:600">' + titulo + '</div><div class="subtitulo">' + (clave ? t('clave_actual', { k: e(clave) }) : t('sin_clave')) +
@@ -666,6 +684,17 @@ async function paginaAjustes() {
         '<form class="fila" data-envio="clave" data-servicio="telegram_token" style="flex:1 1 100%"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.telegram_token ? t('clave_actual', { k: e(a.telegram_token) }) : 'Token @BotFather') + '" style="flex:1 1 240px" aria-label="Token"><button class="btn" type="submit">' + t('guardar') + '</button>' +
         '<button class="btn" type="button" data-accion="buscar-chat"' + (a.telegram_token ? '' : ' disabled') + '>' + t('buscar_chat') + '</button>' +
         '<button class="btn" type="button" data-accion="probar" data-servicio="telegram"' + (a.telegram ? '' : ' disabled') + '>' + t('probar') + '</button></form></div></section>' +
+    '<section class="tarjeta col" style="gap:12px"><div><h2 style="font-size:18px">' + t('imagenes_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('imagenes_p') + '</p></div>' +
+      '<div class="fila"><span class="subtitulo">' + t('proveedor') + '</span><div class="segmentado">' +
+        '<button data-accion="proveedor-imagenes" data-valor="cloudflare" aria-pressed="' + (a.proveedor_imagenes === 'cloudflare') + '">Cloudflare</button>' +
+        '<button data-accion="proveedor-imagenes" data-valor="pollinations" aria-pressed="' + (a.proveedor_imagenes !== 'cloudflare') + '">Pollinations</button></div>' +
+        '<button class="btn chico" data-accion="probar" data-servicio="imagenes">' + t('probar') + '</button>' +
+        ' <a class="subtitulo" href="https://developers.cloudflare.com/workers-ai/get-started/rest-api/" target="_blank" rel="noopener">' + t('como_conseguir') + '</a></div>' +
+      (a.proveedor_imagenes === 'cloudflare' ?
+        '<form class="fila" data-envio="clave" data-servicio="cloudflare_cuenta"><input type="text" name="valor" autocomplete="off" placeholder="' + (a.cloudflare_cuenta ? e(a.cloudflare_cuenta) : t('cf_cuenta')) + '" style="flex:1 1 240px" aria-label="' + t('cf_cuenta') + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>' +
+        '<form class="fila" data-envio="clave" data-servicio="cloudflare_token"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.cloudflare_token ? t('clave_actual', { k: e(a.cloudflare_token) }) : t('cf_token')) + '" style="flex:1 1 240px" aria-label="' + t('cf_token') + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>'
+        : '<form class="fila" data-envio="clave" data-servicio="pollinations_clave"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.pollinations_clave ? t('clave_actual', { k: e(a.pollinations_clave) }) : t('poll_clave')) + '" style="flex:1 1 240px" aria-label="' + t('poll_clave') + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>') +
+    '</section>' +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
       '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
       '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
@@ -708,13 +737,26 @@ async function esperarRegreso() {
 // ---------------------------------------------------------------------------
 // Acciones
 // ---------------------------------------------------------------------------
+const DURACIONES = [30, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600];
+function nombreDuracion(d) {
+  if (d < 60) return d + ' ' + t('seg');
+  const m = d / 60;
+  return (S.idioma === 'en' ? String(m) : String(m).replace('.', ',')) + ' min';
+}
+function ayudaDuracion(c) {
+  const p = Math.round(c.duracion * ((c.idioma || 'es').startsWith('en') ? 2.5 : 2.6) * (c.modo_voz === 'tts' ? c.velocidad_voz : 1));
+  return t(c.duracion > 180 ? 'dur_largo' : 'dur_short', { p: p });
+}
+
 function campoCanal(el) {
   const c = S.canales.edicion; if (!c) return;
   const campo = el.dataset.campo;
   if (campo === 'activo') c.activo = el.checked;
   else if (campo === 'videos_por_dia') c.videos_por_dia = parseInt(el.value || '1', 10);
+  else if (campo === 'duracion') { c.duracion = parseInt(el.value, 10); const a = document.getElementById('c-dur-ayuda'); if (a) a.textContent = ayudaDuracion(c); }
   else if (campo === 'velocidad_voz') { c.velocidad_voz = parseFloat(el.value); el.previousElementSibling.textContent = t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)'; }
   else if (campo === 'hashtags_fijos') c.hashtags_fijos = el.value.split(/[\s,]+/).filter(Boolean);
+  else if (campo === 'logo_palabras') c.logo_palabras = el.value.split(',').map((x) => x.trim()).filter(Boolean);
   else c[campo] = el.value;
 }
 
@@ -820,13 +862,25 @@ const ACCIONES = {
   // Canales
   'elegir-canal': (el) => { S.canales.sel = el.dataset.canal; S.canales.edicion = null; S.canales.sugerencias = null; render(); },
   'modo-voz': (el) => { S.canales.edicion.modo_voz = el.dataset.valor; render(); },
+  'motor': async (el) => {
+    S.canales.edicion.motor = el.dataset.valor;
+    if (!S.estudio) { try { S.estudio = (await api('/api/ajustes')).estudio; } catch (err) { S.estudio = null; } }
+    render();
+  },
+  'quitar-logo': async () => {
+    const c = S.canales.edicion;
+    try { const r = await api('/api/canales/' + encodeURIComponent(c.id) + '/logo', { method: 'DELETE' }); c.logo = r.logo; render(); } catch (err) { fallo(err); }
+  },
+  'proveedor-imagenes': async (el) => {
+    try { await api('/api/ajustes/claves', { method: 'PUT', json: { proveedor_imagenes: el.dataset.valor } }); aviso(t('guardado')); await refrescar(); } catch (err) { fallo(err); }
+  },
   'color-sub': (el) => { S.canales.edicion.subtitulos.color = el.dataset.valor; render(); },
   'modo-sub': (el) => { S.canales.edicion.subtitulos.modo = el.dataset.valor; render(); },
   animacion: (el) => { S.canales.edicion.subtitulos.animacion = el.checked ? 'pop_spring' : 'none'; },
   async 'guardar-canal'(el, silencioso) {
     const c = S.canales.edicion;
     const cuerpo = { nombre: c.nombre, nicho: c.nicho, activo: c.activo, videos_por_dia: c.videos_por_dia, modo_voz: c.modo_voz, voz: c.voz,
-      velocidad_voz: c.velocidad_voz, instrucciones_guion: c.instrucciones_guion, hashtags_fijos: c.hashtags_fijos, firma: c.firma, subtitulos: c.subtitulos, musica: c.musica };
+      velocidad_voz: c.velocidad_voz, instrucciones_guion: c.instrucciones_guion, duracion: c.duracion, motor: c.motor || 'clasico', logo_palabras: c.logo_palabras || [], hashtags_fijos: c.hashtags_fijos, firma: c.firma, subtitulos: c.subtitulos, musica: c.musica };
     try {
       const r = await api('/api/canales/' + encodeURIComponent(c.id), { method: 'PUT', json: cuerpo });
       S.canales.edicion = r;
@@ -975,6 +1029,11 @@ document.addEventListener('change', async (ev) => {
   }
   if (el.dataset.cambio === 'drive-defecto') {
     try { await api('/api/tirsodrive/ajustes', { method: 'PUT', json: { canal_defecto: el.value } }); aviso(t('guardado')); } catch (err) { fallo(err); }
+  }
+  if (el.dataset.cambio === 'subir-logo' && el.files[0]) {
+    const c = S.canales.edicion; const datos = new FormData(); datos.append('archivo', el.files[0]);
+    try { const r = await fetch('/api/canales/' + encodeURIComponent(c.id) + '/logo', { method: 'POST', body: datos }); const j = await r.json(); if (!r.ok) throw new Error(j.detail); c.logo = j.logo; aviso(t('guardado')); render(); }
+    catch (err) { fallo(err); }
   }
   if (el.dataset.cambio === 'subir-musica' && el.files.length) {
     const c = S.canales.edicion;

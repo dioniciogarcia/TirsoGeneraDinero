@@ -329,19 +329,38 @@ def registrar(perfil: Perfil, tema: str, carpeta: Path, estado: str) -> None:
 # Flujos principales
 # ---------------------------------------------------------------------------
 
+def escribir_guion(perfil: Perfil, tema: str) -> str:
+    """Guion a la medida de la duración elegida para el canal."""
+    from tirso import guiones
+
+    return guiones.escribir_guion(tema, perfil.nicho, perfil.duracion, perfil.idioma,
+                                  perfil.instrucciones_guion, perfil.velocidad_voz)
+
+
 def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                    audio: str, azar) -> Path:
-    musica = preparar_musica(perfil, azar)
-    resultado = ejecutar_mpt(construir_argumentos(
-        perfil, tema, guion=guion, audio=audio, musica=musica,
-    ))
-    videos = resultado.get("videos") or []
-    if not videos:
-        raise RuntimeError("MoneyPrinterTurbo terminó sin devolver un video")
-    guion_final = resultado.get("script") or guion
+    if not guion:
+        guion = escribir_guion(perfil, tema)
+    if perfil.motor == "estudio":
+        from tirso import estudio
+
+        cancion = elegir_musica(perfil, azar)
+        videos = [str(estudio.hacer_video(perfil, tema, guion, carpeta, audio=audio, musica_propia=cancion or ""))]
+        guion_final = guion
+    else:
+        musica = preparar_musica(perfil, azar)
+        resultado = ejecutar_mpt(construir_argumentos(
+            perfil, tema, guion=guion, audio=audio, musica=musica,
+        ))
+        videos = resultado.get("videos") or []
+        if not videos:
+            raise RuntimeError("MoneyPrinterTurbo terminó sin devolver un video")
+        guion_final = resultado.get("script") or guion
     textos = generar_textos(tema, guion_final, perfil.idioma)
     video = escribir_paquete(perfil, carpeta, tema, guion_final, Path(videos[0]),
                              textos, uso_ia_voz=not audio)
+    if perfil.motor == "estudio":  # el paquete ya tiene su copia (video.mp4)
+        (carpeta / "render.mp4").unlink(missing_ok=True)
     info = leer_info(carpeta) if (carpeta / "info.json").is_file() else {}
     info.setdefault("creado", datetime.now().isoformat(timespec="seconds"))
     info.update({"canal": perfil.id, "tema": tema, "estado": ESTADO_LISTO,
@@ -390,8 +409,7 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
         carpeta = nueva_carpeta(perfil, tema, datetime.now())
         try:
             if perfil.modo_voz == "grabacion":
-                resultado = ejecutar_mpt(construir_argumentos(perfil, tema, solo_guion=True))
-                guion = resultado.get("script", "").strip()
+                guion = escribir_guion(perfil, tema)
                 (carpeta / "GUION_PARA_GRABAR.txt").write_text(
                     f"TEMA: {tema}\n\nLee este texto en voz alta y graba con el celular.\n"
                     "Guarda la grabación en esta carpeta con el nombre voz "

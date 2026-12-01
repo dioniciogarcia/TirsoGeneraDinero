@@ -6,6 +6,7 @@ celular en el mismo Wi-Fi, protegido con un PIN).
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import secrets
@@ -252,7 +253,9 @@ def perfil_a_dict(perfil: perfiles.Perfil, historial: dict | None = None) -> dic
         "instrucciones_guion": perfil.instrucciones_guion, "parrafos": perfil.parrafos,
         "hashtags_fijos": perfil.hashtags_fijos, "firma": perfil.firma,
         "formato": perfil.formato, "transicion": perfil.transicion,
-        "duracion_clip": perfil.duracion_clip,
+        "duracion_clip": perfil.duracion_clip, "duracion": perfil.duracion,
+        "motor": perfil.motor, "logo": bool(perfil.logo and (perfiles.CARPETA_LOGOS / perfil.logo).is_file()),
+        "logo_palabras": perfil.logo_palabras,
         "subtitulos": perfil.subtitulos, "musica": perfil.musica,
         "canciones": canciones,
         "temas_pendientes": pendientes, "temas_total": len(generar.leer_temas(perfil)),
@@ -283,6 +286,13 @@ def guardar_config(cambios: list[tuple[str, str, object]]) -> None:
         texto = configurar.poner_valor(texto, seccion, clave, valor)
     tomllib.loads(texto)
     configurar.CONFIG.write_text(texto, encoding="utf-8")
+
+
+def estado_estudio() -> dict:
+    from tirso.estudio import render
+
+    ok, motivo = render.disponible()
+    return {"ok": ok, "motivo": motivo}
 
 
 def ocultar(clave: str) -> str:
@@ -351,6 +361,9 @@ class PedidoCanal(BaseModel):
     voz: str = "es-BO-MarceloNeural-Male"
     velocidad_voz: float = 1.0
     instrucciones_guion: str = ""
+    duracion: int = 60
+    motor: str = Field("clasico", pattern="^(clasico|estudio)$")
+    logo_palabras: list[str] = []
     hashtags_fijos: list[str] = []
     firma: str = ""
     subtitulos: dict = {}
@@ -375,6 +388,10 @@ class PedidoClaves(BaseModel):
     groq: str | None = None
     pexels: str | None = None
     telegram_token: str | None = None
+    proveedor_imagenes: str | None = Field(None, pattern="^(pollinations|cloudflare)$")
+    cloudflare_cuenta: str | None = None
+    cloudflare_token: str | None = None
+    pollinations_clave: str | None = None
 
 
 class PedidoTirsoDrive(BaseModel):
@@ -607,10 +624,50 @@ def crear_app(pin: str = "") -> FastAPI:
             else:
                 setattr(perfil, campo, valor)
         perfil.hashtags_fijos = [h.strip() for h in perfil.hashtags_fijos if h.strip()]
+        perfil.logo_palabras = [p.strip() for p in perfil.logo_palabras if p.strip()]
         try:
             perfiles.guardar_perfil(perfil)
         except PerfilInvalido as exc:
             raise HTTPException(400, str(exc)) from exc
+        return perfil_a_dict(perfiles.buscar_perfil(canal))
+
+    @app.get("/api/canales/{canal}/logo")
+    def ver_logo(canal: str):
+        perfil = perfiles.buscar_perfil(canal)
+        archivo = perfiles.CARPETA_LOGOS / perfil.logo if perfil.logo else None
+        if not archivo or not archivo.is_file():
+            raise HTTPException(404, "sin_logo")
+        return FileResponse(archivo, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/canales/{canal}/logo")
+    async def subir_logo(canal: str, archivo: UploadFile = File(...)):
+        from PIL import Image
+
+        perfil = perfiles.buscar_perfil(canal)
+        datos = await archivo.read()
+        if len(datos) > 15 * 1024 * 1024:
+            raise HTTPException(413, "muy_grande")
+        try:
+            imagen = Image.open(io.BytesIO(datos))
+            imagen.load()
+        except Exception as exc:
+            raise HTTPException(400, "no_es_imagen") from exc
+        imagen = imagen.convert("RGBA")
+        imagen.thumbnail((1024, 1024))
+        perfiles.CARPETA_LOGOS.mkdir(parents=True, exist_ok=True)
+        nombre = f"{perfil.id}.png"
+        imagen.save(perfiles.CARPETA_LOGOS / nombre, "PNG")
+        perfil.logo = nombre
+        perfiles.guardar_perfil(perfil)
+        return perfil_a_dict(perfiles.buscar_perfil(canal))
+
+    @app.delete("/api/canales/{canal}/logo")
+    def quitar_logo(canal: str):
+        perfil = perfiles.buscar_perfil(canal)
+        if perfil.logo:
+            (perfiles.CARPETA_LOGOS / perfil.logo).unlink(missing_ok=True)
+        perfil.logo = ""
+        perfiles.guardar_perfil(perfil)
         return perfil_a_dict(perfiles.buscar_perfil(canal))
 
     @app.post("/api/canales")
@@ -691,6 +748,11 @@ def crear_app(pin: str = "") -> FastAPI:
             "pexels": ocultar((app_cfg.get("pexels_api_keys") or [""])[0]),
             "telegram": bool(tirso_cfg.get("telegram_token") and tirso_cfg.get("telegram_chat_id")),
             "telegram_token": ocultar(tirso_cfg.get("telegram_token", "")),
+            "proveedor_imagenes": tirso_cfg.get("proveedor_imagenes", "pollinations"),
+            "cloudflare_cuenta": tirso_cfg.get("cloudflare_cuenta", ""),
+            "cloudflare_token": ocultar(tirso_cfg.get("cloudflare_token", "")),
+            "pollinations_clave": ocultar(tirso_cfg.get("pollinations_clave", "")),
+            "estudio": estado_estudio(),
             "programacion": estado_programacion(),
             "carpeta_salida": str(perfiles.CARPETA_SALIDA),
             "windows": es_windows(),
@@ -711,6 +773,10 @@ def crear_app(pin: str = "") -> FastAPI:
             cambios.append(("app", "pexels_api_keys", [valor] if valor else []))
         if pedido.telegram_token is not None:
             cambios.append(("tirso", "telegram_token", pedido.telegram_token.strip()))
+        for campo in ("proveedor_imagenes", "cloudflare_cuenta", "cloudflare_token", "pollinations_clave"):
+            valor = getattr(pedido, campo)
+            if valor is not None:
+                cambios.append(("tirso", campo, valor.strip()))
         guardar_config(cambios)
         return ajustes(request)
 
@@ -730,6 +796,18 @@ def crear_app(pin: str = "") -> FastAPI:
                 return {"ok": r.status_code == 200, "mensaje": f"HTTP {r.status_code}"}
             except requests.RequestException as exc:
                 return {"ok": False, "mensaje": str(exc)}
+        if servicio == "imagenes":
+            from tirso import estudio
+            from tirso.estudio import imagenes
+
+            ajustes = estudio.ajustes_imagenes()
+            nombre = ajustes["proveedor_imagenes"]
+            try:
+                fn = imagenes._cloudflare if nombre == "cloudflare" else imagenes._pollinations
+                datos = fn("a red apple" + imagenes.ESTILO, ajustes, 1)
+                return {"ok": len(datos) > 1000, "mensaje": f"{nombre}: OK ({len(datos) // 1024} KB)"}
+            except Exception as exc:
+                return {"ok": False, "mensaje": f"{nombre}: {exc}"}
         if servicio == "telegram":
             from tirso.telegram import Telegram
 

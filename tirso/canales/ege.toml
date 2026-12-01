@@ -18,7 +18,6 @@ parrafos = 1
 instrucciones = """
 Narra como una historia con suspenso: contexto, giro y cierre sorprendente.
 Usa fechas y nombres reales y verificables. Nada inventado.
-Duración para leer en voz alta: entre 40 y 55 segundos.
 """
 
 [video]
