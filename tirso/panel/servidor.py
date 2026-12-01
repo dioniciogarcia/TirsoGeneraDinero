@@ -387,6 +387,7 @@ class PedidoPublicado(BaseModel):
 class PedidoClaves(BaseModel):
     groq: str | None = None
     pexels: str | None = None
+    pixabay: str | None = None
     telegram_token: str | None = None
     proveedor_imagenes: str | None = Field(None, pattern="^(pollinations|cloudflare)$")
     cloudflare_cuenta: str | None = None
@@ -453,7 +454,7 @@ def crear_app(pin: str = "") -> FastAPI:
             datos = perfil_a_dict(perfil, historial)
             canales.append({k: datos[k] for k in (
                 "id", "nombre", "nicho", "activo", "modo_voz", "videos_por_dia",
-                "temas_total", "temas_usados", "subtitulos")} |
+                "temas_total", "temas_usados", "subtitulos", "motor")} |
                 {"pendientes": len(datos["temas_pendientes"])})
         config = leer_config()
         app_cfg = config.get("app", {})
@@ -466,8 +467,9 @@ def crear_app(pin: str = "") -> FastAPI:
                                       and p["publicado"].startswith(mes)),
             },
             "canales": canales,
-            "listo_para_generar": bool(app_cfg.get("groq_api_key")) and bool(
-                (app_cfg.get("pexels_api_keys") or [""])[0]),
+            "listo_para_generar": bool(app_cfg.get("groq_api_key")) and (
+                bool((app_cfg.get("pexels_api_keys") or [""])[0]) or bool((app_cfg.get("pixabay_api_keys") or [""])[0])
+                or any(c.get("motor") == "estudio" for c in canales if c.get("activo", True))),
             "trabajo": TRABAJOS.resumen(),
             "tirsodrive": tirsodrive.resumen_config(),
         }
@@ -746,6 +748,7 @@ def crear_app(pin: str = "") -> FastAPI:
         return {
             "groq": ocultar(app_cfg.get("groq_api_key", "")),
             "pexels": ocultar((app_cfg.get("pexels_api_keys") or [""])[0]),
+            "pixabay": ocultar((app_cfg.get("pixabay_api_keys") or [""])[0]),
             "telegram": bool(tirso_cfg.get("telegram_token") and tirso_cfg.get("telegram_chat_id")),
             "telegram_token": ocultar(tirso_cfg.get("telegram_token", "")),
             "proveedor_imagenes": tirso_cfg.get("proveedor_imagenes", "pollinations"),
@@ -768,6 +771,9 @@ def crear_app(pin: str = "") -> FastAPI:
         cambios = []
         if pedido.groq is not None:
             cambios += [("app", "llm_provider", "groq"), ("app", "groq_api_key", pedido.groq.strip())]
+        if pedido.pixabay is not None:
+            valor = pedido.pixabay.strip()
+            cambios.append(("app", "pixabay_api_keys", [valor] if valor else []))
         if pedido.pexels is not None:
             valor = pedido.pexels.strip()
             cambios.append(("app", "pexels_api_keys", [valor] if valor else []))
@@ -785,6 +791,16 @@ def crear_app(pin: str = "") -> FastAPI:
         config = leer_config()
         if servicio == "groq":
             return ejecutar_ia("probar", tiempo=60)
+        if servicio == "pixabay":
+            clave = (config.get("app", {}).get("pixabay_api_keys") or [""])[0]
+            if not clave:
+                return {"ok": False, "mensaje": "sin_clave"}
+            try:
+                r = requests.get("https://pixabay.com/api/videos/", params={"key": clave, "q": "nature", "per_page": 3},
+                                 timeout=20)
+                return {"ok": r.status_code == 200, "mensaje": f"HTTP {r.status_code}"}
+            except requests.RequestException as exc:
+                return {"ok": False, "mensaje": str(exc)}
         if servicio == "pexels":
             clave = (config.get("app", {}).get("pexels_api_keys") or [""])[0]
             if not clave:

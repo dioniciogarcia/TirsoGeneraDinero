@@ -1,5 +1,9 @@
 # Novedades / What's new
 
+## 1.4.1
+- **Pixabay en lugar de Pexels:** Pexels pausó las claves nuevas. Ahora puedes poner una clave gratis de Pixabay en Ajustes; si no hay clave de Pexels, los clips salen de Pixabay automáticamente.
+- Los canales con estilo Estudio ya no necesitan clave de clips de video.
+
 ## 1.4.0
 - **Motor Estudio (nuevo estilo de video):** ilustraciones creadas con IA y recortadas, un cerebro de neón, termómetro, moléculas y vapor animados, números grandes que cuentan, etiquetas con el nombre de cada concepto, subtítulos palabra por palabra con recuadro de selección, efectos de sonido y música original. Se elige por canal en Canales → Estilo del video.
 - **Director IA:** convierte el guion en escenas de 2 a 4 segundos, reutiliza un objeto principal (cambiándolo) para enganchar, y solo muestra números que están en el guion.

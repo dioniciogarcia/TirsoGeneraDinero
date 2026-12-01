@@ -170,3 +170,16 @@ def test_configurar_edita_toml_sin_romperlo():
     assert datos["ui"]["voice_name"] == "es-BO-MarceloNeural-Male"
     assert datos["tirso"]["telegram_chat_id"] == "42"
     assert "WebUI Preferences" in texto  # se conservan los comentarios
+
+
+def test_pixabay_reemplaza_a_pexels_sin_clave(tmp_path, monkeypatch):
+    from tirso import configurar
+
+    config = tmp_path / "config.toml"
+    monkeypatch.setattr(configurar, "CONFIG", config)
+    config.write_text('[app]\npexels_api_keys = []\npixabay_api_keys = ["abc"]\n', encoding="utf-8")
+    assert generar.fuente_efectiva("pexels") == "pixabay"
+    config.write_text('[app]\npexels_api_keys = ["x"]\npixabay_api_keys = []\n', encoding="utf-8")
+    assert generar.fuente_efectiva("pexels") == "pexels"
+    assert generar.fuente_efectiva("pixabay") == "pexels"
+    assert generar.fuente_efectiva("local") == "local"
