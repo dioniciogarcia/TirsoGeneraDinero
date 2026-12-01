@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import re
 import time
 import urllib.parse
 from pathlib import Path
@@ -60,6 +61,10 @@ def _pollinations(prompt: str, ajustes: dict, semilla: int) -> bytes:
         r = requests.get(url, params=parametros, headers=cabeceras, timeout=150)
         if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
             return r.content
+        if r.status_code == 402 and "FREE_LIMIT" in r.text:  # gratis: 1 imagen cada 45 s por IP
+            m = re.search(r"[Rr]etry after (\d+)\s*s", r.text)
+            time.sleep(min(60, int(m.group(1)) if m else 45) + 2)
+            continue
         if r.status_code in (429, 500, 502, 503):  # servicio gratis ocupado: se espera y se reintenta
             time.sleep(10 + intento * 5)
             continue

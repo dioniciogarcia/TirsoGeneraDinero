@@ -1,5 +1,8 @@
 # Novedades / What's new
 
+## 1.7.2
+- **Arreglado (motor Estudio):** Pollinations gratis solo da 1 imagen cada 45 segundos por conexión; antes fallaban casi todas las ilustraciones y salían círculos vacíos. Ahora espera lo que pide y la vuelve a pedir. Con Cloudflare (Ajustes → Avanzado) es mucho más rápido.
+
 ## 1.7.1
 - **El botón verde lo hace todo:** si un canal está en «grabar mi voz», Inicio te ofrece pasarlo a voz IA (ElevenLabs si pusiste la clave) con un clic. Los guiones que ya esperaban tu grabación se pueden terminar con voz IA («Terminar con voz IA»). Si el canal no tiene una voz de ElevenLabs elegida, se usa la primera de «My Voices».
 - **Más simple, con ElevenLabs al centro:** cada canal muestra primero «Voz del narrador (ElevenLabs)» con un botón ▶ Escuchar; grabar tu voz y la voz gratis quedan en «Otras opciones de voz». Los canales nuevos nacen con ElevenLabs. En Ajustes, ElevenLabs va primero y lo opcional (clips de stock, ilustraciones, YouTube) queda dentro de «Avanzado». Si falta la clave, Inicio te lo avisa.

@@ -78,3 +78,19 @@ def test_logo_por_tema(tmp_path, monkeypatch):
     assert perfil.logo_para("Por qué el cielo es azul") is None
     perfil.logo_palabras = []
     assert perfil.logo_para("Cualquier tema")
+
+
+def test_pollinations_espera_el_limite_gratis(monkeypatch):
+    from tirso.estudio import imagenes
+
+    class R:
+        def __init__(self, codigo, texto="", tipo="text/plain", contenido=b""):
+            self.status_code, self.text, self.headers, self.content = codigo, texto, {"content-type": tipo}, contenido
+
+    respuestas = iter([R(402, '{"error":{"code":"FREE_LIMIT","message":"Free limit reached: 1 image every 45 seconds per IP. Retry after 14s"}}'),
+                       R(200, tipo="image/jpeg", contenido=b"img")])
+    esperas = []
+    monkeypatch.setattr(imagenes.requests, "get", lambda *a, **k: next(respuestas))
+    monkeypatch.setattr(imagenes.time, "sleep", esperas.append)
+    assert imagenes._pollinations("una manzana", {}, 1) == b"img"
+    assert esperas == [16]
