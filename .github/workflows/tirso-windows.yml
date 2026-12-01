@@ -87,7 +87,7 @@ jobs:
           $env:PYTHONNOUSERSITE = "1"
           $env:PATH = "$base\tools;$env:PATH"
           $py = "$base\python\python.exe"
-          & $py -c "import app.config, tirso.panel.servidor, moviepy, edge_tts, telethon, tirso.tirsodrive; print('imports OK')"
+          & $py -c "import app.config, tirso.panel.servidor, tirso.panel.ventana, moviepy, edge_tts, telethon, tirso.tirsodrive, webview, clr; print('imports OK')"
           if ($LASTEXITCODE -ne 0) { throw "imports" }
           & $py -m tirso.generar --listar
           if ($LASTEXITCODE -ne 0) { throw "generar --listar" }
@@ -127,7 +127,20 @@ jobs:
             try { $r = Invoke-RestMethod "http://127.0.0.1:8600/api/version"; break } catch {}
           }
           if (-not $r) { Get-Content "$env:TIRSO_DATOS\logs\panel.log" -ErrorAction SilentlyContinue; throw "el .exe no abrio el panel" }
-          Write-Output "EXE OK: version $($r.version), instalado=$($r.instalado)"
+          Write-Output "EXE OK: version $($r.version), instalado=$($r.instalado), ventana=$($r.ventana)"
+          if (-not $r.ventana) { throw "el .exe no abrio en modo ventana" }
+          $titulo = $null
+          for ($i = 0; $i -lt 30 -and -not $titulo; $i++) {
+            Start-Sleep -Seconds 1
+            $titulo = Get-Process | Where-Object { $_.MainWindowTitle -eq 'TirsoGeneraDinero' } | Select-Object -First 1
+          }
+          $log = Get-Content "$env:TIRSO_DATOS\logs\panel.log" -Raw -ErrorAction SilentlyContinue
+          if ($log -match 'No se pudo abrir la ventana') { Write-Output $log; throw "WebView2 no abrio la ventana" }
+          if ($titulo) { Write-Output "Ventana OK: $($titulo.ProcessName) '$($titulo.MainWindowTitle)'" } else { Write-Output $log; throw "no aparecio la ventana" }
+          $escritorio = [Environment]::GetFolderPath('Desktop')
+          if (Test-Path (Join-Path $escritorio 'TirsoGeneraDinero.lnk')) { Write-Output "Acceso directo OK" } else { throw "no se creo el acceso directo" }
+          $foco = Invoke-RestMethod -Method Post "http://127.0.0.1:8600/api/ventana/mostrar"
+          Write-Output "Traer al frente: $($foco.ok)"
           if (-not (Test-Path "$env:TIRSO_DATOS\canales\tirso.toml")) { throw "no se crearon los datos del usuario" }
 
           # Simula una actualizacion rapida con el mismo script que usa el panel.

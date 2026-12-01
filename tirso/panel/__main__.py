@@ -23,6 +23,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="permitir abrirlo desde el celular en el mismo Wi-Fi (con PIN)")
     parser.add_argument("--puerto", type=int, default=8600)
     parser.add_argument("--sin-navegador", action="store_true")
+    parser.add_argument("--ventana", action="store_true",
+                        help="abrir en una ventana propia (WebView2) en lugar del navegador")
     args = parser.parse_args(argv)
 
     import uvicorn
@@ -38,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     host = "0.0.0.0" if celular else "127.0.0.1"
     pin = preferencias.get("pin", "") if celular else ""
     servidor.PUERTO = args.puerto
+    servidor.MODO_VENTANA = args.ventana
     url = f"http://127.0.0.1:{args.puerto}"
 
     print("=" * 56)
@@ -50,6 +53,12 @@ def main(argv: list[str] | None = None) -> int:
     print("  Para cerrar el panel, cierra esta ventana.")
     print("=" * 56)
 
+    if args.ventana:
+        from tirso import perfiles
+        from tirso.panel import ventana
+
+        datos = perfiles.CARPETA_DATOS or perfiles.RAIZ_PROYECTO
+        return ventana.abrir(servidor.crear_app(pin=pin), host, args.puerto, datos)
     if not args.sin_navegador:
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
     uvicorn.run(servidor.crear_app(pin=pin), host=host, port=args.puerto, log_level="warning")

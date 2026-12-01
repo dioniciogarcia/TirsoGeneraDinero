@@ -185,3 +185,23 @@ def test_huellas_del_empaquetado(tmp_path):
     (tmp_path / "a" / "x.txt").write_text("2")
     assert empaquetar.huella_carpeta(tmp_path / "a") != h1
     assert Path(empaquetar.RAIZ / "tirso" / "lanzador.py").is_file()
+
+
+def test_modo_ventana_y_accesos(instalado, monkeypatch, tmp_path):
+    from tirso.empaquetar import icono
+    from tirso.panel import ventana
+
+    monkeypatch.setattr(servidor, "MODO_VENTANA", True)
+    cliente = TestClient(servidor.crear_app())
+    assert cliente.get("/api/version").json()["ventana"] is True
+    assert cliente.post("/api/ventana/mostrar").json() == {"ok": False}  # sin ventana real
+    assert cliente.post("/api/ventana/atencion").json() == {"ok": False}
+    assert cliente.post("/api/accesos-directos").status_code == 400  # solo en el .exe de Windows
+    remoto = TestClient(servidor.crear_app(pin="333333"), client=("192.168.0.4", 1))
+    remoto.post("/pin", data={"pin": "333333"})
+    assert remoto.post("/api/ventana/mostrar").status_code == 403
+    assert lanzador.crear_accesos_directos(tmp_path / "x.exe") is False
+    destino = tmp_path / "icono.ico"
+    icono(str(destino))
+    assert destino.read_bytes()[:4] == b"\x00\x00\x01\x00"
+    assert ventana.archivo_icono().is_file()

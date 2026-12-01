@@ -3,7 +3,7 @@
 Se compila con PyInstaller en GitHub Actions. Solo usa la biblioteca estándar:
 busca el Python incluido junto al .exe y abre el panel en el navegador.
 
-    TirsoGeneraDinero.exe            abre el panel (o lo trae al frente si ya está abierto)
+    TirsoGeneraDinero.exe            abre el panel en su ventana (o la trae al frente si ya está abierta)
     TirsoGeneraDinero.exe --generar  genera los videos del día sin ventanas (tarea diaria)
 """
 
@@ -77,6 +77,35 @@ def panel_activo() -> bool:
         return False
 
 
+def traer_ventana() -> bool:
+    """Si el panel ya está abierto en su ventana, la trae al frente."""
+    try:
+        pedido = urllib.request.Request(URL + "/api/ventana/mostrar", data=b"", method="POST")
+        with urllib.request.urlopen(pedido, timeout=3) as r:
+            return bool(json.loads(r.read().decode("utf-8")).get("ok"))
+    except Exception:
+        return False
+
+
+def crear_accesos_directos(exe: Path) -> bool:
+    """Acceso directo en el Escritorio y en el menú Inicio (Windows)."""
+    if os.name != "nt":
+        return False
+    script = (
+        "$w = New-Object -ComObject WScript.Shell; "
+        "foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) { "
+        "$s = $w.CreateShortcut((Join-Path $d 'TirsoGeneraDinero.lnk')); "
+        f"$s.TargetPath = '{exe}'; $s.WorkingDirectory = '{exe.parent}'; "
+        f"$s.IconLocation = '{exe},0'; $s.Description = 'TirsoGeneraDinero'; $s.Save() }}"
+    )
+    try:
+        resultado = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                                   capture_output=True, timeout=60, creationflags=SIN_VENTANA)
+        return resultado.returncode == 0
+    except Exception:
+        return False
+
+
 def mensaje(texto: str) -> None:
     if os.name == "nt":
         try:
@@ -109,23 +138,31 @@ def main(argv: list[str] | None = None) -> int:
             return subprocess.call([str(python), "-m", "tirso.generar"], cwd=base / "app",
                                    env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=banderas)
 
-    if not panel_activo():
-        log = (registros / "panel.log").open("a", encoding="utf-8")
-        log.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M')} =====\n")
-        log.flush()
-        subprocess.Popen([str(python), "-m", "tirso.panel", "--sin-navegador", "--puerto", str(PUERTO)],
-                         cwd=base / "app", env=env, stdout=log, stderr=subprocess.STDOUT,
-                         stdin=subprocess.DEVNULL,
-                         creationflags=(banderas | SEPARADO) if os.name == "nt" else 0,
-                         close_fds=True)
-        for _ in range(120):
-            if panel_activo():
-                break
-            time.sleep(0.5)
-        else:
-            mensaje("El panel no pudo iniciar.\n\nRevisa el registro en:\n" + str(registros / "panel.log"))
-            return 1
-    webbrowser.open(URL)
+    marca = datos / ".accesos_directos"
+    if os.name == "nt" and getattr(sys, "frozen", False) and not marca.exists():
+        if crear_accesos_directos(Path(sys.executable).resolve()):
+            marca.write_text("ok", encoding="utf-8")
+
+    if panel_activo():
+        if not traer_ventana():
+            webbrowser.open(URL)
+        return 0
+
+    log = (registros / "panel.log").open("a", encoding="utf-8")
+    log.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M')} =====\n")
+    log.flush()
+    subprocess.Popen([str(python), "-m", "tirso.panel", "--ventana", "--sin-navegador", "--puerto", str(PUERTO)],
+                     cwd=base / "app", env=env, stdout=log, stderr=subprocess.STDOUT,
+                     stdin=subprocess.DEVNULL,
+                     creationflags=(banderas | SEPARADO) if os.name == "nt" else 0,
+                     close_fds=True)
+    for _ in range(120):
+        if panel_activo():
+            break
+        time.sleep(0.5)
+    else:
+        mensaje("El panel no pudo iniciar.\n\nRevisa el registro en:\n" + str(registros / "panel.log"))
+        return 1
     return 0
 
 

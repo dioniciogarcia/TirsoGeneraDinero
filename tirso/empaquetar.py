@@ -114,6 +114,7 @@ def armar(args: argparse.Namespace) -> dict:
         sitio_destino = next((dist / "python" / "lib").glob("python3.*")) / "site-packages"
     shutil.copytree(site, sitio_destino, ignore=IGNORAR, dirs_exist_ok=True)
     copiar_app(dist / "app")
+    icono(str(dist / "app" / "tirso" / "icono.ico"))
     herramientas = dist / "tools"
     herramientas.mkdir()
     for nombre in ("ffmpeg.exe", "ffprobe.exe", "ffmpeg", "ffprobe", "LICENSE.txt"):

@@ -98,7 +98,7 @@ const TEXTOS = {
     celular_titulo: 'Acceso desde el celular', celular_p: 'Abre el panel desde el celular conectado al mismo Wi-Fi, protegido con PIN.',
     celular_dir: 'Dirección: {u}', celular_pin: 'PIN: {p}', celular_reiniciar: 'Reinicia el panel para aplicar el cambio.', reiniciar: 'Reiniciar panel',
     reinicio_manual: 'Cierra el panel y vuelve a abrirlo (PANEL_CELULAR.bat para el celular).', reiniciando: 'Reiniciando el panel…',
-    cerrar_panel: 'Cerrar panel', cerrar_conf: '¿Cerrar el panel? Para volver, abre TirsoGeneraDinero otra vez.', panel_cerrado: 'Panel cerrado',
+    accesos: 'Crear accesos directos', accesos_ok: 'Listo: acceso directo en el Escritorio y en el menú Inicio.', cerrar_panel: 'Cerrar panel', cerrar_conf: '¿Cerrar el panel? Para volver, abre TirsoGeneraDinero otra vez.', panel_cerrado: 'Panel cerrado',
     panel_cerrado_p: 'Ya puedes cerrar esta pestaña. Para volver, abre TirsoGeneraDinero.', datos_en: 'Tus datos: {d}',
     error: 'Algo salió mal: {m}', cargando: 'Cargando…'
   },
@@ -191,7 +191,7 @@ const TEXTOS = {
     celular_titulo: 'Phone access', celular_p: 'Open the panel from your phone on the same Wi-Fi, protected with a PIN.',
     celular_dir: 'Address: {u}', celular_pin: 'PIN: {p}', celular_reiniciar: 'Restart the panel to apply the change.', reiniciar: 'Restart panel',
     reinicio_manual: 'Close the panel and open it again (PANEL_CELULAR.bat for phone access).', reiniciando: 'Restarting the panel…',
-    cerrar_panel: 'Close panel', cerrar_conf: 'Close the panel? To come back, open TirsoGeneraDinero again.', panel_cerrado: 'Panel closed',
+    accesos: 'Create shortcuts', accesos_ok: 'Done: shortcut on the Desktop and in the Start menu.', cerrar_panel: 'Close panel', cerrar_conf: 'Close the panel? To come back, open TirsoGeneraDinero again.', panel_cerrado: 'Panel closed',
     panel_cerrado_p: 'You can close this tab now. To come back, open TirsoGeneraDinero.', datos_en: 'Your data: {d}',
     error: 'Something went wrong: {m}', cargando: 'Loading…'
   }
@@ -207,6 +207,7 @@ const S = {
   drive: { canal: '', q: '', datos: null, sincronizando: false },
   canales: { sel: null, edicion: null, lista: [], sugerencias: null },
   ajustes: null,
+  ventana: false,
   actualizacion: null,
   sondeo: null
 };
@@ -305,7 +306,7 @@ function pintarLateral() {
       '<div class="segmentado"><button data-accion="tema" data-valor="light" aria-pressed="' + (S.tema === 'light') + '">' + icono('sol', 16) + t('claro') + '</button><button data-accion="tema" data-valor="dark" aria-pressed="' + (S.tema === 'dark') + '">' + icono('luna', 16) + t('oscuro') + '</button></div>' +
     '</div>' +
     '<div class="estado-pc"><span class="punto' + (listo ? '' : ' naranja') + '"></span>' + t(listo ? 'pc_lista' : 'pc_faltan') + '</div>' +
-    '<button class="nav preferencias" data-accion="salir" style="color:var(--tenue);font-size:14px">' + icono('salir', 18) + '<span class="etq">' + t('cerrar_panel') + '</span></button>';
+    (S.ventana ? '' : '<button class="nav preferencias" data-accion="salir" style="color:var(--tenue);font-size:14px">' + icono('salir', 18) + '<span class="etq">' + t('cerrar_panel') + '</span></button>');
 }
 
 // ---------------------------------------------------------------------------
@@ -333,7 +334,10 @@ async function sondear() {
     if (S.estado) S.estado.trabajo = tr && antes && antes.oculto && antes.id === tr.id ? antes : tr;
     pintarTrabajo();
     if (tr && tr.estado === 'corriendo') { S.sondeo = setTimeout(sondear, 1500); return; }
-    if (antes && antes.estado === 'corriendo') { await cargarEstado(); render(); }
+    if (antes && antes.estado === 'corriendo') {
+      if (S.ventana) api('/api/ventana/atencion', { method: 'POST' }).catch(() => {});
+      await cargarEstado(); render();
+    }
   } catch (err) { S.sondeo = setTimeout(sondear, 4000); }
 }
 
@@ -668,6 +672,7 @@ async function paginaAjustes() {
     tarjetaDrive(S.driveConfig) + tarjetaCelular(a) + tarjetaActualizacion(a) +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('carpeta') + '</h2><p class="subtitulo" style="margin:6px 0 0;word-break:break-all">' + e(a.carpeta_salida) + '</p></div>' +
       (a.windows ? '<button class="btn" data-accion="abrir-carpeta">' + t('abrir_carpeta') + '</button>' : '') +
+      (a.windows && a.instalado ? '<button class="btn" data-accion="accesos-directos">' + t('accesos') + '</button>' : '') +
       '</section>';
 }
 
@@ -873,6 +878,7 @@ const ACCIONES = {
     catch (err) { fallo(err); }
   },
   'abrir-carpeta': () => api('/api/abrir-carpeta', { method: 'POST' }).catch(fallo),
+  async 'accesos-directos'() { try { await api('/api/accesos-directos', { method: 'POST' }); aviso(t('accesos_ok')); } catch (err) { fallo(err); } },
   async 'sincronizar-drive'() {
     S.drive.sincronizando = true; await render();
     try { await api('/api/biblioteca/sincronizar', { method: 'POST' }); S.drive.datos = null; }
@@ -1010,4 +1016,5 @@ document.addEventListener('dragleave', (ev) => { const z = ev.target.closest && 
 document.addEventListener('drop', (ev) => { const z = ev.target.closest && ev.target.closest('#zona-subida'); if (z) { ev.preventDefault(); z.classList.remove('encima'); if (ev.dataTransfer.files[0]) subirVoz(ev.dataTransfer.files[0]); } });
 
 window.addEventListener('hashchange', () => { if (S.grabar.grabador && S.grabar.grabador.state === 'recording') S.grabar.grabador.stop(); refrescar(); });
+api('/api/version').then((v) => { S.ventana = !!v.ventana; pintarLateral(); }).catch(() => {});
 refrescar().then(sondear);
