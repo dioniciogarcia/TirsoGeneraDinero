@@ -53,7 +53,10 @@ class ErrorActualizacion(RuntimeError):
 
 
 def version_actual() -> str:
-    return (RAIZ_PROYECTO / "tirso" / "VERSION").read_text(encoding="utf-8").strip()
+    try:
+        return (RAIZ_PROYECTO / "tirso" / "VERSION").read_text(encoding="utf-8").strip()
+    except OSError:
+        return "0.0.0"
 
 
 def a_tupla(version: str) -> tuple[int, ...]:

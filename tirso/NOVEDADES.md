@@ -1,5 +1,10 @@
 # Novedades / What's new
 
+## 1.2.1
+- **Arreglado "Internal Server Error":** pasaba al abrir el .exe directamente desde dentro del ZIP (WinRAR/Windows borran esa carpeta temporal). Ahora el programa te avisa que primero hay que extraer el ZIP.
+- Si quedó abierto un panel viejo o dañado, el programa lo cierra solo y abre el bueno.
+- Si faltan archivos, se muestra una página clara con los pasos en lugar del error.
+
 ## 1.2.0
 - **Programa con ventana propia:** TirsoGeneraDinero.exe ya no abre Chrome; se abre en su propia ventana (motor WebView2 de Windows) con su ícono en la barra de tareas. Al cerrarla se cierra el programa.
 - Si vuelves a abrir el .exe con el programa abierto, trae la ventana al frente en lugar de abrir otra.

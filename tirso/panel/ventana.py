@@ -111,6 +111,10 @@ def abrir(app, host: str, puerto: int, datos: Path) -> int:
         if servidor_http.started:
             break
         time.sleep(0.05)
+    if not servidor_http.started:
+        # El puerto está ocupado por otro panel: no abrimos una ventana que mostraría el otro.
+        print(f"No se pudo usar el puerto {puerto}; se cancela la ventana.")
+        return 1
     url = f"http://127.0.0.1:{puerto}/"
 
     try:
