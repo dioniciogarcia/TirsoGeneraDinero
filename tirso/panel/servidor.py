@@ -115,6 +115,7 @@ def con_tirsodrive(funcion, tiempo: float = 600):
     except Exception as exc:
         raise HTTPException(502, f"tirsodrive: {exc}") from exc
 PUERTO = 8600
+MODO_VENTANA = False
 
 
 # ---------------------------------------------------------------------------
@@ -859,7 +860,36 @@ def crear_app(pin: str = "") -> FastAPI:
     @app.get("/api/version")
     def version():
         return {"version": actualizar.version_actual(), "instalado": actualizar.instalacion() is not None,
-                "releases": actualizar.URL_RELEASES}
+                "releases": actualizar.URL_RELEASES, "ventana": MODO_VENTANA}
+
+    @app.post("/api/ventana/mostrar")
+    def mostrar_ventana(request: Request):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        from tirso.panel import ventana
+
+        return {"ok": ventana.traer_al_frente()}
+
+    @app.post("/api/ventana/atencion")
+    def atencion_ventana(request: Request):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        from tirso.panel import ventana
+
+        return {"ok": ventana.llamar_atencion()}
+
+    @app.post("/api/accesos-directos")
+    def accesos_directos(request: Request):
+        if not es_local(request):
+            raise HTTPException(403, "solo_pc")
+        exe = os.environ.get("TIRSO_EXE", "")
+        if not exe or not es_windows():
+            raise HTTPException(400, "solo_instalado")
+        from tirso import lanzador
+
+        if not lanzador.crear_accesos_directos(Path(exe)):
+            raise HTTPException(500, "no_se_pudo")
+        return {"ok": True}
 
     @app.get("/api/actualizacion")
     def buscar_actualizacion():

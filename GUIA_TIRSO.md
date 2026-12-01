@@ -22,7 +22,7 @@ No necesita tarjeta gráfica. Todo lo pesado (guion, voz, clips) se hace en serv
 1. Entra a **[Releases](https://github.com/dioniciogarcia/TirsoGeneraDinero/releases/latest)** y descarga **`TirsoGeneraDinero-windows-x64.zip`**.
 2. Descomprímelo completo donde quieras (por ejemplo `C:\TirsoGeneraDinero`).
 3. Abre **`TirsoGeneraDinero.exe`**. Si Windows muestra "Windows protegió su PC", toca **Más información → Ejecutar de todas formas**.
-4. Se abre el panel. En **Ajustes** pega tus claves gratuitas de Groq y Pexels.
+4. Se abre el programa en su propia ventana y se crean accesos directos en el Escritorio y en el menú Inicio. En **Ajustes** pega tus claves gratuitas de Groq y Pexels.
 
 Ya trae todo incluido: Python, las dependencias y FFmpeg. No hay que instalar nada más.
 
@@ -74,7 +74,7 @@ Para crear un canal nuevo, copia un `.toml`, cámbiale el nombre (por ejemplo `c
 
 ## 3. Uso diario: el panel
 
-Haz doble clic en **`INICIAR_PANEL.bat`**. Se abre el panel en tu navegador (en español o inglés, con modo claro u oscuro):
+Con el .exe, el panel se abre en su propia ventana. Desde el código, haz doble clic en **`INICIAR_PANEL.bat`** y se abre en tu navegador. Está en español o inglés, con modo claro u oscuro:
 
 | Pantalla | Para qué sirve |
 |---|---|
