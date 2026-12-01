@@ -21,8 +21,8 @@ const TEXTOS = {
     idioma: 'Idioma', tema: 'Tema', claro: 'Claro', oscuro: 'Oscuro',
     pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
     hola: 'Hola', hoy_titulo: 'Videos de hoy',
-    hoy_texto: 'Se escriben los guiones de tus canales activos. Tú solo grabas tu voz y subes los videos desde el celular.',
-    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes', voz_principal: 'Voz del narrador (ElevenLabs)', voz_escuchar: '▶ Escuchar', voz_otras: 'Otras opciones de voz (grabar tu voz o voz gratis)', voz_usa_otra: 'Este canal usa {v}.', voz_usar_eleven: 'Usar ElevenLabs', voz_edge_n: 'la voz gratis de Microsoft', voz_mia_n: 'tu voz grabada',
+    hoy_texto: 'Se hace todo solo para tus canales activos: guion, voz de ElevenLabs y video. Tú solo los subes desde el celular.',
+    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes', uno_boton: 'Generar 1 video de prueba', uno_canal: 'Canal para el video de prueba', voz_principal: 'Voz del narrador (ElevenLabs)', voz_escuchar: '▶ Escuchar', voz_otras: 'Otras opciones de voz (grabar tu voz o voz gratis)', voz_usa_otra: 'Este canal usa {v}.', voz_usar_eleven: 'Usar ElevenLabs', voz_edge_n: 'la voz gratis de Microsoft', voz_mia_n: 'tu voz grabada',
     eleven_falta_t: 'Conecta ElevenLabs para voces naturales', eleven_falta_p: 'Pega tu clave en Ajustes y todos los canales usarán tus voces de «My Voices».', avanzado: 'Avanzado (opcional)', avanzado_p: 'Clips de stock, ilustraciones del motor Estudio y estadísticas de YouTube.', vozia_t: 'Estos canales esperan que grabes tu voz: {c}', vozia_p: 'Pásalos a voz IA y el botón verde hará todo solo: guion, voz de ElevenLabs y video.', vozia_boton: 'Usar voz IA en todos', vozia_listo: 'Listo: {c} ahora usan voz IA', vozia_eleven: ' (ElevenLabs)',
     completar_ia_t: 'Tienes {n} guion(es) esperando tu voz', completar_ia_p: 'Termínalos ahora con voz IA: se hacen los videos sin grabar nada.', completar_ia_boton: 'Terminar con voz IA',
     sin_canales_activos: 'No hay canales activos. Activa uno en Canales.',
@@ -127,8 +127,8 @@ const TEXTOS = {
     idioma: 'Language', tema: 'Theme', claro: 'Light', oscuro: 'Dark',
     pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
     hola: 'Hi', hoy_titulo: "Today's videos",
-    hoy_texto: 'Scripts are written for your active channels. You just record your voice and upload the videos from your phone.',
-    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings', voz_principal: 'Narrator voice (ElevenLabs)', voz_escuchar: '▶ Listen', voz_otras: 'Other voice options (record your voice or free voice)', voz_usa_otra: 'This channel uses {v}.', voz_usar_eleven: 'Use ElevenLabs', voz_edge_n: 'the free Microsoft voice', voz_mia_n: 'your recorded voice',
+    hoy_texto: 'Everything is done for your active channels: script, ElevenLabs voice and video. You just upload them from your phone.',
+    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings', uno_boton: 'Generate 1 test video', uno_canal: 'Channel for the test video', voz_principal: 'Narrator voice (ElevenLabs)', voz_escuchar: '▶ Listen', voz_otras: 'Other voice options (record your voice or free voice)', voz_usa_otra: 'This channel uses {v}.', voz_usar_eleven: 'Use ElevenLabs', voz_edge_n: 'the free Microsoft voice', voz_mia_n: 'your recorded voice',
     eleven_falta_t: 'Connect ElevenLabs for natural voices', eleven_falta_p: 'Paste your key in Settings and every channel will use your “My Voices”.', avanzado: 'Advanced (optional)', avanzado_p: 'Stock clips, Studio engine illustrations and YouTube stats.', vozia_t: 'These channels wait for you to record your voice: {c}', vozia_p: 'Switch them to AI voice and the green button does everything: script, ElevenLabs voice and video.', vozia_boton: 'Use AI voice on all', vozia_listo: 'Done: {c} now use AI voice', vozia_eleven: ' (ElevenLabs)',
     completar_ia_t: 'You have {n} script(s) waiting for your voice', completar_ia_p: 'Finish them now with AI voice: the videos are made without recording anything.', completar_ia_boton: 'Finish with AI voice',
     sin_canales_activos: 'No active channels. Turn one on in Channels.',
@@ -403,7 +403,10 @@ function paginaInicio() {
   let accion;
   if (!est.listo_para_generar) accion = '<div class="col" style="align-items:flex-start"><span class="chip naranja">' + t('faltan_claves') + '</span><a class="btn primario grande" href="#ajustes">' + t('ir_ajustes') + '</a></div>';
   else if (!activos.length) accion = '<a class="btn primario grande" href="#canales">' + t('sin_canales_activos') + '</a>';
-  else accion = '<div class="col" style="align-items:flex-start"><button class="btn primario grande" data-accion="generar-hoy"' + (corriendo ? ' disabled' : '') + '>' + icono('play') + t('hoy_boton') + '</button>' + textoEstimacion(S.estimacion) + '</div>';
+  else accion = '<div class="col" style="align-items:flex-start"><button class="btn primario grande" data-accion="generar-hoy"' + (corriendo ? ' disabled' : '') + '>' + icono('play') + t('hoy_boton') + '</button>' + textoEstimacion(S.estimacion) +
+    '<div class="fila" style="gap:8px;margin-top:10px;flex-wrap:wrap">' +
+      (activos.length > 1 ? '<select id="uno-canal" aria-label="' + t('uno_canal') + '" style="width:auto">' + activos.map((x) => '<option value="' + e(x.id) + '">' + e(x.nombre) + '</option>').join('') + '</select>' : '') +
+      '<button class="btn" data-accion="generar-uno" data-canal="' + e(activos[0].id) + '"' + (corriendo ? ' disabled' : '') + '>' + icono('play', 16) + t('uno_boton') + '</button></div></div>';
   return '<div class="encabezado"><div><div class="subtitulo">' + e(fecha) + '</div><h1>' + t('hola') + '</h1></div></div>' +
     '<section class="tarjeta hero"><div class="texto"><h2>' + t('hoy_titulo') + '</h2><p>' + t('hoy_texto') + '</p></div>' + accion + '</section>' +
     (est.elevenlabs === false ? '<section class="tarjeta fila entre" style="border-color:#e8833a"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + t('eleven_falta_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('eleven_falta_p') + '</p></div><a class="btn primario" href="#ajustes">' + t('ir_ajustes') + '</a></section>' : '') +
@@ -967,6 +970,7 @@ const ACCIONES = {
   async idioma(el) { S.idioma = el.dataset.valor; try { localStorage.setItem('tirso.idioma', S.idioma); } catch (err) {} await render(); },
   async tema(el) { S.tema = el.dataset.valor; document.documentElement.dataset.theme = S.tema; try { localStorage.setItem('tirso.tema', S.tema); } catch (err) {} pintarLateral(); if (S.ruta === 'ajustes') await render(); },
   'generar-hoy': () => iniciarTrabajo('/api/generar', {}),
+  'generar-uno': (el) => { const sel = $('#uno-canal'); iniciarTrabajo('/api/generar', { canal: sel ? sel.value : el.dataset.canal, cantidad: 1 }); },
   'voz-ia-todos': async () => {
     try {
       const r = await api('/api/canales/voz-ia', { method: 'POST' });
@@ -991,7 +995,7 @@ const ACCIONES = {
   'idea-descartar': async (el) => {
     try { await api('/api/ideas/' + encodeURIComponent(S.ideas.canal), { method: 'DELETE', json: { tema: el.dataset.tema } }); render(); } catch (err) { fallo(err); }
   },
-  'generar-canal': async () => { await ACCIONES['guardar-canal'](null, true); iniciarTrabajo('/api/generar', { canal: S.canales.edicion.id }); },
+  'generar-canal': async () => { await ACCIONES['guardar-canal'](null, true); iniciarTrabajo('/api/generar', { canal: S.canales.edicion.id, cantidad: 1 }); },
   'cancelar-trabajo': async () => { await api('/api/trabajo/cancelar', { method: 'POST' }); sondear(); },
   'cerrar-trabajo': () => { if (S.estado.trabajo) S.estado.trabajo.oculto = true; pintarTrabajo(); },
   'abrir-canal': (el) => { S.canales.sel = el.dataset.canal; S.canales.edicion = null; },
