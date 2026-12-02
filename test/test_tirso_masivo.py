@@ -184,3 +184,27 @@ def test_motor_masivo_en_el_panel_y_los_canales():
     assert "masivo" in perfiles.MOTORES
     app = (Path(generar.__file__).parent / "panel" / "static" / "app.js").read_text(encoding="utf-8")
     assert 'data-valor="masivo"' in app
+
+
+def test_textos_por_red_con_director(tmp_path):
+    carpeta = tmp_path / "video"
+    (carpeta / "produccion").mkdir(parents=True)
+    shutil.copy(EJEMPLO, carpeta / "produccion" / "produccion.json")
+    (carpeta / "titulo.txt").write_text("¿Se daña tu celular si lo cargas toda la noche? 🔋", encoding="utf-8")
+    pub = generar.textos_por_red(carpeta, ["#MiCanal"])
+    assert len(pub["titulos"]) == 5 and pub["titulos"][0].startswith("¿Se daña")
+    assert set(pub["redes"]) == {"youtube", "tiktok", "instagram", "facebook"}
+    tiktok = pub["redes"]["tiktok"]
+    assert tiktok["hashtags"].startswith("#MiCanal") and "#tips" in tiktok["hashtags"]
+    assert tiktok["completo"].startswith("El enemigo de tu batería") and tiktok["completo"].endswith(tiktok["hashtags"])
+    assert "#Shorts" in pub["redes"]["youtube"]["hashtags"] and "#Shorts" not in tiktok["hashtags"]
+    assert pub["comentario"].startswith("¿Tú dónde")
+
+
+def test_textos_por_red_sin_director(tmp_path):
+    (tmp_path / "titulo.txt").write_text("Título", encoding="utf-8")
+    (tmp_path / "descripcion.txt").write_text("Una descripción.\n\n#uno #dos", encoding="utf-8")
+    pub = generar.textos_por_red(tmp_path, [])
+    assert pub["titulos"] == ["Título"] and pub["comentario"] == ""
+    for red, datos in pub["redes"].items():
+        assert datos["descripcion"] == "Una descripción." and datos["hashtags"].startswith("#uno #dos")

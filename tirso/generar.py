@@ -285,6 +285,57 @@ def unir_hashtags(fijos: list[str], generados: list[str]) -> list[str]:
     return resultado
 
 
+REDES = ("youtube", "tiktok", "instagram", "facebook")
+
+
+def separar_hashtags(texto: str) -> tuple[str, list[str]]:
+    """Separa los #hashtags del resto de la descripción."""
+    etiquetas = re.findall(r"#[\wáéíóúñü]+", texto or "", flags=re.IGNORECASE)
+    limpio = re.sub(r"(?:^|\s)#[\wáéíóúñü]+", "", texto or "", flags=re.IGNORECASE).strip()
+    return limpio, etiquetas
+
+
+def textos_por_red(carpeta: Path, fijos: list[str] | None = None) -> dict:
+    """Títulos, descripción y hashtags para cada red social de un video ya hecho.
+
+    Con el director (motores Claude y Masivo) usa lo que él escribió para cada red; si no, reparte la
+    descripción del paquete. Los hashtags fijos del canal van primero en todas las redes.
+    """
+    fijos = list(fijos or [])
+
+    def leer(nombre: str) -> str:
+        archivo = carpeta / nombre
+        return archivo.read_text(encoding="utf-8").strip() if archivo.is_file() else ""
+
+    titulo = leer("titulo.txt")
+    base_desc, base_tags = separar_hashtags(leer("descripcion.txt"))
+    meta: dict = {}
+    try:
+        meta = json.loads((carpeta / "produccion" / "produccion.json").read_text(encoding="utf-8")).get(
+            "publishing_metadata") or {}
+    except (OSError, ValueError, AttributeError):
+        meta = {}
+    titulos = [str(t).strip() for t in meta.get("titles") or [] if str(t).strip()]
+    if titulo and titulo not in titulos:
+        titulos.insert(0, titulo)
+    elif titulo:
+        titulos.remove(titulo)
+        titulos.insert(0, titulo)
+    descripciones = meta.get("descriptions") or {}
+    etiquetas = meta.get("hashtags") or {}
+    redes = {}
+    for red in REDES:
+        desc, tags_desc = separar_hashtags(str(descripciones.get(red) or "")) if descripciones.get(red) else (base_desc, [])
+        propias = [str(h) for h in etiquetas.get(red) or []] or tags_desc or base_tags
+        if red == "youtube" and "#shorts" not in (h.lower() for h in propias):
+            propias = [*propias, "#Shorts"]
+        hashtags = unir_hashtags(fijos, propias)
+        redes[red] = {"descripcion": desc, "hashtags": " ".join(hashtags),
+                      "completo": (desc + "\n\n" + " ".join(hashtags)).strip()}
+    return {"titulos": titulos or ([titulo] if titulo else []), "redes": redes,
+            "comentario": str(meta.get("pinned_comment") or "").strip()}
+
+
 def escribir_paquete(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                      video: Path, textos: dict, uso_ia_voz: bool) -> Path:
     destino_video = carpeta / "video.mp4"

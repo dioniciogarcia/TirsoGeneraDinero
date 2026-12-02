@@ -1,5 +1,9 @@
 # Novedades / What's new
 
+## 1.9.1
+- **Textos para cada red social:** en «Listo para subir», además del título y la descripción, cada video muestra la descripción y los hashtags para **YouTube, TikTok, Instagram y Facebook** (con un botón de Copiar para cada uno), otros 4 títulos para elegir y el comentario fijado. Los hashtags fijos de tu canal van primero en todas las redes, y YouTube lleva #Shorts.
+- Con los motores Claude y Masivo, estos textos los escribe el director para cada red; con los demás motores se usa la descripción del video en todas.
+
 ## 1.9.0
 - **Motor nuevo «Masivo 2.5D» ⚡ para hacer muchos videos.** Claude investiga el tema y dirige el video plano por plano (guion, escenas, cámara, efectos, textos, sonidos, miniatura y textos para publicar), pero **el programa anima solo** con su propia biblioteca de escenas 2.5D. Claude ya no dibuja cada video: gasta mucho menos de tu plan y cada video tarda unos 10–15 minutos en vez de 45–60.
 - **Biblioteca de 19 escenas 2.5D:** pregunta gancho, objeto protagonista, varios objetos, dato con contador, comparación A vs B, gráficos, listas, celular (batería, chat, notificaciones), personaje con expresiones y acciones, interiores (sala, cocina, dormitorio, oficina, laboratorio, aula, hospital), ciudad (día, noche, lluvia, tormenta, terremoto, inundación), naturaleza (bosque, montaña, desierto, playa, selva, nieve, volcán, pradera), océano, espacio (planetas), microscopio (células, átomos, virus, ADN, neuronas), cuerpo humano, línea de tiempo, alerta y cierre. Todas con capas de profundidad, luz, partículas, 10 movimientos de cámara, 6 transiciones y efectos de sonido.
