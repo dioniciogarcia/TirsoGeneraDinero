@@ -597,7 +597,28 @@ def _cerrar_paquete(perfil: Perfil, carpeta: Path, tema: str, guion_final: str, 
     guardar_info(carpeta, info)
     registrar(perfil, tema, carpeta, ESTADO_LISTO)
     guardar_en_tirsodrive(perfil, carpeta)
+    programar_publicacion(perfil, carpeta)
     return video
+
+
+PUBLICAR_AL_TERMINAR = True  # «Generar sin publicar» lo apaga para esa tanda
+
+
+def programar_publicacion(perfil: Perfil, carpeta: Path) -> None:
+    """Si el canal publica solo, el video entra en la cola con su horario."""
+    from tirso import publicar
+
+    if not PUBLICAR_AL_TERMINAR or not publicar.ajustes_canal(perfil)["auto"]:
+        return
+    if not publicar.destinos(perfil):
+        print("    ⚠ el canal publica solo, pero no tiene cuentas conectadas: el video queda en Mis videos")
+        return
+    try:
+        pub = publicar.programar(perfil, carpeta)
+        print(f"    📅 se publicará {pub['hora'].replace('T', ' a las ')}"
+              + ("" if pub["aprobado"] else " (cuando lo apruebes)"))
+    except Exception as exc:  # noqa: BLE001 — el video ya está listo; publicar es aparte
+        print(f"    ⚠ no se pudo programar la publicación: {exc}")
 
 
 def guardar_en_tirsodrive(perfil: Perfil, carpeta: Path) -> None:
@@ -621,6 +642,8 @@ def guardar_en_tirsodrive(perfil: Perfil, carpeta: Path) -> None:
 def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
                        azar=None, avisar=None) -> list[Path]:
     azar = azar or random.Random()
+    if perfil.modo_voz == "grabacion":  # ya no se graba la voz a mano: siempre voz IA
+        perfil.modo_voz = "tts"
     historial = leer_historial(perfil)
     if tema_forzado:
         temas = [tema_forzado]
@@ -830,6 +853,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sin-telegram", action="store_true", help="no enviar nada a Telegram")
     parser.add_argument("--ideas", action="store_true", help="buscar ideas virales para los canales")
     parser.add_argument("--estadisticas", action="store_true", help="actualizar vistas de los videos publicados")
+    parser.add_argument("--sin-publicar", action="store_true",
+                        help="dejar los videos en la lista sin programar su publicación")
     args = parser.parse_args(argv)
     preparar_datos()
 
@@ -854,6 +879,8 @@ def main(argv: list[str] | None = None) -> int:
         from tirso.telegram import Telegram
         avisar = Telegram.desde_config()
 
+    global PUBLICAR_AL_TERMINAR
+    PUBLICAR_AL_TERMINAR = not args.sin_publicar
     if args.completar:
         hechos = completar_grabaciones(perfiles, avisar=avisar, solo_carpeta=args.carpeta, voz_ia=args.voz_ia)
     else:

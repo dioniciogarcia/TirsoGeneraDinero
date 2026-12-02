@@ -90,6 +90,7 @@ class Perfil:
     logo_palabras: list[str] = field(default_factory=list)
     subtitulos: dict = field(default_factory=dict)
     musica: dict = field(default_factory=dict)
+    publicar: dict = field(default_factory=dict)
     archivo: Path | None = None
 
     def logo_para(self, tema: str) -> Path | None:
@@ -169,6 +170,7 @@ def cargar_perfil(archivo: Path) -> Perfil:
         logo_palabras=[str(p) for p in datos.get("marca", {}).get("palabras", [])],
         subtitulos=dict(datos.get("subtitulos", {})),
         musica=dict(datos.get("musica", {})),
+        publicar=dict(datos.get("publicar_auto", {})),
         archivo=archivo,
     )
 
@@ -261,6 +263,7 @@ def perfil_a_toml(perfil: Perfil) -> str:
         "musica": dict(perfil.musica),
         "marca": {"logo": perfil.logo, "palabras": list(perfil.logo_palabras)},
         "publicacion": {"hashtags_fijos": list(perfil.hashtags_fijos), "firma": perfil.firma},
+        "publicar_auto": dict(perfil.publicar),
     }
     lineas = [
         f"# Perfil del canal «{perfil.nombre}». Se puede editar aquí o desde el panel.",

@@ -118,35 +118,19 @@ def test_flujo_completo_tts_simulado(tmp_path, monkeypatch):
     assert generar.generar_para_canal(perfil, 5) == []
 
 
-def test_flujo_grabacion_simulado(tmp_path, monkeypatch):
+def test_canal_en_modo_grabacion_ahora_usa_voz_ia(tmp_path, monkeypatch):
+    """Ya no se graba la voz a mano: un canal que estaba en «grabación» hace el video completo."""
     perfil = _perfil(tmp_path, monkeypatch, modo="grabacion")
     video_falso = tmp_path / "render.mp4"
     video_falso.write_bytes(b"mp4")
-    llamadas = []
-
-    def mpt_falso(args):
-        llamadas.append(args)
-        if "--stop-at" in args:
-            return {"script": "Lee esto en voz alta"}
-        return {"videos": [str(video_falso)]}
-
-    monkeypatch.setattr(generar, "ejecutar_mpt", mpt_falso)
-    monkeypatch.setattr(generar, "escribir_guion", lambda p, t, *a: "Lee esto en voz alta")
-    monkeypatch.setattr(generar, "generar_textos", lambda t, g, i: {
-        "titulo": "T", "descripcion": "D", "hashtags": []})
+    monkeypatch.setattr(generar, "ejecutar_mpt", lambda args: {"videos": [str(video_falso)], "script": "Guion"})
+    monkeypatch.setattr(generar, "escribir_guion", lambda p, t, *a: "Guion")
+    monkeypatch.setattr(generar, "generar_textos", lambda t, g, i: {"titulo": "T", "descripcion": "D", "hashtags": []})
 
     [carpeta] = generar.generar_para_canal(perfil, 1)
-    assert "Lee esto en voz alta" in (carpeta / "GUION_PARA_GRABAR.txt").read_text(encoding="utf-8")
-    assert not (carpeta / "video.mp4").exists()
-
-    assert generar.completar_grabaciones([perfil]) == []  # aún sin grabación
-    (carpeta / "voz.m4a").write_bytes(b"audio")
-    assert generar.completar_grabaciones([perfil]) == [carpeta]
-    ultima = llamadas[-1]
-    assert ultima[ultima.index("--video-script") + 1] == "Lee esto en voz alta"
-    assert ultima[ultima.index("--custom-audio-file") + 1].endswith("voz.m4a")
+    assert not (carpeta / "GUION_PARA_GRABAR.txt").exists()
+    assert (carpeta / "video.mp4").is_file()
     assert json.loads((carpeta / "info.json").read_text())["estado"] == generar.ESTADO_LISTO
-    assert "tu voz es real" in (carpeta / "PARA_SUBIR.txt").read_text(encoding="utf-8")
 
 
 def test_musica_se_copia_a_carpeta_permitida(tmp_path, monkeypatch):
