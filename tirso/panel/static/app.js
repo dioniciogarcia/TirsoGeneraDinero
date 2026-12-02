@@ -17,19 +17,17 @@ const TEXTOS = {
     drive_conectado: 'Conectado: {p} · bot @{b}', drive_canales: 'Canales: {c}', drive_canal_defecto: 'Canal por defecto', drive_auto: 'Guardar cada video nuevo automáticamente',
     drive_auto_p: 'Si el nombre de un canal de TirsoDrive coincide con el de un canal de video (por ejemplo "Tirso"), se usa ese; si no, el de por defecto.',
     drive_guardado: 'Guardado en TirsoDrive', drive_guardar: 'Guardar en TirsoDrive', drive_subiendo: 'Subiendo a TirsoDrive…', drive_solo_pc: 'Solo se puede cargar desde la PC.',
-    nav_inicio: 'Inicio', prov_voz: 'Servicio de voz', prov_edge: 'Edge (gratis)', prov_eleven: 'ElevenLabs', eleven_voz: 'Voz de ElevenLabs', eleven_sin: 'Agrega tu clave de ElevenLabs en Ajustes y, en elevenlabs.io, añade las voces que quieras (por ejemplo «Jaider») a «My Voices».', eleven_t: 'ElevenLabs · voces premium (plan gratis sin uso comercial)', est_total: 'Tiempo estimado: {t} ({n} videos, unos {v} cada uno)', est_uno: 'Tiempo estimado por video: {t}', est_aprox: ' · aproximado; se ajusta solo a tu PC después de 2 videos', transcurrido: 'Transcurrido {t}', quedan: 'quedan {t}', casi: 'ya casi', remoto_t: 'Acceso desde cualquier lugar (internet)', remoto_p: 'Crea un enlace seguro (túnel gratis de Cloudflare) para abrir el panel desde el celular aunque no estés en casa. La PC debe quedar encendida con el programa abierto. El enlace cambia cada vez y pide un PIN de 8 dígitos.', remoto_url: 'Enlace', remoto_pin: 'PIN', remoto_aviso: 'Apágalo cuando no lo uses. Tras 5 PIN incorrectos se bloquea 15 minutos.', remoto_abriendo: 'Abriendo el túnel…', copiar: 'Copiar', copiado: 'Copiado', estilo_vis: 'Animación', estilo_2d: '2D caricatura', estilo_2d_p: 'Colores planos, rebotes, listas, comparaciones y palabras que golpean', estilo_3d: '3D', estilo_3d_p: 'Ilustraciones con luz, brillo y profundidad', nav_ideas: 'Ideas virales', ideas_titulo: 'Ideas virales', ideas_sub: 'La IA mira lo que está pegando hoy (Google Trends, Wikipedia, Reddit y YouTube) y propone temas con un dato sorprendente, puntuados para tu canal.', ideas_buscar: 'Buscar ideas nuevas', ideas_vacio: 'Todavía no hay ideas para este canal. Pulsa «Buscar ideas nuevas».', ideas_agregar: '+ Agregar a temas', ideas_agregada: 'En la lista de temas', ideas_descartar: 'Descartar', ideas_gancho: 'Gancho', ideas_dato: 'Dato clave', ideas_porque: 'Por qué funciona', ideas_yt: 'Tip: con una clave gratis de YouTube (Ajustes) también verás qué Shorts de tu nicho están explotando y cuántas vistas tienen tus videos.', rend_titulo: 'Tus videos con más vistas', rend_vacio: 'Cuando publiques y pegues el link de cada video, aquí verás sus vistas.', rend_actualizar: 'Actualizar vistas', vistas: 'vistas', youtube_t: 'YouTube Data API · ideas y vistas (opcional)', nav_grabar: 'Grabar voz', nav_subir: 'Listo para subir', nav_canales: 'Canales', nav_ajustes: 'Ajustes',
+    nav_inicio: 'Inicio', prov_voz: 'Servicio de voz', prov_edge: 'Edge (gratis)', prov_eleven: 'ElevenLabs', eleven_voz: 'Voz de ElevenLabs', eleven_sin: 'Agrega tu clave de ElevenLabs en Ajustes y, en elevenlabs.io, añade las voces que quieras (por ejemplo «Jaider») a «My Voices».', eleven_t: 'ElevenLabs · voces premium (plan gratis sin uso comercial)', est_total: 'Tiempo estimado: {t} ({n} videos, unos {v} cada uno)', est_uno: 'Tiempo estimado por video: {t}', est_aprox: ' · aproximado; se ajusta solo a tu PC después de 2 videos', transcurrido: 'Transcurrido {t}', quedan: 'quedan {t}', casi: 'ya casi', remoto_t: 'Acceso desde cualquier lugar (internet)', remoto_p: 'Crea un enlace seguro (túnel gratis de Cloudflare) para abrir el panel desde el celular aunque no estés en casa. La PC debe quedar encendida con el programa abierto. El enlace cambia cada vez y pide un PIN de 8 dígitos.', remoto_url: 'Enlace', remoto_pin: 'PIN', remoto_aviso: 'Apágalo cuando no lo uses. Tras 5 PIN incorrectos se bloquea 15 minutos.', remoto_abriendo: 'Abriendo el túnel…', copiar: 'Copiar', copiado: 'Copiado', estilo_vis: 'Animación', estilo_2d: '2D caricatura', estilo_2d_p: 'Colores planos, rebotes, listas, comparaciones y palabras que golpean', estilo_3d: '3D', estilo_3d_p: 'Ilustraciones con luz, brillo y profundidad', nav_ideas: 'Ideas virales', ideas_titulo: 'Ideas virales', ideas_sub: 'La IA mira lo que está pegando hoy (Google Trends, Wikipedia, Reddit y YouTube) y propone temas con un dato sorprendente, puntuados para tu canal.', ideas_buscar: 'Buscar ideas nuevas', ideas_vacio: 'Todavía no hay ideas para este canal. Pulsa «Buscar ideas nuevas».', ideas_agregar: '+ Agregar a temas', ideas_agregada: 'En la lista de temas', ideas_descartar: 'Descartar', ideas_gancho: 'Gancho', ideas_dato: 'Dato clave', ideas_porque: 'Por qué funciona', ideas_yt: 'Tip: con una clave gratis de YouTube (Ajustes) también verás qué Shorts de tu nicho están explotando y cuántas vistas tienen tus videos.', rend_titulo: 'Tus videos con más vistas', rend_vacio: 'Cuando publiques y pegues el link de cada video, aquí verás sus vistas.', rend_actualizar: 'Actualizar vistas', vistas: 'vistas', youtube_t: 'YouTube Data API · ideas y vistas (opcional)', nav_grabar: 'Grabar voz', nav_canales: 'Canales', nav_ajustes: 'Ajustes',
     idioma: 'Idioma', tema: 'Tema', claro: 'Claro', oscuro: 'Oscuro',
     pc_lista: 'Todo listo para generar', pc_faltan: 'Faltan claves en Ajustes',
     hola: 'Hola', hoy_titulo: 'Videos de hoy',
-    hoy_texto: 'Se hace todo solo para tus canales activos: guion, voz de ElevenLabs y video. Tú solo los subes desde el celular.',
-    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes', uno_boton: 'Generar 1 video de prueba', propio_titulo: 'Tu propio tema', propio_texto: 'Escribe una idea o pregunta y el programa hace el video completo con ese tema.', propio_ejemplo: 'Ej.: ¿Hace daño dejar el celular siempre conectado al cargador?', propio_boton: 'Hacer video con mi tema', propio_canal: 'Canal para tu tema', propio_vacio: 'Escribe primero tu tema', uno_canal: 'Canal para el video de prueba', voz_principal: 'Voz del narrador (ElevenLabs)', voz_escuchar: '▶ Escuchar', voz_otras: 'Otras opciones de voz (grabar tu voz o voz gratis)', voz_usa_otra: 'Este canal usa {v}.', voz_usar_eleven: 'Usar ElevenLabs', voz_edge_n: 'la voz gratis de Microsoft', voz_mia_n: 'tu voz grabada',
+    hoy_texto: 'Se hace todo solo para tus canales activos: guion, voz de ElevenLabs y video. Si el canal publica solo, también se suben a tus redes en su horario.',
+    hoy_boton: 'Generar videos de hoy', faltan_claves: 'Primero agrega tu clave gratis de Groq y una de Pixabay (o usa el estilo Estudio).', ir_ajustes: 'Ir a Ajustes', uno_boton: 'Generar 1 video de prueba', propio_titulo: 'Tu propio tema', propio_texto: 'Escribe una idea o pregunta y el programa hace el video completo con ese tema.', propio_ejemplo: 'Ej.: ¿Hace daño dejar el celular siempre conectado al cargador?', propio_boton: 'Hacer video con mi tema', propio_canal: 'Canal para tu tema', propio_vacio: 'Escribe primero tu tema', uno_canal: 'Canal para el video de prueba', voz_principal: 'Voz del narrador (ElevenLabs)', voz_escuchar: '▶ Escuchar', voz_otras: 'Otras opciones de voz (voz gratis)', voz_usa_otra: 'Este canal usa {v}.', voz_usar_eleven: 'Usar ElevenLabs', voz_edge_n: 'la voz gratis de Microsoft', voz_mia_n: 'tu voz grabada',
     eleven_falta_t: 'Conecta ElevenLabs para voces naturales', eleven_falta_p: 'Pega tu clave en Ajustes y todos los canales usarán tus voces de «My Voices».', avanzado: 'Avanzado (opcional)', avanzado_p: 'Clips de stock, ilustraciones del motor Estudio y estadísticas de YouTube.', vozia_t: 'Estos canales esperan que grabes tu voz: {c}', vozia_p: 'Pásalos a voz IA y el botón verde hará todo solo: guion, voz de ElevenLabs y video.', vozia_boton: 'Usar voz IA en todos', vozia_listo: 'Listo: {c} ahora usan voz IA', vozia_eleven: ' (ElevenLabs)',
     completar_ia_t: 'Tienes {n} guion(es) esperando tu voz', completar_ia_p: 'Termínalos ahora con voz IA: se hacen los videos sin grabar nada.', completar_ia_boton: 'Terminar con voz IA',
     sin_canales_activos: 'No hay canales activos. Activa uno en Canales.',
     paso1: 'Generados hoy', paso1_p: 'Guiones o videos creados hoy',
-    paso2: 'Grabar tu voz', paso2_p: 'Esperan tu grabación',
-    paso3: 'Revisar y subir', paso3_p: 'Videos listos',
-    paso4: 'Publicados', paso4_p: 'Este mes',
+            paso4: 'Publicados', paso4_p: 'Este mes',
     tus_canales: 'Tus canales', ver_todos: 'Ver todos', temas_restantes: 'Temas restantes',
     activo: 'Activo', pausado: 'Pausado', mi_voz: 'Voz grabada', voz_ia: 'Voz IA',
     trabajando: 'Trabajando…', trabajo_ok: 'Terminado', trabajo_error: 'Terminó con errores', cancelar: 'Cancelar', cerrar: 'Cerrar',
@@ -49,8 +47,8 @@ const TEXTOS = {
     consejo: 'Consejo: lugar silencioso, celular a 20 cm de la boca, habla con energía.',
     armar_video: 'Armar video', iniciar: 'Iniciar', pausar: 'Pausar', velocidad: 'Velocidad',
     // Subir
-    subir_titulo: 'Listo para subir', subir_sub: 'Revisa el video, copia los textos y súbelo desde la app de YouTube.',
-    subir_vacio: 'No hay videos listos', subir_vacio_p: 'Los videos terminados aparecerán aquí.',
+        subir_vacio: 'No hay videos listos', subir_vacio_p: 'Los videos terminados aparecerán aquí.',
+    nav_subir: "Mis videos", subir_titulo: "Mis videos", subir_sub: "Todos tus videos con su título, descripción y en qué redes ya se publicaron.", paso2: "Programados", paso2_p: "Se publican solos", paso3: "Sin publicar", paso3_p: "Listos en Mis videos", f_todos: "Todos", f_sin: "Sin publicar", f_prog: "Programados", f_pub: "Publicados", f_err: "Con error", f_vacio: "No hay videos aquí.", abrir_video: "▶ Abrir video", abrir_carpeta_v: "Abrir carpeta", pub_t: "PUBLICACIÓN", pub_ahora: "Publicar ahora", pub_cola: "Programar", pub_quitar: "Quitar de la cola", pub_aprobar: "Aprobar publicación", pub_sin_redes: "Este canal todavía no publica solo. Actívalo en Canales → {c} → Publicación automática.", est_publicado: "Publicado", est_programado: "Programado · {h}", est_espera: "Espera tu aprobación · {h}", est_error: "Error", est_sin: "Sin programar", sin_video: "Este guion quedó esperando una grabación. Termínalo con voz IA desde Inicio.", programado_ok: "Programado", publicando: "Publicando…", varios_t: "Generar varios videos", varios_p: "Elige cuántos y en qué canal. Con «Solo guardarlos» quedan en Mis videos sin publicarse.", varios_cant: "Cantidad", varios_guardar: "Solo guardarlos (no publicar)", varios_boton: "Generar", publica_solo: "Publica solo", auto_t: "Publicación automática", auto_p: "Los videos de este canal se suben solos, repartidos en el horario que elijas.", auto_activar: "Publicar automáticamente los videos nuevos", yt_conectar: "Conectar YouTube", meta_conectar: "Conectar", meta_token: "Pega aquí el token de Meta (Facebook)", desconectar: "Desconectar", privacidad: "Privacidad en YouTube", priv_public: "Público", priv_unlisted: "Oculto", priv_private: "Privado", aprobar_t: "Esperar mi aprobación antes de publicar cada video", ventana: "Publicar entre las", y_las: "y las", falta_google: "Primero pon el ID y el secreto de Google en Ajustes → Publicación automática.", elegir_pagina: "Ese token tiene varias Páginas. Elige la de este canal:", no_conectado: "sin conectar", conectado_como: "conectado: {n}", yt_abierto: "Se abrió Google en tu navegador. Inicia sesión con la cuenta del canal y acepta; luego vuelve aquí.", actualizar: "Actualizar", pubaj_t: "Publicación automática (YouTube, Instagram, Facebook)", pubaj_p: "Pon estas claves una sola vez. Después, en cada canal conectas su cuenta.", g_id: "ID de cliente de Google", g_sec: "Secreto de cliente de Google", m_id: "Identificador de la app de Meta", m_sec: "Clave secreta de la app de Meta", guia_google: "Cómo conseguir las claves de Google (YouTube)", guia_meta: "Cómo conseguir las claves de Meta (Instagram y Facebook)", 
     titulo: 'TÍTULO', descripcion: 'DESCRIPCIÓN + HASHTAGS', copiar: 'Copiar', copiado: 'Copiado', por_red: 'PARA CADA RED SOCIAL', red_texto: 'Descripción + hashtags', red_tags: 'Solo hashtags', otros_titulos: 'OTROS TÍTULOS', comentario_fijado: 'COMENTARIO FIJADO', 
     antes_publicar: 'ANTES DE PUBLICAR', chk1: 'Vi el video completo y los clips coinciden', chk2: 'Los datos del guion son correctos',
     chk3: 'Público: "No, no es contenido para niños"',
@@ -123,19 +121,17 @@ const TEXTOS = {
     drive_conectado: 'Connected: {p} · bot @{b}', drive_canales: 'Channels: {c}', drive_canal_defecto: 'Default channel', drive_auto: 'Save every new video automatically',
     drive_auto_p: 'If a TirsoDrive channel name matches a video channel (for example "Tirso"), that one is used; otherwise the default.',
     drive_guardado: 'Saved in TirsoDrive', drive_guardar: 'Save to TirsoDrive', drive_subiendo: 'Uploading to TirsoDrive…', drive_solo_pc: 'Can only be loaded from the PC.',
-    nav_inicio: 'Home', prov_voz: 'Voice service', prov_edge: 'Edge (free)', prov_eleven: 'ElevenLabs', eleven_voz: 'ElevenLabs voice', eleven_sin: 'Add your ElevenLabs key in Settings and, on elevenlabs.io, add the voices you want (e.g. “Jaider”) to “My Voices”.', eleven_t: 'ElevenLabs · premium voices (free plan has no commercial use)', est_total: 'Estimated time: {t} ({n} videos, about {v} each)', est_uno: 'Estimated time per video: {t}', est_aprox: ' · approximate; it adapts to your PC after 2 videos', transcurrido: 'Elapsed {t}', quedan: '{t} left', casi: 'almost done', remoto_t: 'Access from anywhere (internet)', remoto_p: 'Creates a secure link (free Cloudflare tunnel) to open the panel from your phone even when you are away. The PC must stay on with the program open. The link changes each time and asks for an 8-digit PIN.', remoto_url: 'Link', remoto_pin: 'PIN', remoto_aviso: 'Turn it off when not in use. After 5 wrong PINs it locks for 15 minutes.', remoto_abriendo: 'Opening the tunnel…', copiar: 'Copy', copiado: 'Copied', estilo_vis: 'Animation', estilo_2d: '2D cartoon', estilo_2d_p: 'Flat colors, bounces, lists, comparisons and words that hit', estilo_3d: '3D', estilo_3d_p: 'Illustrations with light, glow and depth', nav_ideas: 'Viral ideas', ideas_titulo: 'Viral ideas', ideas_sub: 'The AI looks at what is trending today (Google Trends, Wikipedia, Reddit and YouTube) and proposes topics with a surprising fact, scored for your channel.', ideas_buscar: 'Find new ideas', ideas_vacio: 'No ideas for this channel yet. Press “Find new ideas”.', ideas_agregar: '+ Add to topics', ideas_agregada: 'In the topic list', ideas_descartar: 'Dismiss', ideas_gancho: 'Hook', ideas_dato: 'Key fact', ideas_porque: 'Why it works', ideas_yt: 'Tip: with a free YouTube key (Settings) you will also see which Shorts in your niche are exploding and how many views your videos get.', rend_titulo: 'Your most viewed videos', rend_vacio: 'When you publish and paste each video link, you will see its views here.', rend_actualizar: 'Refresh views', vistas: 'views', youtube_t: 'YouTube Data API · ideas and views (optional)', nav_grabar: 'Record voice', nav_subir: 'Ready to upload', nav_canales: 'Channels', nav_ajustes: 'Settings',
+    nav_inicio: 'Home', prov_voz: 'Voice service', prov_edge: 'Edge (free)', prov_eleven: 'ElevenLabs', eleven_voz: 'ElevenLabs voice', eleven_sin: 'Add your ElevenLabs key in Settings and, on elevenlabs.io, add the voices you want (e.g. “Jaider”) to “My Voices”.', eleven_t: 'ElevenLabs · premium voices (free plan has no commercial use)', est_total: 'Estimated time: {t} ({n} videos, about {v} each)', est_uno: 'Estimated time per video: {t}', est_aprox: ' · approximate; it adapts to your PC after 2 videos', transcurrido: 'Elapsed {t}', quedan: '{t} left', casi: 'almost done', remoto_t: 'Access from anywhere (internet)', remoto_p: 'Creates a secure link (free Cloudflare tunnel) to open the panel from your phone even when you are away. The PC must stay on with the program open. The link changes each time and asks for an 8-digit PIN.', remoto_url: 'Link', remoto_pin: 'PIN', remoto_aviso: 'Turn it off when not in use. After 5 wrong PINs it locks for 15 minutes.', remoto_abriendo: 'Opening the tunnel…', copiar: 'Copy', copiado: 'Copied', estilo_vis: 'Animation', estilo_2d: '2D cartoon', estilo_2d_p: 'Flat colors, bounces, lists, comparisons and words that hit', estilo_3d: '3D', estilo_3d_p: 'Illustrations with light, glow and depth', nav_ideas: 'Viral ideas', ideas_titulo: 'Viral ideas', ideas_sub: 'The AI looks at what is trending today (Google Trends, Wikipedia, Reddit and YouTube) and proposes topics with a surprising fact, scored for your channel.', ideas_buscar: 'Find new ideas', ideas_vacio: 'No ideas for this channel yet. Press “Find new ideas”.', ideas_agregar: '+ Add to topics', ideas_agregada: 'In the topic list', ideas_descartar: 'Dismiss', ideas_gancho: 'Hook', ideas_dato: 'Key fact', ideas_porque: 'Why it works', ideas_yt: 'Tip: with a free YouTube key (Settings) you will also see which Shorts in your niche are exploding and how many views your videos get.', rend_titulo: 'Your most viewed videos', rend_vacio: 'When you publish and paste each video link, you will see its views here.', rend_actualizar: 'Refresh views', vistas: 'views', youtube_t: 'YouTube Data API · ideas and views (optional)', nav_grabar: 'Record voice', nav_canales: 'Channels', nav_ajustes: 'Settings',
     idioma: 'Language', tema: 'Theme', claro: 'Light', oscuro: 'Dark',
     pc_lista: 'Ready to generate', pc_faltan: 'Keys missing in Settings',
     hola: 'Hi', hoy_titulo: "Today's videos",
-    hoy_texto: 'Everything is done for your active channels: script, ElevenLabs voice and video. You just upload them from your phone.',
-    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings', uno_boton: 'Generate 1 test video', propio_titulo: 'Your own topic', propio_texto: 'Type an idea or question and the app makes the whole video about it.', propio_ejemplo: 'E.g.: Is it bad to leave my phone always plugged in?', propio_boton: 'Make video with my topic', propio_canal: 'Channel for your topic', propio_vacio: 'Type your topic first', uno_canal: 'Channel for the test video', voz_principal: 'Narrator voice (ElevenLabs)', voz_escuchar: '▶ Listen', voz_otras: 'Other voice options (record your voice or free voice)', voz_usa_otra: 'This channel uses {v}.', voz_usar_eleven: 'Use ElevenLabs', voz_edge_n: 'the free Microsoft voice', voz_mia_n: 'your recorded voice',
+    hoy_texto: 'Everything is done for your active channels: script, ElevenLabs voice and video. If the channel auto-publishes, they also go up to your networks on schedule.',
+    hoy_boton: "Generate today's videos", faltan_claves: 'First add your free Groq key and a Pixabay key (or use the Studio style).', ir_ajustes: 'Go to Settings', uno_boton: 'Generate 1 test video', propio_titulo: 'Your own topic', propio_texto: 'Type an idea or question and the app makes the whole video about it.', propio_ejemplo: 'E.g.: Is it bad to leave my phone always plugged in?', propio_boton: 'Make video with my topic', propio_canal: 'Channel for your topic', propio_vacio: 'Type your topic first', uno_canal: 'Channel for the test video', voz_principal: 'Narrator voice (ElevenLabs)', voz_escuchar: '▶ Listen', voz_otras: 'Other voice options (free voice)', voz_usa_otra: 'This channel uses {v}.', voz_usar_eleven: 'Use ElevenLabs', voz_edge_n: 'the free Microsoft voice', voz_mia_n: 'your recorded voice',
     eleven_falta_t: 'Connect ElevenLabs for natural voices', eleven_falta_p: 'Paste your key in Settings and every channel will use your “My Voices”.', avanzado: 'Advanced (optional)', avanzado_p: 'Stock clips, Studio engine illustrations and YouTube stats.', vozia_t: 'These channels wait for you to record your voice: {c}', vozia_p: 'Switch them to AI voice and the green button does everything: script, ElevenLabs voice and video.', vozia_boton: 'Use AI voice on all', vozia_listo: 'Done: {c} now use AI voice', vozia_eleven: ' (ElevenLabs)',
     completar_ia_t: 'You have {n} script(s) waiting for your voice', completar_ia_p: 'Finish them now with AI voice: the videos are made without recording anything.', completar_ia_boton: 'Finish with AI voice',
     sin_canales_activos: 'No active channels. Turn one on in Channels.',
     paso1: 'Created today', paso1_p: 'Scripts or videos made today',
-    paso2: 'Record your voice', paso2_p: 'Waiting for your recording',
-    paso3: 'Review & upload', paso3_p: 'Videos ready',
-    paso4: 'Published', paso4_p: 'This month',
+            paso4: 'Published', paso4_p: 'This month',
     tus_canales: 'Your channels', ver_todos: 'See all', temas_restantes: 'Topics left',
     activo: 'Active', pausado: 'Paused', mi_voz: 'Recorded voice', voz_ia: 'AI voice',
     trabajando: 'Working…', trabajo_ok: 'Done', trabajo_error: 'Finished with errors', cancelar: 'Cancel', cerrar: 'Close',
@@ -153,8 +149,8 @@ const TEXTOS = {
     elegir_archivo: 'Choose file', subiendo: 'Uploading…', voz_lista: 'Recording ready: {f}', escuchar: 'Listen',
     consejo: 'Tip: quiet room, phone 20 cm from your mouth, speak with energy.',
     armar_video: 'Build video', iniciar: 'Start', pausar: 'Pause', velocidad: 'Speed',
-    subir_titulo: 'Ready to upload', subir_sub: 'Review the video, copy the texts and upload it from the YouTube app.',
-    subir_vacio: 'No videos ready', subir_vacio_p: 'Finished videos will show up here.',
+        subir_vacio: 'No videos ready', subir_vacio_p: 'Finished videos will show up here.',
+    nav_subir: "My videos", subir_titulo: "My videos", subir_sub: "All your videos with their title, description and where they were published.", paso2: "Scheduled", paso2_p: "They publish themselves", paso3: "Not published", paso3_p: "Ready in My videos", f_todos: "All", f_sin: "Not published", f_prog: "Scheduled", f_pub: "Published", f_err: "With errors", f_vacio: "No videos here.", abrir_video: "▶ Open video", abrir_carpeta_v: "Open folder", pub_t: "PUBLISHING", pub_ahora: "Publish now", pub_cola: "Schedule", pub_quitar: "Remove from queue", pub_aprobar: "Approve", pub_sin_redes: "This channel does not publish by itself yet. Turn it on in Channels → {c} → Automatic publishing.", est_publicado: "Published", est_programado: "Scheduled · {h}", est_espera: "Waiting for your approval · {h}", est_error: "Error", est_sin: "Not scheduled", sin_video: "This script was waiting for a recording. Finish it with AI voice from Home.", programado_ok: "Scheduled", publicando: "Publishing…", varios_t: "Generate several videos", varios_p: "Choose how many and which channel. With “Only save them” they stay in My videos without being published.", varios_cant: "Amount", varios_guardar: "Only save them (do not publish)", varios_boton: "Generate", publica_solo: "Auto-publishes", auto_t: "Automatic publishing", auto_p: "This channel’s videos upload by themselves, spread over the hours you choose.", auto_activar: "Publish new videos automatically", yt_conectar: "Connect YouTube", meta_conectar: "Connect", meta_token: "Paste the Meta (Facebook) token here", desconectar: "Disconnect", privacidad: "YouTube privacy", priv_public: "Public", priv_unlisted: "Unlisted", priv_private: "Private", aprobar_t: "Wait for my approval before publishing each video", ventana: "Publish between", y_las: "and", falta_google: "First enter the Google client ID and secret in Settings → Automatic publishing.", elegir_pagina: "That token has several Pages. Choose this channel’s:", no_conectado: "not connected", conectado_como: "connected: {n}", yt_abierto: "Google opened in your browser. Sign in with the channel account and accept; then come back here.", actualizar: "Refresh", pubaj_t: "Automatic publishing (YouTube, Instagram, Facebook)", pubaj_p: "Enter these keys once. Then connect each channel’s account.", g_id: "Google client ID", g_sec: "Google client secret", m_id: "Meta app ID", m_sec: "Meta app secret", guia_google: "How to get the Google keys (YouTube)", guia_meta: "How to get the Meta keys (Instagram and Facebook)", 
     titulo: 'TITLE', descripcion: 'DESCRIPTION + HASHTAGS', copiar: 'Copy', copiado: 'Copied', por_red: 'FOR EACH SOCIAL NETWORK', red_texto: 'Description + hashtags', red_tags: 'Hashtags only', otros_titulos: 'OTHER TITLES', comentario_fijado: 'PINNED COMMENT', 
     antes_publicar: 'BEFORE PUBLISHING', chk1: 'I watched the whole video and the clips match', chk2: 'The script facts are correct',
     chk3: 'Audience: "No, it\'s not made for kids"',
@@ -316,7 +312,6 @@ function pintarLateral() {
   $('#lateral').innerHTML =
     '<div class="marca"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0E1116" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div><div>Tirso<span>GeneraDinero</span></div></div>' +
     item('inicio') +
-    item('grabar', c.grabar ? '<span class="insignia naranja">' + c.grabar + '</span>' : '') +
     item('subir', c.subir ? '<span class="insignia verde">' + c.subir + '</span>' : '') +
     item('ideas') + item('drive') + item('canales') + item('ajustes') +
     '<div class="relleno"></div>' +
@@ -395,7 +390,6 @@ function textoEstimacion(est) {
 function paginaInicio() {
   const est = S.estado, c = est.contadores;
   const activos = est.canales.filter((x) => x.activo);
-  const grabando = activos.filter((x) => x.modo_voz === 'grabacion');
   const corriendo = est.trabajo && est.trabajo.estado === 'corriendo';
   let fecha = new Date().toLocaleDateString(S.idioma === 'es' ? 'es-BO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   fecha = fecha.charAt(0).toUpperCase() + fecha.slice(1);
@@ -415,14 +409,18 @@ function paginaInicio() {
         (activos.length > 1 ? '<select name="canal" aria-label="' + t('propio_canal') + '" style="width:auto">' + activos.map((x) => '<option value="' + e(x.id) + '"' + (x.id === S.temaCanal ? ' selected' : '') + '>' + e(x.nombre) + '</option>').join('') + '</select>' : '<input type="hidden" name="canal" value="' + e(activos[0].id) + '">') +
         '<button class="btn primario" type="submit"' + (corriendo ? ' disabled' : '') + '>' + icono('play', 16) + t('propio_boton') + '</button></form></section>' : '') +
     (est.elevenlabs === false ? '<section class="tarjeta fila entre" style="border-color:#e8833a"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + t('eleven_falta_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('eleven_falta_p') + '</p></div><a class="btn primario" href="#ajustes">' + t('ir_ajustes') + '</a></section>' : '') +
-    (grabando.length ? '<section class="tarjeta fila entre" style="border-color:#e8833a"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + e(t('vozia_t', { c: grabando.map((x) => x.nombre).join(', ') })) + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('vozia_p') + '</p></div>' +
-      '<button class="btn primario" data-accion="voz-ia-todos"' + (corriendo ? ' disabled' : '') + '>' + t('vozia_boton') + '</button></section>' : '') +
+    (est.listo_para_generar && activos.length ? '<section class="tarjeta col"><h2 style="font-size:18px">' + t('varios_t') + '</h2><p class="subtitulo" style="margin:0">' + t('varios_p') + '</p>' +
+      '<form class="fila" data-envio="generar-varios" style="gap:10px;flex-wrap:wrap;align-items:center">' +
+        '<label class="subtitulo" for="varios-cant">' + t('varios_cant') + '</label><input type="number" id="varios-cant" name="cantidad" min="1" max="20" value="' + (S.variosCant || 3) + '" style="width:90px">' +
+        (activos.length > 1 ? '<select name="canal" aria-label="' + t('propio_canal') + '" style="width:auto">' + activos.map((x) => '<option value="' + e(x.id) + '"' + (x.id === S.temaCanal ? ' selected' : '') + '>' + e(x.nombre) + '</option>').join('') + '</select>' : '<input type="hidden" name="canal" value="' + e(activos[0].id) + '">') +
+        '<label class="check"><input type="checkbox" name="guardar"' + (S.variosGuardar ? ' checked' : '') + '>' + t('varios_guardar') + '</label>' +
+        '<button class="btn primario" type="submit"' + (corriendo ? ' disabled' : '') + '>' + icono('play', 16) + t('varios_boton') + '</button></form></section>' : '') +
     (c.grabar ? '<section class="tarjeta fila entre"><div style="flex:1 1 320px"><h2 style="font-size:18px">' + e(t('completar_ia_t', { n: c.grabar })) + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('completar_ia_p') + '</p></div>' +
       '<button class="btn" data-accion="completar-ia"' + (corriendo ? ' disabled' : '') + '>' + t('completar_ia_boton') + '</button></section>' : '') +
     '<section class="rejilla r4 pasos">' +
       paso(1, '', c.hoy, t('paso1'), t('paso1_p'), 'inicio') +
-      paso(2, c.grabar ? 'naranja' : '', c.grabar, t('paso2'), t('paso2_p'), 'grabar') +
-      paso(3, c.subir ? 'verde' : '', c.subir, t('paso3'), t('paso3_p'), 'subir') +
+      paso(2, c.programados ? 'verde' : '', c.programados || 0, t('paso2'), t('paso2_p'), 'subir') +
+      paso(3, c.subir ? 'naranja' : '', c.subir, t('paso3'), t('paso3_p'), 'subir') +
       paso(4, '', c.publicados_mes, t('paso4'), t('paso4_p'), 'subir') +
     '</section>' +
     '<section class="col"><div class="fila entre"><h2 style="margin:0;font-size:20px">' + t('tus_canales') + '</h2><a href="#canales">' + t('ver_todos') + '</a></div>' +
@@ -430,7 +428,7 @@ function paginaInicio() {
       const total = Math.max(ca.temas_total, 1), pct = Math.round(ca.pendientes / total * 100);
       return '<a class="tarjeta canal" href="#canales" data-accion="abrir-canal" data-canal="' + e(ca.id) + '" style="color:var(--texto);text-decoration:none">' +
         '<div class="cabeza"><div class="avatar" style="background:' + colorCanal(i) + '">' + e(iniciales(ca.nombre)) + '</div><div style="min-width:0"><div style="font-weight:600">' + e(ca.nombre) + '</div><div class="subtitulo">' + e(ca.nicho) + '</div></div></div>' +
-        '<div class="fila" style="gap:8px"><span class="chip">' + t(ca.modo_voz === 'grabacion' ? 'mi_voz' : 'voz_ia') + '</span><span class="chip ' + (ca.activo ? 'verde' : '') + '">' + t(ca.activo ? 'activo' : 'pausado') + '</span></div>' +
+        '<div class="fila" style="gap:8px"><span class="chip">' + t('voz_ia') + '</span>' + (ca.publica_solo ? '<span class="chip verde">' + t('publica_solo') + '</span>' : '') + '<span class="chip ' + (ca.activo ? 'verde' : '') + '">' + t(ca.activo ? 'activo' : 'pausado') + '</span></div>' +
         '<div><div class="fila entre subtitulo" style="margin-bottom:6px"><span>' + t('temas_restantes') + '</span><strong style="color:var(--texto)">' + ca.pendientes + ' / ' + ca.temas_total + '</strong></div>' +
         '<div class="barra"><div style="width:' + pct + '%;background:' + colorCanal(i) + '"></div></div></div></a>';
     }).join('') + '</div></section>';
@@ -491,41 +489,86 @@ function seccionRedes(pub) {
       '<input type="text" id="campo-comentario" value="' + e(pub.comentario) + '"></div>' : '');
 }
 
+function grupoVideo(p) {
+  const redes = Object.values((p.publicacion && p.publicacion.redes) || {});
+  if (p.estado === 'publicado') return 'pub';
+  if (redes.some((r) => r.estado === 'error')) return 'err';
+  if (redes.length && redes.some((r) => r.estado !== 'publicado')) return 'prog';
+  return 'sin';
+}
+const horaCorta = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString(S.idioma === 'es' ? 'es-BO' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+const NOMBRE_RED = { youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook' };
+
+function seccionPublicacion(sel) {
+  const canal = (S.estado.canales || []).find((x) => x.id === sel.canal) || {};
+  const pub = sel.publicacion || {}, redes = pub.redes || {};
+  const nombres = Object.keys(redes);
+  const btn = (modo, texto, primario) => '<button class="btn chico' + (primario ? ' primario' : '') + '" data-accion="pub-video" data-modo="' + modo + '">' + texto + '</button>';
+  let filas = nombres.map((r) => {
+    const d = redes[r];
+    let chip;
+    if (d.estado === 'publicado') chip = '<span class="chip verde">' + t('est_publicado') + '</span>' + (d.link ? ' <a href="' + e(d.link) + '" target="_blank" rel="noopener">' + e(d.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40)) + ' ↗</a>' : '');
+    else if (d.estado === 'error') chip = '<span class="chip naranja">' + t('est_error') + '</span> <span class="subtitulo" style="font-size:13px">' + e(d.mensaje || '') + '</span>';
+    else chip = '<span class="chip">' + e(t(pub.aprobado ? 'est_programado' : 'est_espera', { h: horaCorta(pub.hora) })) + '</span>';
+    return '<div class="fila" style="gap:8px;flex-wrap:wrap"><strong style="min-width:90px">' + NOMBRE_RED[r] + '</strong>' + chip +
+      (d.estado === 'publicado' && d.mensaje ? '<div class="subtitulo" style="font-size:13px;flex-basis:100%">' + e(d.mensaje) + '</div>' : '') + '</div>';
+  }).join('');
+  if (!nombres.length) filas = '<div class="subtitulo">' + t('est_sin') + '</div>';
+  const pendientes = nombres.some((r) => redes[r].estado !== 'publicado');
+  const puede = canal.redes_publicar && canal.redes_publicar.length;
+  const botones = !puede ? '<div class="subtitulo" style="font-size:13px">' + e(t('pub_sin_redes', { c: canal.nombre || sel.canal_nombre })) + '</div>' :
+    (sel.estado === 'publicado' && !pendientes ? '' : '<div class="fila" style="gap:8px;flex-wrap:wrap">' +
+      btn('ahora', t('pub_ahora'), true) +
+      (pendientes && !pub.aprobado ? btn('aprobar', t('pub_aprobar')) : '') +
+      (!pendientes ? btn('cola', t('pub_cola')) : btn('quitar', t('pub_quitar'))) + '</div>');
+  return '<div class="tarjeta col"><span class="etiqueta">' + t('pub_t') + '</span>' + filas + botones + '</div>';
+}
+
 async function paginaSubir() {
-  const todos = await api('/api/paquetes');
-  const lista = todos.filter((p) => p.estado === 'listo_para_subir').reverse();
-  const publicados = todos.filter((p) => p.estado === 'publicado').slice(0, 6);
-  const recientes = publicados.length ? '<section class="tarjeta col"><span class="etiqueta">' + t('publicados_recientes').toUpperCase() + '</span>' +
-    publicados.map((p) => '<div class="fila entre"><span>' + e(p.titulo || p.tema) + ' <span class="subtitulo">· ' + e(p.canal_nombre) + '</span></span>' +
-      (p.link ? '<a href="' + e(p.link) + '" target="_blank" rel="noopener">' + t('ver_link') + '</a>' : '') + '</div>').join('') + '</section>' : '';
-  if (!lista.length) return '<div class="encabezado"><div><h1>' + t('subir_titulo') + '</h1></div></div><div class="tarjeta vacio"><h2>' + t('subir_vacio') + '</h2><p>' + t('subir_vacio_p') + '</p></div>' + recientes;
+  const todos = (await api('/api/paquetes')).slice().sort((a, b) => (b.carpeta > a.carpeta ? 1 : -1));
+  const filtro = S.subir.filtro || 'todos';
+  const cuenta = { todos: todos.length, sin: 0, prog: 0, pub: 0, err: 0 };
+  todos.forEach((p) => { cuenta[grupoVideo(p)] += 1; });
+  const lista = filtro === 'todos' ? todos : todos.filter((p) => grupoVideo(p) === filtro);
+  const filtros = '<div class="segmentado" style="flex-wrap:wrap">' + [['todos', 'f_todos'], ['sin', 'f_sin'], ['prog', 'f_prog'], ['pub', 'f_pub'], ['err', 'f_err']]
+    .filter(([k]) => k !== 'err' || cuenta.err).map(([k, n]) => '<button data-accion="filtro-videos" data-valor="' + k + '" aria-pressed="' + (filtro === k) + '">' + t(n) + ' (' + cuenta[k] + ')</button>').join('') + '</div>';
+  const cabeza = '<div class="encabezado"><div><h1>' + t('subir_titulo') + '</h1><p>' + t('subir_sub') + '</p></div></div>' + filtros;
+  if (!lista.length) return cabeza + '<div class="tarjeta vacio" style="margin-top:16px"><h2>' + t('f_vacio') + '</h2></div>';
   const sel = lista.find((p) => S.subir.sel && p.carpeta === S.subir.sel.carpeta && p.canal === S.subir.sel.canal) || lista[0];
   S.subir.sel = sel;
   const base = '/api/paquetes/' + encodeURIComponent(sel.canal) + '/' + encodeURIComponent(sel.carpeta);
-  return '<div class="encabezado"><div><h1>' + t('subir_titulo') + '</h1><p>' + t('subir_sub') + '</p></div></div>' +
-    '<div class="pestanas" role="tablist">' + lista.map((p) => '<button class="pestana" role="tab" data-accion="elegir-subir" data-canal="' + e(p.canal) + '" data-carpeta="' + e(p.carpeta) + '" aria-selected="' + (p === sel) + '">' + e(p.tema.length > 34 ? p.tema.slice(0, 32) + '…' : p.tema) + '</button>').join('') + '</div>' +
-    '<p class="subtitulo solo-movil" style="margin:0">' + t('pasos_movil') + '</p>' +
-    '<div class="fila" style="align-items:flex-start;gap:24px">' +
-      '<div class="col" style="flex:0 1 300px;align-items:center"><video class="video" controls playsinline preload="metadata" poster="' + base + '/miniatura" src="' + base + '/video"></video><div class="subtitulo">' + e(sel.canal_nombre) + '</div>' +
-      (sel.tirsodrive ? '<span class="chip verde">' + icono('drive', 14) + t('drive_guardado') + ' · ' + e(sel.tirsodrive.canal) + '</span>' :
-        (S.estado.tirsodrive && S.estado.tirsodrive.conectado ? '<button class="btn chico" data-accion="guardar-drive">' + icono('drive', 16) + t('drive_guardar') + '</button>' : '')) + '</div>' +
-      '<section class="col" style="flex:999 1 420px;min-width:0;gap:16px">' +
+  const chipGrupo = { sin: '<span class="chip naranja">' + t('f_sin') + '</span>', prog: '<span class="chip">' + t('f_prog') + '</span>', pub: '<span class="chip verde">' + t('f_pub') + '</span>', err: '<span class="chip naranja">' + t('f_err') + '</span>' };
+  const tarjetas = lista.map((p) => '<button class="tarjeta col" data-accion="elegir-subir" data-canal="' + e(p.canal) + '" data-carpeta="' + e(p.carpeta) + '" aria-pressed="' + (p === sel) + '" style="text-align:left;gap:4px;padding:12px;cursor:pointer;' + (p === sel ? 'border-color:var(--verde)' : '') + '">' +
+      '<strong style="font-size:14px;line-height:1.3">' + e(p.titulo || p.tema) + '</strong>' +
+      '<span class="subtitulo" style="font-size:12px">' + e(p.canal_nombre) + ' · ' + e(horaCorta(p.creado)) + '</span>' +
+      '<span>' + chipGrupo[grupoVideo(p)] + '</span></button>').join('');
+  const pc = S.ventana || ['127.0.0.1', 'localhost'].includes(location.hostname);
+  const detalle = !sel.tiene_video ? '<div class="tarjeta col"><strong>' + e(sel.tema) + '</strong><p class="subtitulo">' + t('sin_video') + '</p></div>' :
+    '<div class="fila" style="align-items:flex-start;gap:20px">' +
+      '<div class="col" style="flex:0 1 280px;align-items:center"><video class="video" controls playsinline preload="metadata" poster="' + base + '/miniatura" src="' + base + '/video"></video><div class="subtitulo">' + e(sel.canal_nombre) + '</div>' +
+        (pc ? '<div class="fila" style="gap:8px;justify-content:center"><button class="btn chico primario" data-accion="abrir-video" data-que="video">' + t('abrir_video') + '</button><button class="btn chico" data-accion="abrir-video" data-que="carpeta">' + t('abrir_carpeta_v') + '</button></div>' : '') +
+        '<div class="fila" style="gap:8px;justify-content:center"><a class="btn chico" href="' + base + '/video" download="' + e(sel.carpeta) + '.mp4">' + t('descargar') + '</a>' +
+        '<button class="btn chico" data-accion="telegram">' + t('enviar_telegram') + '</button></div>' +
+        (sel.tirsodrive ? '<span class="chip verde">' + icono('drive', 14) + t('drive_guardado') + ' · ' + e(sel.tirsodrive.canal) + '</span>' :
+          (S.estado.tirsodrive && S.estado.tirsodrive.conectado ? '<button class="btn chico" data-accion="guardar-drive">' + icono('drive', 16) + t('drive_guardar') + '</button>' : '')) + '</div>' +
+      '<section class="col" style="flex:999 1 380px;min-width:0;gap:16px">' +
+        seccionPublicacion(sel) +
         '<div class="tarjeta col"><div class="fila entre"><label class="etiqueta" for="campo-titulo">' + t('titulo') + '</label><button class="btn chico primario" data-accion="copiar" data-de="campo-titulo">' + t('copiar') + '</button></div>' +
           '<input type="text" id="campo-titulo" value="' + e(sel.titulo) + '"></div>' +
         '<div class="tarjeta col"><div class="fila entre"><label class="etiqueta" for="campo-desc">' + t('descripcion') + '</label><button class="btn chico primario" data-accion="copiar" data-de="campo-desc">' + t('copiar') + '</button></div>' +
           '<textarea id="campo-desc" rows="5">' + e(sel.descripcion) + '</textarea></div>' +
         seccionRedes(sel.publicar) +
-        '<div class="tarjeta col"><span class="etiqueta">' + t('antes_publicar') + '</span>' +
-          '<label class="check"><input type="checkbox">' + t('chk1') + '</label><label class="check"><input type="checkbox">' + t('chk2') + '</label>' +
-          '<label class="check"><input type="checkbox">' + t('chk3') + '</label>' +
-          (sel.voz_real ? '<div class="subtitulo" style="padding-left:32px">' + t('voz_real_nota') + '</div>' : '<label class="check"><input type="checkbox">' + t('chk_ia') + '</label>') + '</div>' +
-        '<div class="fila"><a class="btn" style="flex:1 1 200px" href="' + base + '/video" download="' + e(sel.carpeta) + '.mp4">' + t('descargar') + '</a>' +
-          '<button class="btn" style="flex:1 1 200px" data-accion="telegram">' + t('enviar_telegram') + '</button>' +
-          '<a class="btn youtube solo-movil" style="flex:1 1 200px" href="https://studio.youtube.com" target="_blank" rel="noopener">' + t('abrir_youtube') + '</a></div>' +
-        '<div class="tarjeta col"><label class="etiqueta" for="campo-link">' + t('link_youtube') + '</label>' +
-          '<div class="fila"><input type="url" id="campo-link" placeholder="https://youtube.com/shorts/…" style="flex:1 1 240px"><button class="btn primario" data-accion="publicado">' + t('marcar_publicado') + '</button></div>' +
-          '<div><button class="btn chico peligro" data-accion="descartar-video">' + icono('basura', 16) + t('descartar_video') + '</button></div></div>' +
-      '</section></div>' + recientes;
+        (sel.estado !== 'publicado' ? '<div class="tarjeta col"><label class="etiqueta" for="campo-link">' + t('link_youtube') + '</label>' +
+          '<div class="fila"><input type="url" id="campo-link" placeholder="https://youtube.com/shorts/…" style="flex:1 1 240px"><button class="btn" data-accion="publicado">' + t('marcar_publicado') + '</button></div>' +
+          '<div><button class="btn chico peligro" data-accion="descartar-video">' + icono('basura', 16) + t('descartar_video') + '</button></div></div>' : '') +
+      '</section></div>';
+  return cabeza + '<div class="fila" style="align-items:flex-start;gap:20px;margin-top:16px">' +
+    '<div class="col" style="flex:0 1 300px;gap:8px;max-height:calc(100vh - 220px);overflow:auto;padding-right:4px">' + tarjetas + '</div>' +
+    '<div style="flex:999 1 520px;min-width:0">' + detalle + '</div></div>';
 }
 
 const FUENTES = ['BeVietnamPro-Bold.ttf', 'BeVietnamPro-Medium.ttf', 'UTM Kabel KT.ttf', 'Charm-Bold.ttf', 'MicrosoftYaHeiBold.ttc'];
@@ -554,19 +597,52 @@ function seccionVoz(c, opcionesVoz) {
   }
   return '<div class="campo"><span class="etiqueta">' + t('voz_principal') + '</span>' + principal + '</div>' +
     '<details class="campo"' + (eleven || !S.hayEleven ? '' : ' open') + '><summary class="subtitulo" style="cursor:pointer">' + t('voz_otras') + '</summary><div class="col" style="gap:12px;margin-top:10px">' +
-      '<div class="campo"><span class="etiqueta">' + t('voz') + '</span><div class="rejilla r2">' +
-      '<button class="opcion" data-accion="modo-voz" data-valor="grabacion" aria-pressed="' + (c.modo_voz === 'grabacion') + '"><div class="t">' + t('voz_grabada') + '</div><div class="d">' + t('voz_grabada_p') + '</div></button>' +
-      '<button class="opcion" data-accion="modo-voz" data-valor="tts" aria-pressed="' + (c.modo_voz === 'tts') + '"><div class="t">' + t('voz_auto') + '</div><div class="d">' + t('voz_auto_p') + '</div></button></div></div>' +
-    (c.modo_voz === 'tts' ? '<div class="campo"><span class="etiqueta">' + t('prov_voz') + '</span><div class="segmentado">' +
+    (true ? '<div class="campo"><span class="etiqueta">' + t('prov_voz') + '</span><div class="segmentado">' +
       '<button data-accion="proveedor-voz" data-valor="edge" aria-pressed="' + (c.voz_proveedor !== 'elevenlabs') + '">' + t('prov_edge') + '</button>' +
       '<button data-accion="proveedor-voz" data-valor="elevenlabs" aria-pressed="' + (c.voz_proveedor === 'elevenlabs') + '">' + t('prov_eleven') + '</button></div></div>' : '') +
-    (c.modo_voz === 'tts' && !(c.voz_proveedor === 'elevenlabs' && S.hayEleven) ? '<div class="rejilla r2"><div class="campo">' + (c.voz_proveedor === 'elevenlabs'
+    (!(c.voz_proveedor === 'elevenlabs' && S.hayEleven) ? '<div class="rejilla r2"><div class="campo">' + (c.voz_proveedor === 'elevenlabs'
       ? ((S.vocesEleven && S.vocesEleven.length) ? '<label for="c-eleven">' + t('eleven_voz') + '</label><select id="c-eleven" data-campo="voz_elevenlabs"><option value="">—</option>' +
           S.vocesEleven.map((v) => '<option value="' + e(v.id) + '"' + (v.id === c.voz_elevenlabs ? ' selected' : '') + '>' + e(v.nombre + (v.detalle ? ' · ' + v.detalle : '')) + '</option>').join('') + '</select>'
         : '<div class="subtitulo" style="font-size:13px">' + t('eleven_sin') + ' <a href="#ajustes">' + t('ir_ajustes') + '</a></div>')
       : '<label for="c-voz">' + t('voz_elegir') + '</label><select id="c-voz" data-campo="voz">' + opcionesVoz + '</select>') + '</div>' +
       '<div class="campo"><label for="c-vel">' + t('velocidad_voz') + ' (' + c.velocidad_voz + 'x)</label><input type="range" id="c-vel" min="0.8" max="1.4" step="0.05" data-campo="velocidad_voz" value="' + c.velocidad_voz + '"></div></div>' : '') +
     '</div></details>';
+}
+
+function seccionPublicar(c) {
+  const p = c.publicar || {}, cu = c.cuentas || {};
+  const redes = p.redes || [];
+  const estado = (red) => {
+    const x = cu[red] || {};
+    return '<span class="chip ' + (x.conectado ? 'verde' : '') + '">' + e(x.conectado ? t('conectado_como', { n: (red === 'instagram' ? '@' : '') + x.nombre }) : t('no_conectado')) + '</span>';
+  };
+  const casilla = (red, nombre) => '<label class="check"><input type="checkbox" data-cambio="pub-red" data-red="' + red + '"' + (redes.includes(red) ? ' checked' : '') + '>' + nombre + '</label> ' + estado(red);
+  const eleccion = S.metaEleccion && S.metaEleccion.canal === c.id ? '<div class="col" style="gap:6px"><span class="subtitulo">' + t('elegir_pagina') + '</span>' +
+    S.metaEleccion.paginas.map((pg) => '<button class="btn chico" data-accion="meta-pagina" data-pagina="' + e(pg.id) + '">' + e(pg.nombre + (pg.ig_usuario ? ' · @' + pg.ig_usuario : '')) + '</button>').join('') + '</div>' : '';
+  return '<div class="campo tarjeta col" style="gap:12px;background:var(--fondo2, transparent)"><span class="etiqueta">' + t('auto_t') + '</span><span class="subtitulo" style="margin-top:-6px">' + t('auto_p') + '</span>' +
+    '<div class="fila entre"><span>' + t('auto_activar') + '</span><button class="interruptor" role="switch" aria-label="' + t('auto_activar') + '" aria-checked="' + !!p.auto + '" data-accion="pub-auto"></button></div>' +
+    '<div class="col" style="gap:8px">' +
+      '<div class="fila" style="gap:8px;flex-wrap:wrap">' + casilla('youtube', 'YouTube') +
+        '<button class="btn chico" data-accion="yt-conectar">' + t('yt_conectar') + '</button>' + (cu.youtube && cu.youtube.conectado ? '<button class="btn chico" data-accion="pub-desconectar" data-red="youtube">' + t('desconectar') + '</button>' : '') + '</div>' +
+      '<div class="fila" style="gap:8px;flex-wrap:wrap">' + casilla('instagram', 'Instagram') + '</div>' +
+      '<div class="fila" style="gap:8px;flex-wrap:wrap">' + casilla('facebook', 'Facebook') + '</div>' +
+      '<form class="fila" data-envio="meta-token" style="gap:8px"><input type="password" name="token" autocomplete="off" placeholder="' + t('meta_token') + '" style="flex:1 1 260px" aria-label="' + t('meta_token') + '"><button class="btn chico" type="submit">' + t('meta_conectar') + '</button>' +
+        (cu.instagram && cu.instagram.conectado ? '<button class="btn chico" type="button" data-accion="pub-desconectar" data-red="meta">' + t('desconectar') + '</button>' : '') + '</form>' + eleccion +
+    '</div>' +
+    '<div class="rejilla r2"><div class="campo"><label for="p-priv">' + t('privacidad') + '</label><select id="p-priv" data-cambio="pub-campo" data-clave="privacidad">' +
+      ['public', 'unlisted', 'private'].map((v) => '<option value="' + v + '"' + (p.privacidad === v ? ' selected' : '') + '>' + t('priv_' + v) + '</option>').join('') + '</select></div>' +
+      '<div class="campo"><span class="etiqueta" style="font-size:13px">' + t('ventana') + '</span><div class="fila" style="gap:6px;flex-wrap:nowrap"><input type="time" data-cambio="pub-campo" data-clave="desde" value="' + e(p.desde || '09:00') + '" style="width:120px" aria-label="desde"><span>' + t('y_las') + '</span><input type="time" data-cambio="pub-campo" data-clave="hasta" value="' + e(p.hasta || '21:00') + '" style="width:120px" aria-label="hasta"></div></div></div>' +
+    '<label class="check"><input type="checkbox" data-cambio="pub-campo" data-clave="aprobar"' + (p.aprobar ? ' checked' : '') + '>' + t('aprobar_t') + '</label>' +
+  '</div>';
+}
+
+async function guardarPublicar(cambios) {
+  const c = S.canales.edicion;
+  try {
+    const r = await api('/api/publicar/' + encodeURIComponent(c.id), { method: 'PUT', json: cambios });
+    c.publicar = r.publicar; c.cuentas = r.cuentas; aviso(t('guardado'));
+  } catch (err) { fallo(err); }
+  render();
 }
 
 async function paginaCanales() {
@@ -627,6 +703,7 @@ async function paginaCanales() {
         '<div class="d" style="font-size:13px;opacity:.75;margin-top:4px">' + t('logo_p') + '</div>' +
         (c.logo ? '<input type="text" data-campo="logo_palabras" style="margin-top:8px" placeholder="' + t('logo_palabras') + '" aria-label="' + t('logo_palabras') + '" value="' + e((c.logo_palabras || []).join(', ')) + '">' : '') + '</div>' +
       seccionVoz(c, opcionesVoz) +
+      seccionPublicar(c) +
       '<div class="campo"><label for="c-estilo">' + t('estilo_guion') + '</label><textarea id="c-estilo" rows="4" data-campo="instrucciones_guion">' + e(c.instrucciones_guion.trim()) + '</textarea></div>' +
       '<div class="rejilla r2"><div class="campo"><label for="c-hash">' + t('hashtags') + '</label><input type="text" id="c-hash" data-campo="hashtags_fijos" value="' + e(c.hashtags_fijos.join(' ')) + '"></div>' +
         '<div class="campo"><label for="c-firma">' + t('firma') + '</label><input type="text" id="c-firma" data-campo="firma" value="' + e(c.firma) + '"></div></div>' +
@@ -838,6 +915,20 @@ async function seguirActualizacion(versionAnterior) {
   }
 }
 
+const GUIA_GOOGLE = "<ol style=\"margin:6px 0 0;padding-left:20px;line-height:1.5\"><li>Entra a console.cloud.google.com con la cuenta de Google de tu canal y crea un proyecto llamado «TirsoGeneraDinero».</li><li>Menú ☰ → «APIs y servicios» → «Biblioteca» → busca «YouTube Data API v3» → «Habilitar».</li><li>«APIs y servicios» → «Pantalla de consentimiento de OAuth»: tipo «Externo», nombre TirsoGeneraDinero y tu correo. En «Público», pulsa «Publicar app» (si se queda en «Prueba», el permiso vence cada 7 días).</li><li>«Credenciales» → «Crear credenciales» → «ID de cliente de OAuth» → tipo «App de escritorio» → «Crear».</li><li>Copia el «ID de cliente» y el «Secreto del cliente» y pégalos aquí abajo.</li><li>En cada canal: Canales → Publicación automática → «Conectar YouTube». Google dirá «Google no verificó esta app»: pulsa «Avanzado» → «Ir a TirsoGeneraDinero» → «Continuar».</li></ol>";
+const GUIA_META = "<ol style=\"margin:6px 0 0;padding-left:20px;line-height:1.5\"><li>Cada Instagram profesional debe estar conectado a una Página de Facebook (en la Página: Configuración → Cuentas vinculadas → Instagram).</li><li>Entra a developers.facebook.com con tu Facebook → «Mis apps» → «Crear app». En casos de uso elige «Administrar todo en tu Página» y también «Administrar mensajes y contenido en Instagram».</li><li>En la app: «Configuración de la app» → «Básica»: copia el «Identificador de la app» y la «Clave secreta» y pégalos aquí abajo.</li><li>Abre developers.facebook.com/tools/explorer, elige tu app y pulsa «Generar token de acceso». Marca: pages_show_list, pages_read_engagement, pages_manage_posts, publish_video, business_management, instagram_basic, instagram_content_publish. Acepta con tu Facebook.</li><li>Copia el token y pégalo en cada canal → Publicación automática → «Conectar». El programa lo cambia por uno que no vence.</li></ol>";
+
+function tarjetaPublicar(a) {
+  const campo = (servicio, etiqueta, actual, secreto) => '<form class="fila" data-envio="clave" data-servicio="' + servicio + '"><input type="' + (secreto ? 'password' : 'text') + '" name="valor" autocomplete="off" placeholder="' +
+    (actual ? (secreto ? t('clave_actual', { k: e(actual) }) : e(actual)) : etiqueta) + '" style="flex:1 1 260px" aria-label="' + etiqueta + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>';
+  return '<section class="tarjeta col" style="gap:12px"><div><h2 style="font-size:18px">' + t('pubaj_t') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('pubaj_p') + '</p></div>' +
+    '<div class="col" style="gap:8px"><strong>YouTube</strong>' + campo('youtube_cliente_id', t('g_id'), a.youtube_cliente_id, false) + campo('youtube_cliente_secreto', t('g_sec'), a.youtube_cliente_secreto, true) +
+      '<details><summary class="subtitulo" style="cursor:pointer">' + t('guia_google') + '</summary>' + GUIA_GOOGLE + '</details></div>' +
+    '<div class="col" style="gap:8px"><strong>Instagram · Facebook</strong>' + campo('meta_app_id', t('m_id'), a.meta_app_id, false) + campo('meta_app_secreto', t('m_sec'), a.meta_app_secreto, true) +
+      '<details><summary class="subtitulo" style="cursor:pointer">' + t('guia_meta') + '</summary>' + GUIA_META + '</details></div>' +
+  '</section>';
+}
+
 async function paginaAjustes() {
   const a = S.ajustes = await api('/api/ajustes');
   S.estudio = a.estudio;
@@ -881,6 +972,7 @@ async function paginaAjustes() {
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
       '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
       '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
+    tarjetaPublicar(a) +
     tarjetaClaude(S.claude) + tarjetaDrive(S.driveConfig) + tarjetaCelular(a) + tarjetaRemoto(S.remoto) + tarjetaActualizacion(a) +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('carpeta') + '</h2><p class="subtitulo" style="margin:6px 0 0;word-break:break-all">' + e(a.carpeta_salida) + '</p></div>' +
       (a.windows ? '<button class="btn" data-accion="abrir-carpeta">' + t('abrir_carpeta') + '</button>' : '') +
@@ -893,7 +985,7 @@ async function paginaAjustes() {
 // ---------------------------------------------------------------------------
 async function render() {
   const ruta = (location.hash || '#inicio').slice(1);
-  S.ruta = ['inicio', 'grabar', 'subir', 'ideas', 'drive', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
+  S.ruta = ['inicio', 'subir', 'ideas', 'drive', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
   document.documentElement.lang = S.idioma;
   document.title = t('nav_' + S.ruta) + ' · TirsoGeneraDinero';
   pintarLateral(); pintarTrabajo();
@@ -1170,6 +1262,37 @@ const ACCIONES = {
     catch (err) { fallo(err); }
   },
   'abrir-carpeta': () => api('/api/abrir-carpeta', { method: 'POST' }).catch(fallo),
+  'pub-auto': (el) => guardarPublicar({ auto: el.getAttribute('aria-checked') !== 'true' }),
+  async 'yt-conectar'() {
+    try {
+      const r = await api('/api/publicar/' + encodeURIComponent(S.canales.edicion.id) + '/youtube');
+      window.open(r.url, '_blank'); aviso(t('yt_abierto'));
+    } catch (err) { fallo(err); }
+  },
+  async 'pub-desconectar'(el) {
+    const c = S.canales.edicion;
+    try { c.cuentas = await api('/api/publicar/' + encodeURIComponent(c.id) + '/' + el.dataset.red, { method: 'DELETE' }); render(); } catch (err) { fallo(err); }
+  },
+  async 'meta-pagina'(el) {
+    const c = S.canales.edicion;
+    try {
+      await api('/api/publicar/' + encodeURIComponent(c.id) + '/meta', { method: 'POST', json: { token: S.metaEleccion.token, pagina: el.dataset.pagina } });
+      S.metaEleccion = null; aviso(t('conectado')); S.canales.edicion = null; S.canales.sel = c.id; render();
+    } catch (err) { fallo(err); }
+  },
+  'filtro-videos': (el) => { S.subir.filtro = el.dataset.valor; S.subir.sel = null; render(); },
+  async 'abrir-video'(el) {
+    const p = S.subir.sel;
+    try { await api('/api/paquetes/' + encodeURIComponent(p.canal) + '/' + encodeURIComponent(p.carpeta) + '/abrir', { method: 'POST', json: { que: el.dataset.que } }); } catch (err) { fallo(err); }
+  },
+  async 'pub-video'(el) {
+    const p = S.subir.sel, modo = el.dataset.modo;
+    try {
+      const r = await api('/api/paquetes/' + encodeURIComponent(p.canal) + '/' + encodeURIComponent(p.carpeta) + '/publicar', { method: 'POST', json: { modo: modo } });
+      if (modo === 'ahora') { S.estado.trabajo = r; pintarTrabajo(); sondear(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else { aviso(t(modo === 'quitar' ? 'guardado' : 'programado_ok')); render(); }
+    } catch (err) { fallo(err); }
+  },
   async 'accesos-directos'() { try { await api('/api/accesos-directos', { method: 'POST' }); aviso(t('accesos_ok')); } catch (err) { fallo(err); } },
   async 'sincronizar-drive'() {
     S.drive.sincronizando = true; await render();
@@ -1257,6 +1380,14 @@ document.addEventListener('change', async (ev) => {
   if (el.dataset.sub && S.canales.edicion) render();
   if (el.dataset.campo === 'activo') campoCanal(el);
   if (el.dataset.cambio === 'subir-voz' && el.files[0]) subirVoz(el.files[0]);
+  if (el.dataset.cambio === 'pub-red') {
+    const redes = Array.from(document.querySelectorAll('[data-cambio="pub-red"]')).filter((x) => x.checked).map((x) => x.dataset.red);
+    guardarPublicar({ redes: redes });
+  }
+  if (el.dataset.cambio === 'pub-campo') {
+    const cambio = {}; cambio[el.dataset.clave] = el.type === 'checkbox' ? el.checked : el.value;
+    guardarPublicar(cambio);
+  }
   if (el.dataset.cambio === 'conexion-drive' && el.files[0]) {
     const datos = new FormData(); datos.append('archivo', el.files[0]);
     try {
@@ -1302,6 +1433,15 @@ document.addEventListener('submit', async (ev) => {
       S.temaCanal = form.canal.value;
       await iniciarTrabajo('/api/generar', { canal: form.canal.value, cantidad: 1, tema: valor });
       S.temaPropio = '';
+    } else if (tipo === 'generar-varios') {
+      const cantidad = Math.max(1, Math.min(20, parseInt(form.cantidad.value, 10) || 1));
+      S.variosCant = cantidad; S.variosGuardar = form.guardar.checked; S.temaCanal = form.canal.value;
+      await iniciarTrabajo('/api/generar', { canal: form.canal.value, cantidad: cantidad, publicar: !form.guardar.checked });
+    } else if (tipo === 'meta-token') {
+      const c = S.canales.edicion, token = form.token.value.trim(); if (!token) return;
+      const r = await api('/api/publicar/' + encodeURIComponent(c.id) + '/meta', { method: 'POST', json: { token: token } });
+      if (r.elegir) { S.metaEleccion = { canal: c.id, token: r.token, paginas: r.elegir }; render(); return; }
+      aviso(t('conectado')); S.canales.edicion = null; S.canales.sel = c.id; render();
     } else if (tipo === 'agregar-tema') {
       const valor = form.tema.value.trim(); if (!valor) return;
       const c = S.canales.edicion;

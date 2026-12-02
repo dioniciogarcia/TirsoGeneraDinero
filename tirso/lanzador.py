@@ -5,6 +5,7 @@ busca el Python incluido junto al .exe y abre el panel en el navegador.
 
     TirsoGeneraDinero.exe            abre el panel en su ventana (o la trae al frente si ya está abierta)
     TirsoGeneraDinero.exe --generar  genera los videos del día sin ventanas (tarea diaria)
+    TirsoGeneraDinero.exe --publicar publica los videos que ya tocan (tarea cada 15 minutos)
 """
 
 from __future__ import annotations
@@ -186,6 +187,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     env = entorno(base, datos)
     banderas = SIN_VENTANA if os.name == "nt" else 0
+
+    if "--publicar" in argv:
+        with (registros / "publicar.log").open("a", encoding="utf-8") as log:
+            return subprocess.call([str(python), "-m", "tirso.publicar"], cwd=base / "app",
+                                   env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=banderas)
 
     if "--generar" in argv:
         with (registros / "generar.log").open("a", encoding="utf-8") as log:

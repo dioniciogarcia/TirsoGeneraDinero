@@ -1,5 +1,12 @@
 # Novedades / What's new
 
+## 1.10.0
+- **Publicación automática en YouTube e Instagram (y Facebook).** Cada canal puede publicar solo sus videos nuevos, repartidos en el horario que elijas (por ejemplo, de 9:00 a 21:00). Se configura una vez: las claves en Ajustes → «Publicación automática» (con guía paso a paso) y, en cada canal, «Conectar YouTube» y el token de Meta para Instagram/Facebook. Opción «Esperar mi aprobación» si prefieres revisar cada video antes. YouTube marca el video como contenido creado con IA. Al publicar te llega un aviso por Telegram con los links.
+- **Nueva pantalla «Mis videos»:** todos los videos en un solo lugar (sin buscar carpetas), con filtros (sin publicar, programados, publicados, con error), su título, descripción, textos por red y en qué redes ya están. Botones «Publicar ahora», «Programar», «Aprobar» y «Quitar de la cola».
+- **Botón «Abrir video»** (y «Abrir carpeta») para ver el video terminado al instante en tu PC.
+- **«Generar varios videos»** en Inicio: eliges la cantidad y el canal, y con «Solo guardarlos» quedan en Mis videos sin publicarse.
+- **Se quitó la opción de grabar con tu voz:** todos los canales usan voz IA. Los canales que estaban en «grabar» ahora hacen el video completo solos.
+
 ## 1.9.1
 - **Textos para cada red social:** en «Listo para subir», además del título y la descripción, cada video muestra la descripción y los hashtags para **YouTube, TikTok, Instagram y Facebook** (con un botón de Copiar para cada uno), otros 4 títulos para elegir y el comentario fijado. Los hashtags fijos de tu canal van primero en todas las redes, y YouTube lleva #Shorts.
 - Con los motores Claude y Masivo, estos textos los escribe el director para cada red; con los demás motores se usa la descripción del video en todas.

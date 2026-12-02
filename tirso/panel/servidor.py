@@ -26,7 +26,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from tirso import actualizar, configurar, generar, perfiles, tirsodrive
+from tirso import actualizar, configurar, generar, perfiles, publicar, tirsodrive
 from tirso.perfiles import PerfilInvalido
 
 ESTATICOS = Path(__file__).resolve().parent / "static"
@@ -38,6 +38,7 @@ Suele pasar al abrir el .exe directamente desde dentro del ZIP.</p>
 <ol><li>Cierra esta ventana.</li><li>Clic derecho en el ZIP → <b>Extraer todo…</b></li>
 <li>Abre <b>TirsoGeneraDinero.exe</b> desde la carpeta extraída.</li></ol></body>"""
 NOMBRE_TAREA = "TirsoGeneraDinero"
+TAREA_PUBLICAR = "TirsoGeneraDinero Publicar"
 URL_REPO = "https://github.com/dioniciogarcia/TirsoGeneraDinero"
 EXT_DIRECTAS = {".mp3", ".wav", ".m4a"}
 LIMITE_AUDIO = 60 * 1024 * 1024
@@ -57,14 +58,15 @@ class Trabajos:
     def ocupado(self) -> bool:
         return bool(self.actual and self.actual["estado"] == "corriendo")
 
-    def iniciar(self, tipo: str, argumentos: list[str], descripcion: str, estimado: float = 0) -> dict:
+    def iniciar(self, tipo: str, argumentos: list[str], descripcion: str, estimado: float = 0,
+                modulo: str = "tirso.generar") -> dict:
         with self.lock:
             if self.ocupado():
                 raise HTTPException(409, "ocupado")
             entorno = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1",
                        "PYTHONPATH": str(perfiles.RAIZ_PROYECTO)}
             self.proceso = subprocess.Popen(
-                [sys.executable, "-m", "tirso.generar", *argumentos],
+                [sys.executable, "-m", modulo, *argumentos],
                 cwd=perfiles.RAIZ_PROYECTO, env=entorno,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 text=True, encoding="utf-8", errors="replace",
@@ -230,6 +232,7 @@ def leer_paquetes(canal: str | None = None) -> list[dict]:
                 "link": info.get("link", ""), "publicado": info.get("publicado", ""),
                 "tirsodrive": info.get("tirsodrive"),
                 "publicar": generar.textos_por_red(carpeta, perfil.hashtags_fijos),
+                "publicacion": info.get("publicacion") or {},
             })
     return resultado
 
@@ -267,6 +270,7 @@ def perfil_a_dict(perfil: perfiles.Perfil, historial: dict | None = None) -> dic
         "canciones": canciones,
         "temas_pendientes": pendientes, "temas_total": len(generar.leer_temas(perfil)),
         "temas_usados": len(historial.get("temas_usados", [])),
+        "publicar": publicar.ajustes_canal(perfil), "cuentas": publicar.estado_cuentas(perfil.id),
     }
 
 
@@ -346,6 +350,27 @@ def es_windows() -> bool:
     return os.name == "nt"
 
 
+def pagina_simple(titulo: str, texto: str) -> str:
+    import html
+
+    return ("<!doctype html><meta charset='utf-8'><title>TirsoGeneraDinero</title>"
+            "<body style='font-family:system-ui;background:#0f1420;color:#fff;display:grid;place-items:center;height:100vh'>"
+            f"<div style='max-width:520px;text-align:center'><h1>{html.escape(titulo)}</h1><p>{html.escape(texto)}</p></div>")
+
+
+def asegurar_tarea_publicar() -> None:
+    """Tarea de Windows cada 15 minutos que publica lo programado (solo si algún canal publica solo)."""
+    if not es_windows():
+        return
+    exe = os.environ.get("TIRSO_EXE")
+    if publicar.hay_auto() and exe:
+        subprocess.run(["schtasks", "/Create", "/F", "/SC", "MINUTE", "/MO", "15", "/TN", TAREA_PUBLICAR,
+                        "/TR", f'"{exe}" --publicar'], capture_output=True, text=True, errors="replace")
+    elif not publicar.hay_auto():
+        subprocess.run(["schtasks", "/Delete", "/F", "/TN", TAREA_PUBLICAR], capture_output=True, text=True,
+                       errors="replace")
+
+
 def estado_programacion() -> dict:
     if not es_windows():
         return {"disponible": False, "activa": False, "hora": ""}
@@ -368,6 +393,29 @@ class PedidoGenerar(BaseModel):
     canal: str = ""
     cantidad: int = Field(0, ge=0, le=20)
     tema: str = ""
+    publicar: bool = True
+
+
+class PedidoAjustesPublicar(BaseModel):
+    auto: bool | None = None
+    redes: list[str] | None = None
+    privacidad: str | None = Field(None, pattern="^(public|unlisted|private)$")
+    aprobar: bool | None = None
+    desde: str | None = Field(None, pattern="^([01]\\d|2[0-3]):[0-5]\\d$")
+    hasta: str | None = Field(None, pattern="^([01]\\d|2[0-3]):[0-5]\\d$")
+
+
+class PedidoMeta(BaseModel):
+    token: str = Field(..., min_length=10)
+    pagina: str = ""
+
+
+class PedidoPublicarVideo(BaseModel):
+    modo: str = Field("cola", pattern="^(cola|ahora|quitar|aprobar)$")
+
+
+class PedidoAbrir(BaseModel):
+    que: str = Field("video", pattern="^(video|carpeta)$")
 
 
 class PedidoIdeas(BaseModel):
@@ -433,6 +481,10 @@ class PedidoClaves(BaseModel):
     proveedor_imagenes: str | None = Field(None, pattern="^(pollinations|cloudflare)$")
     youtube_clave: str | None = None
     elevenlabs_clave: str | None = None
+    youtube_cliente_id: str | None = None
+    youtube_cliente_secreto: str | None = None
+    meta_app_id: str | None = None
+    meta_app_secreto: str | None = None
     cloudflare_cuenta: str | None = None
     cloudflare_token: str | None = None
     pollinations_clave: str | None = None
@@ -517,14 +569,18 @@ def crear_app(pin: str = "") -> FastAPI:
             canales.append({k: datos[k] for k in (
                 "id", "nombre", "nicho", "activo", "modo_voz", "videos_por_dia",
                 "temas_total", "temas_usados", "subtitulos", "motor")} |
-                {"pendientes": len(datos["temas_pendientes"])})
+                {"pendientes": len(datos["temas_pendientes"]), "publica_solo": datos["publicar"]["auto"],
+                 "redes_publicar": datos["publicar"]["redes"]})
         config = leer_config()
         app_cfg = config.get("app", {})
         return {
             "contadores": {
                 "hoy": sum(1 for p in paquetes if p["creado"].startswith(hoy)),
                 "grabar": sum(1 for p in paquetes if p["estado"] == generar.ESTADO_ESPERANDO_VOZ),
-                "subir": sum(1 for p in paquetes if p["estado"] == generar.ESTADO_LISTO),
+                "subir": sum(1 for p in paquetes if p["estado"] == generar.ESTADO_LISTO
+                             and not (p.get("publicacion") or {}).get("redes")),
+                "programados": sum(1 for p in paquetes if p["estado"] == generar.ESTADO_LISTO
+                                   and (p.get("publicacion") or {}).get("redes")),
                 "publicados_mes": sum(1 for p in paquetes if p["estado"] == generar.ESTADO_PUBLICADO
                                       and p["publicado"].startswith(mes)),
             },
@@ -549,6 +605,8 @@ def crear_app(pin: str = "") -> FastAPI:
             argumentos += ["--cantidad", str(pedido.cantidad)]
         if pedido.tema:
             argumentos += ["--tema", pedido.tema]
+        if not pedido.publicar:
+            argumentos.append("--sin-publicar")
         total = sum(c["total"] for c in estimaciones(pedido.canal, pedido.cantidad, bool(pedido.tema)))
         return TRABAJOS.iniciar("generar", argumentos, pedido.canal or "todos", estimado=total)
 
@@ -655,6 +713,94 @@ def crear_app(pin: str = "") -> FastAPI:
     @app.post("/api/trabajo/cancelar")
     def cancelar():
         TRABAJOS.cancelar()
+        return {"ok": True}
+
+    # --- Publicación automática ----------------------------------------------
+
+    def redireccion_youtube(request: Request) -> str:
+        return f"http://127.0.0.1:{request.url.port or PUERTO}/api/publicar/youtube/volver"
+
+    @app.put("/api/publicar/{canal}")
+    def ajustes_publicar(canal: str, pedido: PedidoAjustesPublicar):
+        perfil = perfiles.buscar_perfil(canal)
+        datos = publicar.ajustes_canal(perfil)
+        for campo, valor in pedido.model_dump(exclude_none=True).items():
+            datos[campo] = [r for r in valor if r in publicar.REDES] if campo == "redes" else valor
+        perfil.publicar = datos
+        perfiles.guardar_perfil(perfil)
+        asegurar_tarea_publicar()
+        return perfil_a_dict(perfiles.buscar_perfil(canal))
+
+    @app.get("/api/publicar/{canal}/youtube")
+    def conectar_youtube(canal: str, request: Request):
+        perfiles.buscar_perfil(canal)
+        if not es_local(request):
+            raise HTTPException(403, "conecta YouTube desde la PC")
+        try:
+            return {"url": publicar.url_youtube(canal, redireccion_youtube(request))}
+        except publicar.ErrorPublicar as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.get("/api/publicar/youtube/volver", response_class=HTMLResponse)
+    def volver_youtube(request: Request, code: str = "", state: str = "", error: str = ""):
+        if error or not code:
+            return HTMLResponse(pagina_simple("No se conectó YouTube", f"Google respondió: {error or 'sin código'}. "
+                                              "Cierra esta ventana e inténtalo otra vez."))
+        try:
+            cuenta = publicar.conectar_youtube(state, code, redireccion_youtube(request))
+        except publicar.ErrorPublicar as exc:
+            return HTMLResponse(pagina_simple("No se conectó YouTube", str(exc)))
+        return HTMLResponse(pagina_simple("✅ YouTube conectado", f"Canal: {cuenta['canal_titulo']}. Ya puedes cerrar "
+                                          "esta ventana y volver al programa."))
+
+    @app.post("/api/publicar/{canal}/meta")
+    def conectar_meta(canal: str, pedido: PedidoMeta):
+        perfiles.buscar_perfil(canal)
+        try:
+            return publicar.conectar_meta(canal, pedido.token, pedido.pagina)
+        except publicar.ErrorPublicar as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.delete("/api/publicar/{canal}/{red}")
+    def desconectar(canal: str, red: str):
+        cuentas = publicar.leer_cuentas(canal)
+        cuentas.pop("youtube" if red == "youtube" else "meta", None)
+        publicar.guardar_cuentas(canal, cuentas)
+        return publicar.estado_cuentas(canal)
+
+    @app.post("/api/paquetes/{canal}/{carpeta}/publicar")
+    def publicar_video(canal: str, carpeta: str, pedido: PedidoPublicarVideo):
+        ruta = buscar_carpeta(canal, carpeta)
+        perfil = perfiles.buscar_perfil(canal)
+        if pedido.modo == "quitar":
+            publicar.quitar_de_cola(ruta)
+            return {"ok": True}
+        if not publicar.ajustes_canal(perfil)["redes"]:
+            raise HTTPException(400, "elige en el canal en qué redes publicar")
+        if pedido.modo == "aprobar":
+            info = generar.leer_info(ruta)
+            if not (info.get("publicacion") or {}).get("redes"):
+                publicar.programar(perfil, ruta, aprobado=True)
+            else:
+                info["publicacion"]["aprobado"] = True
+                generar.guardar_info(ruta, info)
+            return {"ok": True, "publicacion": generar.leer_info(ruta)["publicacion"]}
+        pub = publicar.programar(perfil, ruta, inmediato=pedido.modo == "ahora", aprobado=True)
+        if pedido.modo == "ahora":
+            return TRABAJOS.iniciar("publicar", [], perfil.nombre, estimado=180, modulo="tirso.publicar")
+        return {"ok": True, "publicacion": pub}
+
+    @app.post("/api/paquetes/{canal}/{carpeta}/abrir")
+    def abrir_video(canal: str, carpeta: str, pedido: PedidoAbrir, request: Request):
+        ruta = buscar_carpeta(canal, carpeta)
+        if not es_local(request):
+            raise HTTPException(403, "solo desde la PC")
+        video = ruta / "video.mp4"
+        if es_windows():
+            if pedido.que == "video" and video.is_file():
+                os.startfile(str(video))  # noqa: S606 — abre el reproductor de Windows
+            else:
+                subprocess.Popen(["explorer", f"/select,{video}" if video.is_file() else str(ruta)])
         return {"ok": True}
 
     # --- Paquetes -----------------------------------------------------------
@@ -910,6 +1056,10 @@ def crear_app(pin: str = "") -> FastAPI:
             "pollinations_clave": ocultar(tirso_cfg.get("pollinations_clave", "")),
             "youtube_clave": ocultar(tirso_cfg.get("youtube_clave", "")),
             "elevenlabs_clave": ocultar(tirso_cfg.get("elevenlabs_clave", "")),
+            "youtube_cliente_id": tirso_cfg.get("youtube_cliente_id", ""),
+            "youtube_cliente_secreto": ocultar(tirso_cfg.get("youtube_cliente_secreto", "")),
+            "meta_app_id": tirso_cfg.get("meta_app_id", ""),
+            "meta_app_secreto": ocultar(tirso_cfg.get("meta_app_secreto", "")),
             "estudio": estado_estudio(),
             "programacion": estado_programacion(),
             "carpeta_salida": str(perfiles.CARPETA_SALIDA),
@@ -935,7 +1085,8 @@ def crear_app(pin: str = "") -> FastAPI:
         if pedido.telegram_token is not None:
             cambios.append(("tirso", "telegram_token", pedido.telegram_token.strip()))
         for campo in ("proveedor_imagenes", "cloudflare_cuenta", "cloudflare_token", "pollinations_clave",
-                      "youtube_clave", "elevenlabs_clave"):
+                      "youtube_clave", "elevenlabs_clave", "youtube_cliente_id", "youtube_cliente_secreto",
+                      "meta_app_id", "meta_app_secreto"):
             valor = getattr(pedido, campo)
             if valor is not None:
                 cambios.append(("tirso", campo, valor.strip()))
