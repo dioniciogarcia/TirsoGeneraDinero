@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -162,6 +163,12 @@ def test_trabajo_en_segundo_plano(entorno, monkeypatch):
     assert resumen["lineas"] == ["→ Canal: «Tema»", "✓ Video listo"]
     assert llamadas[0][1:] == ["-m", "tirso.generar", "--canal", "tirso", "--cantidad", "1"]
     assert sys.executable == llamadas[0][0]
+    # tema propio escrito en el inicio
+    trabajos.actual = None
+    tema = "¿Hace daño dejar el celular siempre conectado al cargador?"
+    assert cliente.post("/api/generar", json={"canal": "tirso", "cantidad": 1, "tema": tema}).status_code == 200
+    assert llamadas[1][-2:] == ["--tema", tema]
+    assert "tema-propio" in (Path(servidor.__file__).parent / "static" / "app.js").read_text(encoding="utf-8")
 
 
 def test_resumir_error():

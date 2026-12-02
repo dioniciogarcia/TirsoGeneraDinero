@@ -1,5 +1,8 @@
 # Novedades / What's new
 
+## 1.8.1
+- **Tu propio tema:** en la pantalla de Inicio hay un cuadro nuevo, «Tu propio tema». Escribe una idea o pregunta (por ejemplo, «¿Hace daño dejar el celular siempre conectado al cargador?»), elige el canal y dale a «Hacer video con mi tema»: el programa hace el video completo con ese tema, sin tocar tu lista de temas.
+
 ## 1.8.0
 - **Claude Director 2.0 (nuevo, activado por defecto en el motor Claude):** con solo el tema, Claude investiga en internet (con fuentes), elige el estilo (2.5D, 3D o 2D) y escribe una producción completa: un prompt de 25 secciones (`produccion.txt`) y un plan plano por plano (`produccion.json`, 30–40 planos por minuto con cámara, luz, efectos, sonido y transición de cada uno), igual que el prompt de «El último humano». El programa lo revisa y, si algo no cumple, se lo devuelve a Claude para corregirlo (hasta 3 veces).
 - **Arreglado: videos de 2 minutos cuando el canal dice 1.** El guion se alargaba al verificar los datos. Ahora se vuelve a ajustar después y, si sigue largo, se recortan frases del medio (se conservan el gancho y el cierre). Con el director, el guion debe quedar entre el 85 % y el 112 % de las palabras de la duración elegida, o se rechaza.
