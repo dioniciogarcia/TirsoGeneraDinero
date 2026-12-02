@@ -189,24 +189,24 @@ jobs:
           Write-Output "Traer al frente: $($foco.ok)"
           if (-not (Test-Path "$env:TIRSO_DATOS\canales\tirso.toml")) { throw "no se crearon los datos del usuario" }
 
-          # Simula una actualizacion rapida con el mismo script que usa el panel.
+          # Simula una actualizacion rapida con el mismo instalador que usa el panel (Python, sin PowerShell).
           $nueva = "$env:RUNNER_TEMP\nueva\app"
           Copy-Item "$base\app" $nueva -Recurse
           Set-Content "$nueva\tirso\VERSION" "9.9.9"
           $panelPid = (Get-NetTCPConnection -LocalPort 8600 -State Listen | Select-Object -First 1).OwningProcess
-          $ps1 = "$env:RUNNER_TEMP\actualizar.ps1"
+          $carpetaAct = "$env:RUNNER_TEMP\actualizacion"
+          New-Item -ItemType Directory -Force $carpetaAct | Out-Null
           $env:PYTHONPATH = "$base\app"
-          & "$base\python\python.exe" -c "from tirso import actualizar; open(r'$ps1','w',encoding='utf-8-sig').write(actualizar.SCRIPT_PS1)"
+          & "$base\python\python.exe" -c "import os; from pathlib import Path; from tirso import actualizar; os.getpid = lambda: $panelPid; actualizar.lanzar_instalador(Path(r'$carpetaAct'), Path(r'$nueva'), Path(r'$base\app'), Path(r'$base\TirsoGeneraDinero.exe'), 'rapida', '9.9.9', Path(r'$base\python\pythonw.exe')); print('instalador lanzado')"
           Remove-Item Env:PYTHONPATH
           try { Invoke-RestMethod -Method Post "http://127.0.0.1:8600/api/salir" | Out-Null } catch {}
-          powershell -NoProfile -ExecutionPolicy Bypass -File $ps1 -Esperar $panelPid -Origen $nueva -Destino "$base\app" `
-            -Exe "$base\TirsoGeneraDinero.exe" -Modo rapida -Registro "$env:RUNNER_TEMP\actualizar.log"
           $v = $null
-          for ($i = 0; $i -lt 90; $i++) {
+          for ($i = 0; $i -lt 120; $i++) {
             Start-Sleep -Seconds 1
             try { $v = Invoke-RestMethod "http://127.0.0.1:8600/api/version"; if ($v.version -eq '9.9.9') { break } } catch {}
           }
-          Get-Content "$env:RUNNER_TEMP\actualizar.log" -ErrorAction SilentlyContinue | Select-Object -Last 8
+          Get-Content "$carpetaAct\actualizar.log" -ErrorAction SilentlyContinue | Select-Object -Last 8
+          Get-Content "$carpetaAct\resultado.json" -ErrorAction SilentlyContinue
           if (-not $v -or $v.version -ne '9.9.9') { throw "la actualizacion no se aplico" }
           if (-not (Test-Path "$base\app\resource\fonts")) { throw "la actualizacion rapida borro resource" }
           Write-Output "Actualizador OK: ahora version $($v.version)"
