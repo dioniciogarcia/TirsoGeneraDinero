@@ -7,7 +7,7 @@
   de 9:00 a 21:00). Una tarea de Windows corre `TirsoGeneraDinero.exe --publicar` cada 15 minutos y
   publica lo que ya toca. Opcionalmente, cada video espera tu aprobación en el panel.
 
-Uso: python -m tirso.publicar            publica lo pendiente
+Uso: python -m tirso.publicar            publica lo pendiente y corre el Programador
      python -m tirso.publicar --listar   muestra la cola
 """
 
@@ -127,6 +127,20 @@ def destinos(perfil) -> list[tuple[str, str, str]]:
     for red in ajustes_canal(perfil)["redes"]:
         for cuenta in estado[red]:
             salida.append((f"{red}:{cuenta['id']}", red, cuenta["nombre"]))
+    return salida
+
+
+def todas_las_cuentas() -> list[tuple[str, str, str, str]]:
+    """(clave, red, nombre, canal) de todas las cuentas conectadas en todos los canales, sin repetir."""
+    salida, vistas = [], set()
+    for perfil in perfiles.listar_perfiles(False):
+        estado = estado_cuentas(perfil.id)
+        for red in REDES:
+            for cuenta in estado[red]:
+                clave = f"{red}:{cuenta['id']}"
+                if clave not in vistas:
+                    vistas.add(clave)
+                    salida.append((clave, red, cuenta["nombre"], perfil.id))
     return salida
 
 
@@ -410,8 +424,12 @@ def siguiente_hora(perfil, ahora: datetime | None = None) -> datetime:
 
 
 def programar(perfil, carpeta: Path, ahora: datetime | None = None, inmediato: bool = False,
-              aprobado: bool | None = None) -> dict:
-    """Pone el video en la cola de publicación del canal (según sus ajustes)."""
+              aprobado: bool | None = None, lista: list[tuple] | None = None) -> dict:
+    """Pone el video en la cola de publicación del canal (según sus ajustes).
+
+    `lista`: cuentas elegidas por el Programador, como (clave, red, nombre, canal_dueño); pueden ser
+    cuentas conectadas en otros canales del programa.
+    """
     from tirso import generar
 
     aj = ajustes_canal(perfil)
@@ -419,8 +437,12 @@ def programar(perfil, carpeta: Path, ahora: datetime | None = None, inmediato: b
     anterior = (info.get("publicacion") or {}).get("redes") or {}
     hora = (ahora or datetime.now()) if inmediato else siguiente_hora(perfil, ahora)
     redes = {clave: d for clave, d in anterior.items() if d.get("estado") == "publicado"}
-    for clave, red, nombre in destinos(perfil):
-        redes.setdefault(clave, {"estado": "programado", "red": red, "nombre": nombre})
+    elegidas = lista if lista is not None else [(c, r, n, perfil.id) for c, r, n in destinos(perfil)]
+    for clave, red, nombre, canal in elegidas:
+        datos = {"estado": "programado", "red": red, "nombre": nombre}
+        if canal and canal != perfil.id:
+            datos["canal"] = canal
+        redes.setdefault(clave, datos)
     info["publicacion"] = {
         "hora": hora.isoformat(timespec="minutes"),
         "aprobado": (not aj["aprobar"]) if aprobado is None else aprobado,
@@ -440,6 +462,17 @@ def quitar_de_cola(carpeta: Path) -> None:
     generar.guardar_info(carpeta, info)
 
 
+def _con_cuentas_de(perfil, canal: str | None):
+    """El mismo canal, pero leyendo las cuentas guardadas en `canal` (cuentas de otro canal del programa)."""
+    if not canal or canal == perfil.id:
+        return perfil
+    import copy
+
+    otro = copy.copy(perfil)
+    otro.id = canal
+    return otro
+
+
 def publicar_paquete(perfil, carpeta: Path, avisar=print) -> dict:
     """Publica el video en cada red pendiente. Devuelve el estado por red."""
     from tirso import generar
@@ -454,7 +487,7 @@ def publicar_paquete(perfil, carpeta: Path, avisar=print) -> dict:
         red = estado.get("red") or red
         try:
             avisar(f"  → {perfil.nombre}: subiendo «{info.get('tema', carpeta.name)}» a {red} {estado.get('nombre', '')}")
-            resultado = SUBIR[red](perfil, carpeta, textos, cuenta_id)
+            resultado = SUBIR[red](_con_cuentas_de(perfil, estado.get("canal")), carpeta, textos, cuenta_id)
             estado.update({"estado": "publicado", "link": resultado.get("link", ""), "id": resultado.get("id", ""),
                            "fecha": datetime.now().isoformat(timespec="minutes"), "mensaje": ""})
             if resultado.get("privacidad") == "private" and ajustes_canal(perfil)["privacidad"] == "public":
@@ -533,6 +566,14 @@ def ejecutar(ahora: datetime | None = None, avisar=print) -> int:
 
 
 def hay_auto() -> bool:
+    """¿Hace falta la tarea de Windows? (algún canal publica solo o el Programador está encendido)."""
+    try:
+        from tirso import programador
+
+        if programador.leer_config().get("activo"):
+            return True
+    except Exception:
+        pass
     return any(ajustes_canal(p)["auto"] for p in perfiles.listar_perfiles(False))
 
 
@@ -544,7 +585,10 @@ def main(argv: list[str] | None = None) -> int:
         for perfil, carpeta, info in pendientes(datetime.now() + timedelta(days=30)):
             print(perfil.nombre, info["publicacion"]["hora"], carpeta.name)
         return 0
-    print(f"{datetime.now():%Y-%m-%d %H:%M} — publicados: {ejecutar()}")
+    # La tarea de Windows (exe --publicar) llega aquí: publica lo que toca y corre el Programador.
+    from tirso import programador
+
+    print(f"{datetime.now():%Y-%m-%d %H:%M} — programador: {programador.ciclo()}")
     return 0
 
 

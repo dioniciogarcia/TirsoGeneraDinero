@@ -26,7 +26,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from tirso import actualizar, configurar, generar, perfiles, publicar, tirsodrive
+from tirso import actualizar, configurar, generar, perfiles, programador, publicar, tirsodrive
 from tirso.perfiles import PerfilInvalido
 
 ESTATICOS = Path(__file__).resolve().parent / "static"
@@ -372,6 +372,38 @@ def asegurar_tarea_publicar() -> None:
                        errors="replace")
 
 
+def resumen_programador() -> dict:
+    """Lo que el menú y el Inicio muestran del Programador."""
+    try:
+        config = programador.leer_config()
+        siguientes = programador.proximas(config, cuantas=1)
+        return {"activo": config["activo"], "generando": programador.generando(),
+                "proxima": siguientes[0]["cuando"].isoformat(timespec="minutes") if siguientes else "",
+                "proxima_cantidad": siguientes[0]["cantidad"] if siguientes else 0,
+                "cuentas": len(programador.cuentas_elegidas(config))}
+    except Exception:
+        return {"activo": False, "generando": False, "proxima": "", "proxima_cantidad": 0, "cuentas": 0}
+
+
+def datos_programador() -> dict:
+    config = programador.leer_config()
+    nombres = {p.id: p.nombre for p in perfiles.listar_perfiles(False)}
+    return {
+        "config": config,
+        "canales": [{"id": p.id, "nombre": p.nombre, "activo": p.activo} for p in perfiles.listar_perfiles(False)],
+        "cuentas": [{"clave": c, "red": r, "nombre": n, "canal": ca, "canal_nombre": nombres.get(ca, ca)}
+                    for c, r, n, ca in publicar.todas_las_cuentas()],
+        "proximas": [{"cuando": t["cuando"].isoformat(timespec="minutes"), "cantidad": t["cantidad"],
+                      "canal": t["canal"], "canal_nombre": nombres.get(t["canal"], "")}
+                     for t in programador.proximas(config, cuantas=6)],
+        "historial": programador.historial(8),
+        "resumen": programador.resumen(config),
+        "generando": programador.generando(),
+        "disponible": es_windows() and bool(os.environ.get("TIRSO_EXE")),
+        "tarea_diaria": estado_programacion().get("activa", False),
+    }
+
+
 def estado_programacion() -> dict:
     if not es_windows():
         return {"disponible": False, "activa": False, "hora": ""}
@@ -404,6 +436,28 @@ class PedidoAjustesPublicar(BaseModel):
     aprobar: bool | None = None
     desde: str | None = Field(None, pattern="^([01]\\d|2[0-3]):[0-5]\\d$")
     hasta: str | None = Field(None, pattern="^([01]\\d|2[0-3]):[0-5]\\d$")
+
+
+class PedidoTanda(BaseModel):
+    id: str = Field("", max_length=20)
+    hora: str = Field(..., pattern="^([01]\\d|2[0-3]):[0-5]\\d$")
+    canal: str = ""
+    cantidad: int = Field(1, ge=1, le=programador.MAX_VIDEOS_TANDA)
+
+
+class PedidoProgramador(BaseModel):
+    activo: bool = False
+    modo: str = Field("cada", pattern="^(horas|cada)$")
+    tandas: list[PedidoTanda] = Field(default_factory=list, max_length=programador.MAX_TANDAS)
+    cada_horas: int = Field(5, ge=1, le=24)
+    cada_inicio: str = Field("08:00", pattern="^([01]\\d|2[0-3]):[0-5]\\d$")
+    cada_canal: str = ""
+    cada_cantidad: int = Field(1, ge=1, le=programador.MAX_VIDEOS_TANDA)
+    dias: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5, 6])
+    todas_las_cuentas: bool = True
+    cuentas: list[str] = Field(default_factory=list)
+    subir: str = Field("al_terminar", pattern="^(al_terminar|repartir)$")
+    aprobar: bool = False
 
 
 class PedidoMeta(BaseModel):
@@ -592,6 +646,7 @@ def crear_app(pin: str = "") -> FastAPI:
             "trabajo": TRABAJOS.resumen(),
             "tirsodrive": tirsodrive.resumen_config(),
             "elevenlabs": bool(config.get("tirso", {}).get("elevenlabs_clave")),
+            "programador": resumen_programador(),
         }
 
     # --- Trabajos -----------------------------------------------------------
@@ -1173,6 +1228,32 @@ def crear_app(pin: str = "") -> FastAPI:
             return {"ok": False, "mensaje": "sin_mensaje"}
         guardar_config([("tirso", "telegram_chat_id", chat)])
         return {"ok": True, "chat_id": chat}
+
+    # --- Programador ----------------------------------------------------------
+
+    @app.get("/api/programador")
+    def ver_programador():
+        return datos_programador()
+
+    @app.put("/api/programador")
+    def guardar_programador(pedido: PedidoProgramador):
+        datos = pedido.model_dump()
+        programador.guardar_config(datos)
+        asegurar_tarea_publicar()
+        if pedido.activo and es_windows():  # el Programador reemplaza a la tarea diaria de una sola hora
+            try:
+                subprocess.run(["schtasks", "/Delete", "/F", "/TN", NOMBRE_TAREA], capture_output=True, text=True,
+                               errors="replace")
+            except OSError:
+                pass
+        return datos_programador()
+
+    @app.post("/api/programador/ahora")
+    def programador_ahora():
+        if programador.generando():
+            raise HTTPException(409, "ya_generando")
+        total = sum(c["total"] for c in estimaciones("", 1, False)[:1])
+        return TRABAJOS.iniciar("generar", ["--ahora"], "programador", estimado=total, modulo="tirso.programador")
 
     @app.put("/api/ajustes/programacion")
     def programar(pedido: PedidoProgramacion):

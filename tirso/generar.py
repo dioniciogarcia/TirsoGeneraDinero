@@ -607,12 +607,28 @@ def _cerrar_paquete(perfil: Perfil, carpeta: Path, tema: str, guion_final: str, 
 
 
 PUBLICAR_AL_TERMINAR = True  # «Generar sin publicar» lo apaga para esa tanda
+# El Programador fija aquí a qué cuentas y cuándo se sube cada video de su tanda:
+# {"lista": [(clave, red, nombre, canal)], "inmediato": bool, "aprobado": bool}
+PUBLICACION_PROGRAMADOR: dict | None = None
 
 
 def programar_publicacion(perfil: Perfil, carpeta: Path) -> None:
     """Si el canal publica solo, el video entra en la cola con su horario."""
     from tirso import publicar
 
+    if PUBLICACION_PROGRAMADOR is not None and PUBLICAR_AL_TERMINAR:
+        lista = PUBLICACION_PROGRAMADOR.get("lista") or []
+        if not lista:
+            print("    ⚠ el Programador no tiene cuentas elegidas: el video queda en Mis videos")
+            return
+        try:
+            pub = publicar.programar(perfil, carpeta, inmediato=PUBLICACION_PROGRAMADOR.get("inmediato", True),
+                                     aprobado=PUBLICACION_PROGRAMADOR.get("aprobado", True), lista=lista)
+            print(f"    📅 se subirá a {len(lista)} cuenta(s) {pub['hora'].replace('T', ' a las ')}"
+                  + ("" if pub["aprobado"] else " (cuando lo apruebes)"))
+        except Exception as exc:  # noqa: BLE001
+            print(f"    ⚠ no se pudo programar la publicación: {exc}")
+        return
     if not PUBLICAR_AL_TERMINAR or not publicar.ajustes_canal(perfil)["auto"]:
         return
     if not publicar.destinos(perfil):
