@@ -229,6 +229,7 @@ def leer_paquetes(canal: str | None = None) -> list[dict]:
                 "tiene_video": (carpeta / "video.mp4").is_file(),
                 "link": info.get("link", ""), "publicado": info.get("publicado", ""),
                 "tirsodrive": info.get("tirsodrive"),
+                "publicar": generar.textos_por_red(carpeta, perfil.hashtags_fijos),
             })
     return resultado
 

@@ -51,7 +51,7 @@ const TEXTOS = {
     // Subir
     subir_titulo: 'Listo para subir', subir_sub: 'Revisa el video, copia los textos y súbelo desde la app de YouTube.',
     subir_vacio: 'No hay videos listos', subir_vacio_p: 'Los videos terminados aparecerán aquí.',
-    titulo: 'TÍTULO', descripcion: 'DESCRIPCIÓN + HASHTAGS', copiar: 'Copiar', copiado: 'Copiado',
+    titulo: 'TÍTULO', descripcion: 'DESCRIPCIÓN + HASHTAGS', copiar: 'Copiar', copiado: 'Copiado', por_red: 'PARA CADA RED SOCIAL', red_texto: 'Descripción + hashtags', red_tags: 'Solo hashtags', otros_titulos: 'OTROS TÍTULOS', comentario_fijado: 'COMENTARIO FIJADO', 
     antes_publicar: 'ANTES DE PUBLICAR', chk1: 'Vi el video completo y los clips coinciden', chk2: 'Los datos del guion son correctos',
     chk3: 'Público: "No, no es contenido para niños"',
     chk_ia: 'La voz es de IA: marca "Contenido alterado o sintético: Sí"', voz_real_nota: 'Voz real: márcalo como sintético solo si hay imágenes realistas hechas con IA.',
@@ -155,7 +155,7 @@ const TEXTOS = {
     armar_video: 'Build video', iniciar: 'Start', pausar: 'Pause', velocidad: 'Speed',
     subir_titulo: 'Ready to upload', subir_sub: 'Review the video, copy the texts and upload it from the YouTube app.',
     subir_vacio: 'No videos ready', subir_vacio_p: 'Finished videos will show up here.',
-    titulo: 'TITLE', descripcion: 'DESCRIPTION + HASHTAGS', copiar: 'Copy', copiado: 'Copied',
+    titulo: 'TITLE', descripcion: 'DESCRIPTION + HASHTAGS', copiar: 'Copy', copiado: 'Copied', por_red: 'FOR EACH SOCIAL NETWORK', red_texto: 'Description + hashtags', red_tags: 'Hashtags only', otros_titulos: 'OTHER TITLES', comentario_fijado: 'PINNED COMMENT', 
     antes_publicar: 'BEFORE PUBLISHING', chk1: 'I watched the whole video and the clips match', chk2: 'The script facts are correct',
     chk3: 'Audience: "No, it\'s not made for kids"',
     chk_ia: 'AI voice: set "Altered or synthetic content: Yes"', voz_real_nota: 'Real voice: only mark it as synthetic if it shows realistic AI-made images.',
@@ -471,6 +471,26 @@ async function paginaGrabar() {
       '</section></div>';
 }
 
+const NOMBRES_RED = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
+
+function seccionRedes(pub) {
+  if (!pub || !pub.redes) return '';
+  const red = pub.redes[S.subir.red] ? S.subir.red : 'youtube';
+  const datos = pub.redes[red];
+  const copia = (id) => '<button class="btn chico primario" data-accion="copiar" data-de="' + id + '">' + t('copiar') + '</button>';
+  const otros = (pub.titulos || []).slice(1);
+  return '<div class="tarjeta col"><span class="etiqueta">' + t('por_red') + '</span>' +
+      '<div class="segmentado">' + Object.keys(NOMBRES_RED).map((r) => '<button data-accion="red-subir" data-valor="' + r + '" aria-pressed="' + (r === red) + '">' + NOMBRES_RED[r] + '</button>').join('') + '</div>' +
+      '<div class="fila entre"><label class="subtitulo" for="campo-red">' + t('red_texto') + '</label>' + copia('campo-red') + '</div>' +
+      '<textarea id="campo-red" rows="5">' + e(datos.completo) + '</textarea>' +
+      '<div class="fila entre"><label class="subtitulo" for="campo-red-tags">' + t('red_tags') + '</label>' + copia('campo-red-tags') + '</div>' +
+      '<input type="text" id="campo-red-tags" value="' + e(datos.hashtags) + '"></div>' +
+    (otros.length ? '<div class="tarjeta col"><span class="etiqueta">' + t('otros_titulos') + '</span>' +
+      otros.map((tt, i) => '<div class="fila" style="gap:8px;flex-wrap:nowrap"><input type="text" id="campo-tit-' + i + '" value="' + e(tt) + '" style="flex:1 1 auto">' + copia('campo-tit-' + i) + '</div>').join('') + '</div>' : '') +
+    (pub.comentario ? '<div class="tarjeta col"><div class="fila entre"><label class="etiqueta" for="campo-comentario">' + t('comentario_fijado') + '</label>' + copia('campo-comentario') + '</div>' +
+      '<input type="text" id="campo-comentario" value="' + e(pub.comentario) + '"></div>' : '');
+}
+
 async function paginaSubir() {
   const todos = await api('/api/paquetes');
   const lista = todos.filter((p) => p.estado === 'listo_para_subir').reverse();
@@ -494,6 +514,7 @@ async function paginaSubir() {
           '<input type="text" id="campo-titulo" value="' + e(sel.titulo) + '"></div>' +
         '<div class="tarjeta col"><div class="fila entre"><label class="etiqueta" for="campo-desc">' + t('descripcion') + '</label><button class="btn chico primario" data-accion="copiar" data-de="campo-desc">' + t('copiar') + '</button></div>' +
           '<textarea id="campo-desc" rows="5">' + e(sel.descripcion) + '</textarea></div>' +
+        seccionRedes(sel.publicar) +
         '<div class="tarjeta col"><span class="etiqueta">' + t('antes_publicar') + '</span>' +
           '<label class="check"><input type="checkbox">' + t('chk1') + '</label><label class="check"><input type="checkbox">' + t('chk2') + '</label>' +
           '<label class="check"><input type="checkbox">' + t('chk3') + '</label>' +
@@ -1029,6 +1050,7 @@ const ACCIONES = {
   armar: () => iniciarTrabajo('/api/completar', { canal: S.grabar.sel.canal, carpeta: S.grabar.sel.carpeta }),
   // Subir
   'elegir-subir': (el) => { S.subir.sel = { canal: el.dataset.canal, carpeta: el.dataset.carpeta }; render(); },
+  'red-subir': (el) => { S.subir.red = el.dataset.valor; render(); },
   copiar: (el) => copiar($('#' + el.dataset.de).value),
   async telegram() {
     const p = S.subir.sel;
