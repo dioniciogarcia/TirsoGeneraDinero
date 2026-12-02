@@ -1399,6 +1399,11 @@ def crear_app(pin: str = "") -> FastAPI:
     def estado_actualizacion():
         return ACTUALIZADOR.estado
 
+    @app.get("/api/actualizacion/resultado")
+    def resultado_actualizacion(request: Request):
+        """Cómo terminó la última actualización; se muestra una sola vez al abrir el panel."""
+        return actualizar.resultado_anterior(borrar=es_local(request)) or {}
+
     @app.put("/api/ajustes/celular")
     def ajustar_celular(request: Request, pedido: PedidoCelular):
         if not es_local(request):

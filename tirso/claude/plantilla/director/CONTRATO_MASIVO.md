@@ -16,7 +16,7 @@ Mira el ejemplo completo en `ejemplos/masivo/produccion.json`.
 - `thumbnail`: {`concepts` (3 ideas), `chosen` (0–2), `text` (2–4 palabras en mayúsculas), `shot_id` (el plano
   que se congela de fondo)}.
 - `publishing_metadata`: {`titles` (5), `chosen_title`, `descriptions` {instagram, tiktok, youtube, facebook},
-  `hashtags` {instagram, tiktok, youtube, facebook}, `pinned_comment`}
+  `hashtags` {instagram (máximo 5: es el límite de Instagram), tiktok, youtube, facebook}, `pinned_comment`}
 - `evaluation`: {`scores` {gancho 0–15, interes 0–10, narrativa 0–15, variedad_visual 0–15, direccion 0–15,
   retencion 0–10, sonido 0–5, precision 0–10, viabilidad 0–5}, `justification`, `total`}. Total ≥ 90.
 
