@@ -77,7 +77,7 @@ def probar_masivo(salida: Path) -> None:
             fotos = json.loads(r.stdout.strip().splitlines()[-1])["fotos"]
             hojas = claude.hojas(fotos, proyecto / "fotos")
             shutil.copy2(hojas[0], salida)
-            print("Motor masivo OK:", len(fotos), "fotogramas →", salida)
+            print("Motor masivo OK:", len(fotos), "fotogramas en", salida)
         finally:
             claude.quitar_enlace(proyecto)
 
