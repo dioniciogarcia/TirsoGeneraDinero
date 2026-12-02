@@ -63,7 +63,7 @@ const TEXTOS = {
     publicados_recientes: 'Publicados recientemente', ver_link: 'Ver en YouTube',
     // Canales
     canales_titulo: 'Canales', canales_sub: 'Cada canal tiene su propio estilo para que ninguno se parezca a otro.',
-    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)', duracion: 'Duración del video', motor: 'Estilo del video', motor_clasico: 'Clásico', motor_clasico_p: 'Clips de stock (Pixabay/Pexels) · rápido', motor_estudio: 'Estudio', motor_estudio_p: 'Ilustraciones animadas, números y subtítulos palabra por palabra', motor_claude: 'Claude', motor_claude_p: 'Tu Claude Pro dibuja cada video a la medida: mundo continuo, personajes y revisión de fotogramas', claude_no: 'El motor Claude no está listo: {m}',
+    nuevo_canal: '+ Nuevo canal', nombre_canal: 'Nombre del canal', videos_dia: 'Videos por día', nicho: '¿De qué trata? (nicho)', duracion: 'Duración del video', motor: 'Estilo del video', motor_clasico: 'Clásico', motor_clasico_p: 'Clips de stock (Pixabay/Pexels) · rápido', motor_estudio: 'Estudio', motor_estudio_p: 'Ilustraciones animadas, números y subtítulos palabra por palabra', motor_claude: 'Claude', motor_claude_p: 'Premium: Claude investiga, dirige y dibuja cada video a la medida (45–60 min por video)', motor_masivo: 'Masivo 2.5D', motor_masivo_p: 'Para muchos videos: Claude investiga y dirige; el programa anima con su biblioteca de escenas 2.5D (unos 10–15 min por video)', claude_no: 'El motor Claude no está listo: {m}',
     claude_t: 'Claude · motor de videos a la medida', claude_p: 'Usa tu suscripción de Claude (Pro o Max) con Claude Code instalado en esta PC. No necesita clave: inicias sesión una vez con tu cuenta. Cada video usa parte del límite de tu plan.',
     claude_instalado: 'Claude Code {v}', claude_no_instalado: 'Claude Code no está instalado', claude_sesion: 'Sesión iniciada', claude_sin_sesion: 'Sin sesión', claude_instalar: '1. Instalar Claude Code', claude_iniciar: '2. Iniciar sesión',
     claude_instalar_p: 'Se abre una ventana azul (PowerShell) que lo instala. Cuando diga que terminó, ciérrala y pulsa «Iniciar sesión».', claude_iniciar_p: 'Se abre una ventana y tu navegador: entra con tu cuenta de Claude y vuelve aquí.',
@@ -166,7 +166,7 @@ const TEXTOS = {
     abrir_youtube: 'Open YouTube to upload', pasos_movil: 'From your phone: 1) download the video, 2) copy the title, 3) copy the description, 4) open YouTube.',
     publicados_recientes: 'Recently published', ver_link: 'View on YouTube',
     canales_titulo: 'Channels', canales_sub: 'Each channel has its own style so none looks like another.',
-    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)', duracion: 'Video length', motor: 'Video style', motor_clasico: 'Classic', motor_clasico_p: 'Stock clips (Pixabay/Pexels) · fast', motor_estudio: 'Studio', motor_estudio_p: 'Animated illustrations, numbers and word-by-word captions', motor_claude: 'Claude', motor_claude_p: 'Your Claude Pro draws each video to measure: continuous world, characters and frame review', claude_no: 'The Claude engine is not ready: {m}',
+    nuevo_canal: '+ New channel', nombre_canal: 'Channel name', videos_dia: 'Videos per day', nicho: 'What is it about? (niche)', duracion: 'Video length', motor: 'Video style', motor_clasico: 'Classic', motor_clasico_p: 'Stock clips (Pixabay/Pexels) · fast', motor_estudio: 'Studio', motor_estudio_p: 'Animated illustrations, numbers and word-by-word captions', motor_claude: 'Claude', motor_claude_p: 'Premium: Claude researches, directs and draws each video to measure (45–60 min per video)', motor_masivo: 'Mass 2.5D', motor_masivo_p: 'For many videos: Claude researches and directs; the app animates with its 2.5D scene library (about 10–15 min per video)', claude_no: 'The Claude engine is not ready: {m}',
     claude_t: 'Claude · custom video engine', claude_p: 'Uses your Claude subscription (Pro or Max) with Claude Code installed on this PC. No key needed: sign in once with your account. Each video uses part of your plan limit.',
     claude_instalado: 'Claude Code {v}', claude_no_instalado: 'Claude Code is not installed', claude_sesion: 'Signed in', claude_sin_sesion: 'Not signed in', claude_instalar: '1. Install Claude Code', claude_iniciar: '2. Sign in',
     claude_instalar_p: 'A blue window (PowerShell) opens and installs it. When it says it finished, close it and press “Sign in”.', claude_iniciar_p: 'A window and your browser open: sign in with your Claude account and come back here.',
@@ -589,11 +589,12 @@ async function paginaCanales() {
       '<div class="campo"><label for="c-dur">' + t('duracion') + '</label><select id="c-dur" data-campo="duracion">' +
         DURACIONES.map((d) => '<option value="' + d + '"' + (d === c.duracion ? ' selected' : '') + '>' + nombreDuracion(d) + '</option>').join('') +
         '</select><div class="d" id="c-dur-ayuda" style="font-size:13px;opacity:.75;margin-top:4px">' + ayudaDuracion(c) + '</div></div>' +
-      '<div class="campo"><span class="etiqueta">' + t('motor') + '</span><div class="rejilla r3">' +
-        '<button class="opcion" data-accion="motor" data-valor="clasico" aria-pressed="' + (c.motor !== 'estudio' && c.motor !== 'claude') + '"><div class="t">' + t('motor_clasico') + '</div><div class="d">' + t('motor_clasico_p') + '</div></button>' +
+      '<div class="campo"><span class="etiqueta">' + t('motor') + '</span><div class="rejilla r4">' +
+        '<button class="opcion" data-accion="motor" data-valor="clasico" aria-pressed="' + (!['estudio', 'claude', 'masivo'].includes(c.motor)) + '"><div class="t">' + t('motor_clasico') + '</div><div class="d">' + t('motor_clasico_p') + '</div></button>' +
         '<button class="opcion" data-accion="motor" data-valor="estudio" aria-pressed="' + (c.motor === 'estudio') + '"><div class="t">' + t('motor_estudio') + '</div><div class="d">' + t('motor_estudio_p') + '</div></button>' +
-        '<button class="opcion" data-accion="motor" data-valor="claude" aria-pressed="' + (c.motor === 'claude') + '"><div class="t">' + t('motor_claude') + ' ✦</div><div class="d">' + t('motor_claude_p') + '</div></button></div>' +
-        (c.motor === 'claude' && S.claude && !S.claude.ok ? '<div class="d" style="font-size:13px;color:#e8833a;margin-top:6px">' + e(t('claude_no', { m: !S.claude.instalado ? t('claude_no_instalado') : t('claude_sin_sesion') })) + ' · <a href="#ajustes">' + t('ir_ajustes') + '</a></div>' : '') +
+        '<button class="opcion" data-accion="motor" data-valor="claude" aria-pressed="' + (c.motor === 'claude') + '"><div class="t">' + t('motor_claude') + ' ✦</div><div class="d">' + t('motor_claude_p') + '</div></button>' +
+        '<button class="opcion" data-accion="motor" data-valor="masivo" aria-pressed="' + (c.motor === 'masivo') + '"><div class="t">' + t('motor_masivo') + ' ⚡</div><div class="d">' + t('motor_masivo_p') + '</div></button></div>' +
+        ((c.motor === 'claude' || c.motor === 'masivo') && S.claude && !S.claude.ok ? '<div class="d" style="font-size:13px;color:#e8833a;margin-top:6px">' + e(t('claude_no', { m: !S.claude.instalado ? t('claude_no_instalado') : t('claude_sin_sesion') })) + ' · <a href="#ajustes">' + t('ir_ajustes') + '</a></div>' : '') +
         (c.motor === 'estudio' ? '<div class="campo" style="margin-top:10px"><span class="etiqueta">' + t('estilo_vis') + '</span><div class="rejilla r2">' +
           '<button class="opcion" data-accion="estilo-visual" data-valor="2d" aria-pressed="' + (c.estilo_visual !== '3d') + '"><div class="t">' + t('estilo_2d') + '</div><div class="d">' + t('estilo_2d_p') + '</div></button>' +
           '<button class="opcion" data-accion="estilo-visual" data-valor="3d" aria-pressed="' + (c.estilo_visual === '3d') + '"><div class="t">' + t('estilo_3d') + '</div><div class="d">' + t('estilo_3d_p') + '</div></button></div></div>' : '') +
@@ -1051,7 +1052,7 @@ const ACCIONES = {
   'motor': async (el) => {
     S.canales.edicion.motor = el.dataset.valor;
     if (!S.estudio) { try { S.estudio = (await api('/api/ajustes')).estudio; } catch (err) { S.estudio = null; } }
-    if (el.dataset.valor === 'claude') { try { S.claude = await api('/api/claude'); } catch (err) { S.claude = null; } }
+    if (el.dataset.valor === 'claude' || el.dataset.valor === 'masivo') { try { S.claude = await api('/api/claude'); } catch (err) { S.claude = null; } }
     render();
   },
   'claude-accion': async (el) => {

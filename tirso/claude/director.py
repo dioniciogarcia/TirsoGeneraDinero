@@ -36,6 +36,8 @@ CAMPOS = ("schema_version", "video_id", "topic", "language", "duration_target_s"
           "script", "sources", "scenario_assumptions", "style_profile", "character_bible", "assets",
           "audio_config", "technical_config", "shots", "thumbnail", "publishing_metadata", "evaluation",
           "deliverables")
+CAMPOS_MASIVO = ("schema_version", "video_id", "topic", "language", "duration_target_s", "hook", "script", "sources",
+                 "shots", "thumbnail", "publishing_metadata", "evaluation")
 CAMPOS_PLANO = ("shot_id", "scene_id", "start_time", "end_time", "narration", "environment", "characters",
                 "action", "secondary_action", "composition", "camera_type", "camera_movement",
                 "character_motion", "environment_motion", "lighting", "palette", "animation_style",
@@ -47,6 +49,19 @@ CAMPOS_PLANO_LLENOS = ("environment", "action", "secondary_action", "composition
                        "emotional_goal", "rendering_method")
 RELLENOS = {"…", "...", "-", "—", "igual", "idem", "ídem", "igual que el anterior", "n/a", "tbd", "pendiente"}
 METODOS = {"svg", "three", "mixto"}
+
+# Modo masivo: lo que sabe dibujar el motor propio (debe coincidir con src/masivo/*.jsx y director/CATALOGO.md).
+ESCENAS = {"pregunta", "objeto", "objetos", "dato", "comparacion", "grafico", "lista", "pantalla", "personaje", "interior",
+           "ciudad", "naturaleza", "oceano", "espacio", "micro", "cuerpo", "linea_tiempo", "alerta", "cierre"}
+CAMARAS = {"fijo", "dolly_in", "dolly_out", "paneo_der", "paneo_izq", "grua_arriba", "grua_abajo", "orbita", "empuje",
+           "temblor"}
+EFECTOS = {"particulas", "polvo", "chispas", "brasas", "nieve", "lluvia", "burbujas", "confeti", "rayos", "niebla", "humo",
+           "brillo", "destello", "temblor"}
+TRANSICIONES = {"corte", "zoom", "barrido", "giro", "fundido", "destello"}
+SONIDOS = {"whoosh", "pop", "ding", "boom", "clic", "tic", "temblor", "alerta", "viento", "rugido"}
+CAMPOS_PLANO_MASIVO = ("shot_id", "start_time", "end_time", "narration", "escena", "parametros", "camara", "transicion")
+OBLIGATORIOS = {"pregunta": "texto", "objeto": "emoji", "objetos": "emojis", "dato": "valor", "comparacion": "a",
+                "grafico": "valores", "lista": "items", "linea_tiempo": "eventos"}
 SECCIONES = 25
 INTENTOS = 3
 
@@ -109,13 +124,15 @@ def marcar_referencia(carpeta_video: Path) -> Path:
 # Límites y validación del contrato
 # ---------------------------------------------------------------------------
 
-def limites(duracion: float, idioma: str = "es", velocidad: float = 1.0) -> dict:
+def limites(duracion: float, idioma: str = "es", velocidad: float = 1.0, modo: str = "premium") -> dict:
     from tirso import guiones
 
     objetivo = guiones.palabras_objetivo(int(round(duracion)), idioma, velocidad)
-    return {"duracion": int(round(duracion)), "objetivo": objetivo,
+    masivo = modo == "masivo"
+    return {"duracion": int(round(duracion)), "objetivo": objetivo, "modo": modo,
             "min_palabras": round(objetivo * 0.85), "max_palabras": round(objetivo * 1.12),
-            "min_planos": max(10, round(duracion * 0.45)), "max_planos": max(16, round(duracion * 0.8))}
+            "min_planos": max(8, round(duracion * (0.38 if masivo else 0.45))),
+            "max_planos": max(16, round(duracion * (0.75 if masivo else 0.8)))}
 
 
 def normalizar(texto: str) -> list[str]:
@@ -147,7 +164,8 @@ def validar(datos: dict, lim: dict, guion_fijo: str = "") -> list[str]:
 
     if not isinstance(datos, dict):
         return ["produccion.json no es un objeto JSON"]
-    problemas = [f"falta el campo «{c}»" for c in CAMPOS if c not in datos]
+    campos = CAMPOS_MASIVO if lim.get("modo") == "masivo" else CAMPOS
+    problemas = [f"falta el campo «{c}»" for c in campos if c not in datos]
 
     guion = str(datos.get("script") or "")
     palabras = guiones.contar_palabras(guion)
@@ -170,16 +188,19 @@ def validar(datos: dict, lim: dict, guion_fijo: str = "") -> list[str]:
         if not isinstance(p, dict):
             problemas.append(f"{nombre}: no es un objeto")
             continue
-        faltan = [c for c in CAMPOS_PLANO if c not in p]
-        if faltan:
-            problemas.append(f"{nombre}: faltan campos {', '.join(faltan)}")
-        vacios = [c for c in CAMPOS_PLANO_LLENOS if c in p and _vacio(p[c])]
-        if vacios:
-            problemas.append(f"{nombre}: campos sin contenido concreto: {', '.join(vacios)}")
-        if not isinstance(p.get("palette"), list) or not p.get("palette"):
-            problemas.append(f"{nombre}: palette debe ser una lista de colores")
-        if str(p.get("rendering_method", "")).strip().lower() not in METODOS:
-            problemas.append(f"{nombre}: rendering_method debe ser svg, three o mixto")
+        if lim.get("modo") == "masivo":
+            problemas += problemas_plano_masivo(p, nombre)
+        else:
+            faltan = [c for c in CAMPOS_PLANO if c not in p]
+            if faltan:
+                problemas.append(f"{nombre}: faltan campos {', '.join(faltan)}")
+            vacios = [c for c in CAMPOS_PLANO_LLENOS if c in p and _vacio(p[c])]
+            if vacios:
+                problemas.append(f"{nombre}: campos sin contenido concreto: {', '.join(vacios)}")
+            if not isinstance(p.get("palette"), list) or not p.get("palette"):
+                problemas.append(f"{nombre}: palette debe ser una lista de colores")
+            if str(p.get("rendering_method", "")).strip().lower() not in METODOS:
+                problemas.append(f"{nombre}: rendering_method debe ser svg, three o mixto")
         ini, fin = _numero(p.get("start_time")), _numero(p.get("end_time"))
         if ini is None or fin is None or fin <= ini:
             problemas.append(f"{nombre}: start_time/end_time inválidos")
@@ -192,6 +213,17 @@ def validar(datos: dict, lim: dict, guion_fijo: str = "") -> list[str]:
         anterior_fin = fin
     if planos and not (lim["duracion"] * 0.8 <= anterior_fin <= lim["duracion"] * 1.25):
         problemas.append(f"el último plano termina en {anterior_fin} s; debe terminar cerca de {lim['duracion']} s")
+
+    if lim.get("modo") == "masivo" and planos:
+        escenas = [str(p.get("escena", "")) for p in planos if isinstance(p, dict)]
+        if len(set(escenas)) < 7:
+            problemas.append(f"solo hay {len(set(escenas))} escenas distintas; usa al menos 7 del catálogo")
+        for k in range(len(escenas) - 2):
+            if escenas[k] == escenas[k + 1] == escenas[k + 2]:
+                problemas.append(f"la escena «{escenas[k]}» se repite 3 planos seguidos (desde el plano {k + 1}); varía")
+                break
+        if escenas[-1] != "cierre":
+            problemas.append("el último plano debe ser la escena «cierre»")
 
     narracion = " ".join(str(p.get("narration") or "") for p in planos if isinstance(p, dict))
     if guion and planos:
@@ -231,6 +263,29 @@ def validar(datos: dict, lim: dict, guion_fijo: str = "") -> list[str]:
     return problemas
 
 
+def problemas_plano_masivo(p: dict, nombre: str) -> list[str]:
+    problemas = []
+    faltan = [c for c in CAMPOS_PLANO_MASIVO if c not in p]
+    if faltan:
+        problemas.append(f"{nombre}: faltan campos {', '.join(faltan)}")
+    escena = str(p.get("escena", ""))
+    if escena not in ESCENAS:
+        problemas.append(f"{nombre}: la escena «{escena}» no existe en el catálogo")
+    parametros = p.get("parametros")
+    if not isinstance(parametros, dict):
+        problemas.append(f"{nombre}: parametros debe ser un objeto")
+    elif escena in OBLIGATORIOS and _vacio(parametros.get(OBLIGATORIOS[escena])):
+        problemas.append(f"{nombre}: la escena «{escena}» necesita el parámetro «{OBLIGATORIOS[escena]}»")
+    if str(p.get("camara", "")) not in CAMARAS:
+        problemas.append(f"{nombre}: camara «{p.get('camara')}» no existe (usa: {', '.join(sorted(CAMARAS))})")
+    if str(p.get("transicion", "")) not in TRANSICIONES:
+        problemas.append(f"{nombre}: transicion «{p.get('transicion')}» no existe")
+    malos = [e for e in p.get("efectos") or [] if e not in EFECTOS] + [x for x in p.get("sonidos") or [] if x not in SONIDOS]
+    if malos:
+        problemas.append(f"{nombre}: efectos o sonidos que no existen: {', '.join(map(str, malos))}")
+    return problemas
+
+
 def leer_produccion(proyecto: Path) -> tuple[dict | None, str]:
     archivo = proyecto / "produccion" / "produccion.json"
     if not archivo.is_file():
@@ -262,10 +317,11 @@ def preparar(proyecto: Path, perfil, tema: str, lim: dict, guion_fijo: str = "")
     """Deja en proyecto/director/ el contrato con los números de este video y los datos del canal."""
     carpeta = proyecto / "director"
     carpeta.mkdir(parents=True, exist_ok=True)
-    contrato = (PLANTILLA / "director" / "CONTRATO.md").read_text(encoding="utf-8")
-    for nombre in ("min_palabras", "max_palabras", "duracion", "min_planos", "max_planos"):
-        contrato = contrato.replace("{" + nombre + "}", str(lim[nombre]))
-    (carpeta / "CONTRATO.md").write_text(contrato, encoding="utf-8")
+    for archivo in ("CONTRATO.md", "CONTRATO_MASIVO.md"):
+        contrato = (PLANTILLA / "director" / archivo).read_text(encoding="utf-8")
+        for nombre in ("min_palabras", "max_palabras", "duracion", "min_planos", "max_planos"):
+            contrato = contrato.replace("{" + nombre + "}", str(lim[nombre]))
+        (carpeta / archivo).write_text(contrato, encoding="utf-8")
     canal = {"tema": tema, "canal": perfil.nombre, "nicho": perfil.nicho, "idioma": perfil.idioma,
              "duracion_objetivo_s": lim["duracion"], "palabras_objetivo": lim["objetivo"],
              "instrucciones_del_canal": getattr(perfil, "instrucciones_guion", "") or ""}
@@ -290,6 +346,27 @@ def prompt_director(tema: str, lim: dict, guion_fijo: bool) -> str:
     if guion_fijo:
         extra = ("IMPORTANTE: la voz ya está grabada. El script debe ser EXACTAMENTE el texto de "
                  "director/guion_fijo.txt (no lo cambies); tu trabajo es la dirección del video.\n")
+    if lim.get("modo") == "masivo":
+        return (
+            "Eres CLAUDE DIRECTOR 2.0 en MODO MASIVO: director creativo, guionista e investigador de un canal de "
+            "videos cortos verticales. El programa anima solo con su biblioteca de escenas 2.5D; tú eliges y "
+            "diriges cada plano.\n\n"
+            "1. Lee director/CATALOGO.md (escenas, parámetros, cámaras, efectos, transiciones, sonidos).\n"
+            "2. Lee director/CONTRATO_MASIVO.md y el ejemplo aprobado ejemplos/masivo/produccion.json.\n"
+            "3. Lee director/canal.json y, si existe, director/registro_reciente.json.\n"
+            "4. Investiga el tema con WebSearch/WebFetch (1–3 búsquedas). Guarda las fuentes con URL.\n"
+            "5. Escribe SOLO produccion/produccion.json.\n\n"
+            f"Tema: {tema}\n"
+            f"Duración objetivo: {lim['duracion']} s → script entre {lim['min_palabras']} y {lim['max_palabras']} "
+            "palabras (lo más importante: un guion largo hace un video largo).\n"
+            f"Planos: entre {lim['min_planos']} y {lim['max_planos']}, contiguos, máximo 4 s cada uno, al menos 7 "
+            "escenas distintas, el último es «cierre».\n"
+            f"{extra}"
+            "Haz un video que enganche: gancho fuerte en el primer segundo, un dato o giro cada 8–10 s, emojis "
+            "exactos del tema, cámara distinta en planos seguidos. No dibujes nada, no generes la voz, no publiques. "
+            "No prometas viralidad. Evalúa con la rúbrica /100 con honestidad (≥ 90). Responde al final en una "
+            "línea: puntaje y número de planos."
+        )
     return (
         "Eres CLAUDE DIRECTOR 2.0, director creativo, guionista, investigador y supervisor de calidad de un "
         "canal de videos cortos verticales.\n\n"
@@ -335,23 +412,27 @@ def prompt_correccion(problemas: list[str]) -> str:
 # ---------------------------------------------------------------------------
 
 def dirigir(perfil, tema: str, proyecto: Path, duracion: float, guion_fijo: str = "", avisar=print,
-            config: dict | None = None) -> dict:
+            config: dict | None = None, modo: str = "premium") -> dict:
     """Claude escribe y corrige la producción hasta que el contrato es válido. Devuelve el JSON."""
     if config is None:
         from tirso import claude
 
         config = claude.ajustes()
-    lim = limites(duracion, perfil.idioma, getattr(perfil, "velocidad_voz", 1.0))
+    lim = limites(duracion, perfil.idioma, getattr(perfil, "velocidad_voz", 1.0), modo)
     preparar(proyecto, perfil, tema, lim, guion_fijo)
     sesion = str(uuid.uuid4())
-    avisar("    … Claude Director investiga el tema y escribe la producción (5–15 min)")
+    masivo = modo == "masivo"
+    avisar("    … Claude Director investiga el tema y " + ("elige las escenas (3–8 min)" if masivo
+                                                         else "escribe la producción (5–15 min)"))
     respuesta = cli.ejecutar(prompt_director(tema, lim, bool(guion_fijo)), proyecto, sesion,
-                             modelo=config.get("modelo", ""), max_turnos=70, tiempo=2400, avisar=avisar,
+                             modelo=config.get("modelo", ""), max_turnos=40 if masivo else 70,
+                             tiempo=1500 if masivo else 2400, avisar=avisar,
                              configurado=config.get("cli", ""), herramientas=cli.HERRAMIENTAS_DIRECTOR)
     for intento in range(1, INTENTOS + 1):
         datos, error = leer_produccion(proyecto)
         problemas = [error] if error else validar(datos, lim, guion_fijo)
-        problemas += problemas_txt(proyecto)
+        if not masivo:
+            problemas += problemas_txt(proyecto)
         if not problemas:
             avisar(f"      ✓ producción aprobada: {len(datos['shots'])} planos, "
                    f"{sum(float(v) for v in datos['evaluation']['scores'].values()):g}/100")
@@ -444,6 +525,29 @@ def guardar_sincronizada(proyecto: Path, datos: dict, palabras: list[dict], dura
     (proyecto / "produccion" / "produccion_sincronizada.json").write_text(
         json.dumps(sincronizada, ensure_ascii=False, indent=1), encoding="utf-8")
     return sincronizada
+
+
+def plan_masivo(sincronizada: dict) -> dict:
+    """Convierte la producción (ya sincronizada con la voz) en src/plan.json para el motor masivo."""
+    planos = []
+    for p in sincronizada.get("shots") or []:
+        planos.append({"id": str(p.get("shot_id", "")), "ini": float(p["start_time"]), "fin": float(p["end_time"]),
+                       "escena": p.get("escena") if p.get("escena") in ESCENAS else "pregunta",
+                       "p": p.get("parametros") if isinstance(p.get("parametros"), dict) else {},
+                       "camara": p.get("camara") if p.get("camara") in CAMARAS else "fijo",
+                       "efectos": [e for e in p.get("efectos") or [] if e in EFECTOS][:3],
+                       "transicion": p.get("transicion") if p.get("transicion") in TRANSICIONES else "corte",
+                       "sonidos": [x for x in p.get("sonidos") or [] if x in SONIDOS][:2],
+                       "texto": str(p.get("texto") or "")[:60], "texto_pos": p.get("texto_pos") or "abajo"})
+    miniatura = sincronizada.get("thumbnail") or {}
+    segundo = None
+    for p in planos:
+        if p["id"] == miniatura.get("shot_id"):
+            segundo = round(p["ini"] + min(1.2, (p["fin"] - p["ini"]) * 0.7), 2)
+    cierre = next((p["ini"] + 0.3 for p in planos if p["escena"] == "cierre"), None)
+    return {"planos": planos, "personaje": sincronizada.get("character") or {},
+            "miniatura": {"segundo": segundo, "texto": str(miniatura.get("text") or "")[:30]},
+            "cierre_seguir": round(cierre, 2) if cierre is not None else None}
 
 
 # ---------------------------------------------------------------------------

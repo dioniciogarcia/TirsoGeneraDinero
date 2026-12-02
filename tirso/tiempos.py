@@ -46,7 +46,19 @@ def aproximado(perfil) -> float:
     dur = perfil.duracion
     guion = 75 if perfil.viral else 20  # investigación, ganchos, crítica y verificación
     voz = {"edge": 10, "elevenlabs": 15, "grabacion": 8 + dur * 0.5}.get(voz_de(perfil), 10)
+    dibujo_25d = dur * min(16.0, 26.0 / nucleos)  # escenas 2.5D (capas, luz, partículas)
+    if perfil.motor == "masivo":
+        director = 5 * 60  # Claude elige las escenas del catálogo (en cadena se hace mientras se dibuja el anterior)
+        return director + voz + dibujo_25d + 30
     if perfil.motor == "claude":
+        from tirso import claude as motor_claude
+
+        try:
+            con_director = motor_claude.ajustes()["director"]
+        except Exception:
+            con_director = True
+        if con_director:  # investiga y escribe la producción, anima 30–40 planos y revisa 2 veces
+            return 10 * 60 + voz + 20 * 60 + 12 * 60 + dibujo_25d + 30
         claude = 10 * 60  # Claude escribe las escenas y las revisa con fotogramas
         dibujo = dur * min(20.0, 24.0 / nucleos)
         return guion + voz + claude + 90 + dibujo + 20
