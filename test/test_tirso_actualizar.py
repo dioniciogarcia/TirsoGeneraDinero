@@ -122,7 +122,8 @@ def test_descarga_verificada_y_lanza_el_script(instalado, monkeypatch, tmp_path)
 
     monkeypatch.setattr(actualizar.requests, "get", lambda *a, **k: Flujo())
     lanzado = {}
-    monkeypatch.setattr(actualizar, "lanzar_script", lambda *a: lanzado.setdefault("args", a))
+    monkeypatch.setattr(actualizar, "lanzar_instalador", lambda *a: lanzado.setdefault("args", a))
+    monkeypatch.setattr(actualizar, "python_para", lambda *a: Path("python"))
     terminado = []
     act = actualizar.Actualizador()
     plan = {"tipo": "rapida", "archivo": actualizar.ZIP_CODIGO, "url": "u", "tamano": len(datos_zip),
@@ -130,8 +131,7 @@ def test_descarga_verificada_y_lanza_el_script(instalado, monkeypatch, tmp_path)
     act.iniciar(plan, lambda: terminado.append(True))
     act.hilo.join(5)
     assert act.estado["fase"] == "reiniciando", act.estado
-    script, origen, destino, exe, tipo, _ = lanzado["args"]
-    assert script.read_text(encoding="utf-8-sig").startswith("param(")
+    base, origen, destino, exe, tipo, version, python = lanzado["args"]
     assert (origen / "tirso" / "VERSION").read_text() == "2.0.0"
     assert destino == instalado / "app" and tipo == "rapida" and terminado == [True]
 
@@ -205,3 +205,59 @@ def test_modo_ventana_y_accesos(instalado, monkeypatch, tmp_path):
     icono(str(destino))
     assert destino.read_bytes()[:4] == b"\x00\x00\x01\x00"
     assert ventana.archivo_icono().is_file()
+
+
+def test_instalador_real_copia_borra_y_reabre(tmp_path):
+    """Corre el instalador de verdad (otro proceso, como en Windows) sobre una instalación de prueba."""
+    import subprocess
+    import sys
+    import time
+
+    base = tmp_path / "actualizacion"
+    origen = base / "nueva" / "app"
+    (origen / "tirso").mkdir(parents=True)
+    (origen / "tirso" / "VERSION").write_text("2.0.0")
+    (origen / "tirso" / "nuevo.py").write_text("x = 2")
+    destino = tmp_path / "inst" / "app"
+    (destino / "tirso" / "estudio" / "motor" / "node_modules").mkdir(parents=True)
+    (destino / "tirso" / "estudio" / "motor" / "node_modules" / "grande.js").write_text("no tocar")
+    (destino / "tirso" / "VERSION").write_text("1.0.0")
+    (destino / "tirso" / "viejo.py").write_text("borrar")
+    (tmp_path / "inst" / "otra_cosa.txt").write_text("fuera de app: no tocar")
+    exe = tmp_path / "inst" / "abrir.py"
+    exe.write_text("")
+    durmiendo = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1.5)"])
+    import threading
+
+    threading.Thread(target=durmiendo.wait, daemon=True).start()  # en Linux, recoge el proceso al terminar
+    import os
+    real_pid = os.getpid
+    try:
+        os.getpid = lambda: durmiendo.pid  # el «panel» que hay que esperar
+        actualizar.lanzar_instalador(base, origen, destino, tmp_path / "no_existe.exe", "rapida", "2.0.0",
+                                     Path(sys.executable))
+    finally:
+        os.getpid = real_pid
+    for _ in range(100):
+        if (base / "resultado.json").is_file():
+            break
+        time.sleep(0.2)
+    resultado = json.loads((base / "resultado.json").read_text())
+    assert resultado["ok"] and resultado["version"] == "2.0.0"
+    assert durmiendo.poll() is not None  # esperó a que el panel se cerrara
+    assert (destino / "tirso" / "VERSION").read_text() == "2.0.0" and (destino / "tirso" / "nuevo.py").is_file()
+    assert not (destino / "tirso" / "viejo.py").exists()
+    assert (destino / "tirso" / "estudio" / "motor" / "node_modules" / "grande.js").read_text() == "no tocar"
+    assert (tmp_path / "inst" / "otra_cosa.txt").is_file()
+    assert "copiados 2" in (base / "actualizar.log").read_text(encoding="utf-8")
+
+
+def test_resultado_se_muestra_una_vez(tmp_path, monkeypatch):
+    monkeypatch.setattr(actualizar, "CARPETA_DATOS", tmp_path)
+    (tmp_path / "actualizacion").mkdir()
+    (tmp_path / "actualizacion" / "resultado.json").write_text(json.dumps({"ok": False, "version": "2.0.0",
+                                                                           "mensaje": "archivos en uso"}))
+    (tmp_path / "actualizacion" / "actualizar.log").write_text("ERROR: python.exe en uso")
+    datos = actualizar.resultado_anterior()
+    assert datos["mensaje"] == "archivos en uso" and "python.exe" in datos["registro"]
+    assert actualizar.resultado_anterior() is None

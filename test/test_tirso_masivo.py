@@ -208,3 +208,14 @@ def test_textos_por_red_sin_director(tmp_path):
     assert pub["titulos"] == ["Título"] and pub["comentario"] == ""
     for red, datos in pub["redes"].items():
         assert datos["descripcion"] == "Una descripción." and datos["hashtags"].startswith("#uno #dos")
+
+
+def test_instagram_maximo_5_hashtags(tmp_path):
+    (tmp_path / "titulo.txt").write_text("T", encoding="utf-8")
+    (tmp_path / "descripcion.txt").write_text("D\n\n" + " ".join(f"#tag{i}" for i in range(12)), encoding="utf-8")
+    pub = generar.textos_por_red(tmp_path, ["#Fijo1", "#Fijo2"])
+    ig = pub["redes"]["instagram"]["hashtags"].split()
+    assert len(ig) == 5 and ig[:2] == ["#Fijo1", "#Fijo2"]
+    assert pub["redes"]["instagram"]["completo"].count("#") == 5
+    yt = pub["redes"]["youtube"]["hashtags"].split()
+    assert len(yt) <= 15 and yt[-1] == "#Shorts"

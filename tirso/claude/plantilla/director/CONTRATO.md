@@ -72,7 +72,7 @@ Usa `ejemplos/tierra/produccion.txt` como referencia de nivel de detalle (es un 
   "publishing_metadata": {
     "titles": ["5 títulos"], "chosen_title": 0,
     "descriptions": {"instagram": "…", "tiktok": "…", "youtube": "…", "facebook": "…"},
-    "hashtags": {"instagram": ["#…"], "tiktok": ["#…"], "youtube": ["#…"], "facebook": ["#…"]},
+    "hashtags": {"instagram": ["#… (máximo 5)"], "tiktok": ["#…"], "youtube": ["#…"], "facebook": ["#…"]},
     "pinned_comment": "…"
   },
   "evaluation": {

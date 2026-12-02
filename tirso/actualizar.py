@@ -34,20 +34,6 @@ ZIP_CODIGO = "TirsoGeneraDinero-codigo.zip"
 MANIFIESTO = "manifest.json"
 HUELLAS = ("python", "dependencias", "recursos", "lanzador", "motor")
 
-SCRIPT_PS1 = r"""param([int]$Esperar, [string]$Origen, [string]$Destino, [string]$Exe, [string]$Modo, [string]$Registro)
-Start-Transcript -Path $Registro -Append | Out-Null
-try { Wait-Process -Id $Esperar -Timeout 120 -ErrorAction SilentlyContinue } catch {}
-Start-Sleep -Seconds 2
-$opciones = @('/MIR', '/R:10', '/W:2', '/NP', '/NFL', '/NDL')
-if ($Modo -eq 'rapida') { $excluir = @('/XD', 'resource', '__pycache__', 'node_modules') } else { $excluir = @('/XD', '__pycache__') }
-& robocopy $Origen $Destino @opciones @excluir
-$codigo = $LASTEXITCODE
-if ($codigo -ge 8) { Write-Output "ERROR robocopy $codigo" } else { Write-Output "OK robocopy $codigo" }
-Start-Process -FilePath $Exe
-Stop-Transcript | Out-Null
-"""
-
-
 class ErrorActualizacion(RuntimeError):
     pass
 
@@ -159,10 +145,9 @@ class Actualizador:
                 archivo.extractall(nueva)
             zip_local.unlink()
             origen, destino = rutas_copia(plan["tipo"], nueva, instalacion())
-            script = base / "actualizar.ps1"
-            script.write_text(SCRIPT_PS1, encoding="utf-8-sig")
             exe = instalacion() / "TirsoGeneraDinero.exe"
-            lanzar_script(script, origen, destino, exe, plan["tipo"], base / "actualizar.log")
+            lanzar_instalador(base, origen, destino, exe, plan["tipo"], plan.get("version", ""),
+                              python_para(plan["tipo"], nueva, instalacion()))
             self.estado["fase"] = "reiniciando"
             al_terminar()
         except Exception as exc:  # se muestra en el panel
@@ -202,14 +187,54 @@ def rutas_copia(tipo: str, nueva: Path, inst: Path) -> tuple[Path, Path]:
     return origen, inst
 
 
-def lanzar_script(script: Path, origen: Path, destino: Path, exe: Path, tipo: str, registro: Path) -> None:
-    banderas = 0x00000008 | 0x00000200 | 0x08000000  # DETACHED | NEW_GROUP | NO_WINDOW
-    subprocess.Popen(
-        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
-         "-File", str(script), "-Esperar", str(os.getpid()), "-Origen", str(origen),
-         "-Destino", str(destino), "-Exe", str(exe), "-Modo", tipo, "-Registro", str(registro)],
-        creationflags=banderas, close_fds=True,
-    )
+def python_para(tipo: str, nueva: Path, inst: Path) -> Path:
+    """Python que instala: el del paquete nuevo (completa, así no se usa el que se reemplaza) o el instalado."""
+    carpetas = [nueva / "TirsoGeneraDinero" / "python"] if tipo == "completa" else []
+    carpetas.append(inst / "python")
+    for carpeta in carpetas:
+        for nombre in ("pythonw.exe", "python.exe", "bin/python3"):
+            if (carpeta / nombre).is_file():
+                return carpeta / nombre
+    raise ErrorActualizacion("sin_python")
+
+
+def lanzar_instalador(base: Path, origen: Path, destino: Path, exe: Path, tipo: str, version: str,
+                      python: Path) -> None:
+    """Copia el instalador fuera del programa y lo lanza separado del panel (sin PowerShell)."""
+    script = base / "aplicar_actualizacion.py"
+    shutil.copy2(Path(__file__).with_name("aplicar_actualizacion.py"), script)
+    (base / "resultado.json").unlink(missing_ok=True)
+    comando = [str(python), str(script), "--esperar", str(os.getpid()), "--origen", str(origen),
+               "--destino", str(destino), "--exe", str(exe), "--modo", tipo, "--version", version,
+               "--registro", str(base / "actualizar.log"), "--resultado", str(base / "resultado.json")]
+    separado = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    fuera_del_trabajo = 0x01000000      # CREATE_BREAKAWAY_FROM_JOB: que no muera al cerrarse el panel
+    for banderas in ((separado | fuera_del_trabajo, separado) if os.name == "nt" else (0,)):
+        try:
+            subprocess.Popen(comando, cwd=str(base), creationflags=banderas, close_fds=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        except OSError:
+            continue
+    raise ErrorActualizacion("no_se_pudo_lanzar")
+
+
+def resultado_anterior(borrar: bool = True) -> dict | None:
+    """Cómo terminó la última actualización (se muestra una vez al volver a abrir)."""
+    archivo = (CARPETA_DATOS or RAIZ_PROYECTO) / "actualizacion" / "resultado.json"
+    try:
+        datos = json.loads(archivo.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if borrar:
+        archivo.unlink(missing_ok=True)
+        shutil.rmtree(archivo.parent / "nueva", ignore_errors=True)
+    if not datos.get("ok"):
+        try:
+            datos["registro"] = (archivo.parent / "actualizar.log").read_text(encoding="utf-8")[-1500:]
+        except OSError:
+            pass
+    return datos
 
 
 def cerrar_proceso(espera: float = 1.0) -> None:

@@ -101,7 +101,7 @@ const TEXTOS = {
     act_fuente: 'Estás usando la versión de código. Descarga la versión nueva desde GitHub.', act_ver_github: 'Abrir GitHub',
     act_sin_versiones: 'Todavía no hay versiones publicadas en GitHub.', act_sin_conexion: 'No se pudo conectar con GitHub. Revisa tu internet.',
     act_descargando: 'Descargando actualización… {p}%', act_verificando: 'Verificando archivo…', act_preparando: 'Preparando…',
-    act_reiniciando: 'Instalando y reiniciando… esta página se recargará sola.', act_error: 'La actualización falló: {m}', act_listo: '¡Actualizado a la versión {v}!',
+    act_reiniciando: 'Instalando y reiniciando… esta página se recargará sola.', act_error: 'La actualización falló: {m}', act_listo: '¡Actualizado a la versión {v}!', act_fallo_t: 'La actualización a la versión {v} no se pudo terminar ({m}). Tu programa sigue funcionando con la versión anterior. Cierra el programa y vuelve a intentarlo desde Ajustes → Actualizaciones.',
     celular_titulo: 'Acceso desde el celular', celular_p: 'Abre el panel desde el celular conectado al mismo Wi-Fi, protegido con PIN.',
     celular_dir: 'Dirección: {u}', celular_pin: 'PIN: {p}', celular_reiniciar: 'Reinicia el panel para aplicar el cambio.', reiniciar: 'Reiniciar panel',
     reinicio_manual: 'Cierra el panel y vuelve a abrirlo (PANEL_CELULAR.bat para el celular).', reiniciando: 'Reiniciando el panel…',
@@ -201,7 +201,7 @@ const TEXTOS = {
     act_fuente: 'You are running the source version. Download the new version from GitHub.', act_ver_github: 'Open GitHub',
     act_sin_versiones: 'No versions published on GitHub yet.', act_sin_conexion: "Couldn't reach GitHub. Check your internet.",
     act_descargando: 'Downloading update… {p}%', act_verificando: 'Verifying file…', act_preparando: 'Preparing…',
-    act_reiniciando: 'Installing and restarting… this page will reload by itself.', act_error: 'Update failed: {m}', act_listo: 'Updated to version {v}!',
+    act_reiniciando: 'Installing and restarting… this page will reload by itself.', act_error: 'Update failed: {m}', act_listo: 'Updated to version {v}!', act_fallo_t: 'The update to version {v} could not finish ({m}). Your program still works with the previous version. Close it and try again from Settings → Updates.',
     celular_titulo: 'Phone access', celular_p: 'Open the panel from your phone on the same Wi-Fi, protected with a PIN.',
     celular_dir: 'Address: {u}', celular_pin: 'PIN: {p}', celular_reiniciar: 'Restart the panel to apply the change.', reiniciar: 'Restart panel',
     reinicio_manual: 'Close the panel and open it again (PANEL_CELULAR.bat for phone access).', reiniciando: 'Restarting the panel…',
@@ -1473,3 +1473,8 @@ document.addEventListener('drop', (ev) => { const z = ev.target.closest && ev.ta
 window.addEventListener('hashchange', () => { if (S.grabar.grabador && S.grabar.grabador.state === 'recording') S.grabar.grabador.stop(); refrescar(); });
 api('/api/version').then((v) => { S.ventana = !!v.ventana; pintarLateral(); }).catch(() => {});
 refrescar().then(sondear);
+api('/api/actualizacion/resultado').then((r) => {
+  if (!r || r.ok === undefined) return;
+  if (r.ok) aviso(t('act_listo', { v: r.version }));
+  else alert(t('act_fallo_t', { v: r.version, m: r.mensaje || '' }));
+}).catch(() => {});

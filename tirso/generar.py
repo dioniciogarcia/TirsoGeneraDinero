@@ -286,6 +286,8 @@ def unir_hashtags(fijos: list[str], generados: list[str]) -> list[str]:
 
 
 REDES = ("youtube", "tiktok", "instagram", "facebook")
+# Instagram solo acepta 5 hashtags por Reel (desde diciembre de 2025); en las demás se deja un máximo prudente.
+MAX_HASHTAGS = {"instagram": 5, "youtube": 15, "tiktok": 8, "facebook": 10}
 
 
 def separar_hashtags(texto: str) -> tuple[str, list[str]]:
@@ -330,6 +332,9 @@ def textos_por_red(carpeta: Path, fijos: list[str] | None = None) -> dict:
         if red == "youtube" and "#shorts" not in (h.lower() for h in propias):
             propias = [*propias, "#Shorts"]
         hashtags = unir_hashtags(fijos, propias)
+        if red == "youtube" and "#shorts" in (h.lower() for h in hashtags):  # #Shorts siempre entra
+            hashtags = [h for h in hashtags if h.lower() != "#shorts"][:MAX_HASHTAGS[red] - 1] + ["#Shorts"]
+        hashtags = hashtags[:MAX_HASHTAGS.get(red, 15)]
         redes[red] = {"descripcion": desc, "hashtags": " ".join(hashtags),
                       "completo": (desc + "\n\n" + " ".join(hashtags)).strip()}
     return {"titulos": titulos or ([titulo] if titulo else []), "redes": redes,

@@ -1,5 +1,9 @@
 # Novedades / What's new
 
+## 1.10.1
+- **Actualizaciones que sí se instalan:** el botón «Actualizar ahora» ya no usa PowerShell (Windows lo bloqueaba en silencio y el programa se cerraba sin actualizar). Ahora la copia la hace el propio programa: espera a que se cierre, reemplaza los archivos (aunque alguno esté en uso), vuelve a abrirse solo y te avisa «¡Actualizado a la versión…!». Si algo falla, te dice qué pasó y sigues con la versión anterior funcionando.
+- **Instagram: máximo 5 hashtags** por Reel (el límite de Instagram desde diciembre de 2025). Los hashtags fijos de tu canal van primero. YouTube siempre lleva #Shorts.
+
 ## 1.10.0
 - **Publicación automática en YouTube e Instagram (y Facebook).** Cada canal puede publicar solo sus videos nuevos, repartidos en el horario que elijas (por ejemplo, de 9:00 a 21:00). Se configura una vez: las claves en Ajustes → «Publicación automática» (con guía paso a paso) y, en cada canal, «Conectar YouTube» y el token de Meta para Instagram/Facebook. Opción «Esperar mi aprobación» si prefieres revisar cada video antes. YouTube marca el video como contenido creado con IA. Al publicar te llega un aviso por Telegram con los links.
 - **Varias cuentas por red:** un mismo canal puede publicar el mismo video en varias cuentas de YouTube y de Instagram (y Páginas de Facebook) a la vez. En el canal: «+ Otra cuenta de YouTube» y «+ Agregar» con el token de Meta; cada cuenta se puede quitar con ✕.
