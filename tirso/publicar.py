@@ -74,11 +74,26 @@ def archivo_cuentas(canal: str) -> Path:
 
 
 def leer_cuentas(canal: str) -> dict:
+    """{"youtube": [cuenta, …], "meta": [cuenta, …]}: un canal puede publicar en varias cuentas."""
     archivo = archivo_cuentas(canal)
     try:
-        return json.loads(archivo.read_text(encoding="utf-8"))
+        datos = json.loads(archivo.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {}
+        datos = {}
+    for clave in ("youtube", "meta"):  # versión anterior: una sola cuenta por red
+        valor = datos.get(clave)
+        datos[clave] = [valor] if isinstance(valor, dict) and valor else [c for c in (valor or []) if isinstance(c, dict)]
+    return datos
+
+
+def id_cuenta(red: str, cuenta: dict) -> str:
+    return str(cuenta.get("canal_id") if red == "youtube" else cuenta.get("page_id") if red == "facebook"
+               else cuenta.get("ig_id") or "")
+
+
+def _poner(lista: list[dict], nueva: dict, campo: str) -> list[dict]:
+    """Agrega la cuenta o reemplaza la que tenga el mismo identificador."""
+    return [c for c in lista if c.get(campo) != nueva.get(campo)] + [nueva]
 
 
 def guardar_cuentas(canal: str, datos: dict) -> None:
@@ -96,14 +111,32 @@ def configuracion() -> dict:
 
 
 def estado_cuentas(canal: str) -> dict:
-    """Lo que el panel muestra (sin tokens)."""
+    """Lo que el panel muestra (sin tokens): las cuentas conectadas de cada red."""
     c = leer_cuentas(canal)
-    yt = c.get("youtube") or {}
-    meta = c.get("meta") or {}
-    return {"youtube": {"conectado": bool(yt.get("refresh_token")), "nombre": yt.get("canal_titulo", "")},
-            "instagram": {"conectado": bool(meta.get("ig_id")), "nombre": meta.get("ig_usuario", "")},
-            "facebook": {"conectado": bool(meta.get("page_id") and meta.get("tipo") == "facebook"),
-                         "nombre": meta.get("page_nombre", "")}}
+    return {"youtube": [{"id": y["canal_id"], "nombre": y.get("canal_titulo", "")} for y in c["youtube"]
+                        if y.get("refresh_token") and y.get("canal_id")],
+            "instagram": [{"id": m["ig_id"], "nombre": m.get("ig_usuario", "")} for m in c["meta"] if m.get("ig_id")],
+            "facebook": [{"id": m["page_id"], "nombre": m.get("page_nombre", "")} for m in c["meta"]
+                         if m.get("tipo") == "facebook" and m.get("page_id")]}
+
+
+def destinos(perfil) -> list[tuple[str, str, str]]:
+    """(clave, red, nombre) de cada cuenta donde se publica: las redes marcadas × sus cuentas conectadas."""
+    estado = estado_cuentas(perfil.id)
+    salida = []
+    for red in ajustes_canal(perfil)["redes"]:
+        for cuenta in estado[red]:
+            salida.append((f"{red}:{cuenta['id']}", red, cuenta["nombre"]))
+    return salida
+
+
+def desconectar(canal: str, red: str, cuenta_id: str = "") -> None:
+    cuentas = leer_cuentas(canal)
+    if red == "youtube":
+        cuentas["youtube"] = [c for c in cuentas["youtube"] if cuenta_id and c.get("canal_id") != cuenta_id]
+    else:
+        cuentas["meta"] = [c for c in cuentas["meta"] if cuenta_id and cuenta_id not in (c.get("ig_id"), c.get("page_id"))]
+    guardar_cuentas(canal, cuentas)
 
 
 def _json(respuesta: requests.Response, que: str) -> dict:
@@ -132,7 +165,7 @@ def url_youtube(canal: str, redireccion: str) -> str:
         raise ErrorPublicar("Falta el «ID de cliente» de Google en Ajustes → Publicación")
     return GOOGLE_AUTH + "?" + urllib.parse.urlencode({
         "client_id": cliente, "redirect_uri": redireccion, "response_type": "code", "scope": ALCANCES_YT,
-        "access_type": "offline", "prompt": "consent", "state": canal})
+        "access_type": "offline", "prompt": "consent select_account", "state": canal})
 
 
 def conectar_youtube(canal: str, codigo: str, redireccion: str) -> dict:
@@ -152,16 +185,17 @@ def conectar_youtube(canal: str, codigo: str, redireccion: str) -> dict:
         raise ErrorPublicar("Esa cuenta de Google no tiene un canal de YouTube")
     cuenta.update({"canal_id": elementos[0]["id"], "canal_titulo": elementos[0]["snippet"]["title"]})
     cuentas = leer_cuentas(canal)
-    cuentas["youtube"] = cuenta
+    cuentas["youtube"] = _poner(cuentas["youtube"], cuenta, "canal_id")
     guardar_cuentas(canal, cuentas)
     return cuenta
 
 
-def token_youtube(canal: str) -> str:
+def token_youtube(canal: str, cuenta_id: str = "") -> str:
     cuentas = leer_cuentas(canal)
-    yt = cuentas.get("youtube") or {}
-    if not yt.get("refresh_token"):
-        raise ErrorPublicar("YouTube no está conectado en este canal")
+    lista = cuentas["youtube"]
+    yt = next((c for c in lista if not cuenta_id or c.get("canal_id") == cuenta_id), None)
+    if not yt or not yt.get("refresh_token"):
+        raise ErrorPublicar("Esa cuenta de YouTube ya no está conectada en este canal")
     if yt.get("access_token") and yt.get("expira", 0) > time.time():
         return yt["access_token"]
     cfg = configuracion()
@@ -170,13 +204,13 @@ def token_youtube(canal: str) -> str:
         "refresh_token": yt["refresh_token"], "grant_type": "refresh_token"}, timeout=30),
         "Google (vuelve a conectar YouTube si el permiso venció)")
     yt.update({"access_token": datos["access_token"], "expira": time.time() + int(datos.get("expires_in", 3600)) - 60})
-    cuentas["youtube"] = yt
+    cuentas["youtube"] = _poner(lista, yt, "canal_id")
     guardar_cuentas(canal, cuentas)
     return yt["access_token"]
 
 
-def subir_youtube(perfil, carpeta: Path, textos: dict) -> dict:
-    token = token_youtube(perfil.id)
+def subir_youtube(perfil, carpeta: Path, textos: dict, cuenta_id: str = "") -> dict:
+    token = token_youtube(perfil.id, cuenta_id)
     video = carpeta / "video.mp4"
     yt = textos["redes"]["youtube"]
     titulo = (textos["titulos"][0] if textos["titulos"] else carpeta.name)[:100]
@@ -245,22 +279,23 @@ def conectar_meta(canal: str, token: str, pagina: str = "") -> dict:
         meta = {"tipo": "facebook", "token": p["token"], "page_id": p["id"], "page_nombre": p["nombre"],
                 "ig_id": p["ig_id"], "ig_usuario": p["ig_usuario"]}
     cuentas = leer_cuentas(canal)
-    cuentas["meta"] = meta
+    campo = "page_id" if meta.get("page_id") else "ig_id"
+    cuentas["meta"] = _poner(cuentas["meta"], meta, campo)
     guardar_cuentas(canal, cuentas)
     return {"ok": True, "ig_usuario": meta.get("ig_usuario", ""), "pagina": meta.get("page_nombre", "")}
 
 
-def meta_de(canal: str) -> dict:
+def meta_de(canal: str, cuenta_id: str = "") -> dict:
     cuentas = leer_cuentas(canal)
-    meta = cuentas.get("meta") or {}
-    if not meta.get("token"):
-        raise ErrorPublicar("Instagram/Facebook no está conectado en este canal")
+    meta = next((m for m in cuentas["meta"] if not cuenta_id or cuenta_id in (m.get("ig_id"), m.get("page_id"))), None)
+    if not meta or not meta.get("token"):
+        raise ErrorPublicar("Esa cuenta de Instagram/Facebook ya no está conectada en este canal")
     if meta.get("tipo") == "instagram" and time.time() - meta.get("renovado", 0) > 20 * 86400:
         try:  # el token de Instagram dura 60 días; se renueva solo cada 20
             datos = _json(HTTP.get(f"{GRAPH_IG.rsplit('/', 1)[0]}/refresh_access_token", params={
                 "grant_type": "ig_refresh_token", "access_token": meta["token"]}, timeout=30), "Instagram")
             meta.update({"token": datos.get("access_token", meta["token"]), "renovado": time.time()})
-            cuentas["meta"] = meta
+            cuentas["meta"] = _poner(cuentas["meta"], meta, "ig_id")
             guardar_cuentas(canal, cuentas)
         except ErrorPublicar:
             pass
@@ -273,8 +308,8 @@ def _rupload(url: str, token: str, video: Path) -> None:
                                               "file_size": str(video.stat().st_size)}, timeout=1800), "Subida a Meta")
 
 
-def subir_instagram(perfil, carpeta: Path, textos: dict) -> dict:
-    meta = meta_de(perfil.id)
+def subir_instagram(perfil, carpeta: Path, textos: dict, cuenta_id: str = "") -> dict:
+    meta = meta_de(perfil.id, cuenta_id)
     if not meta.get("ig_id"):
         raise ErrorPublicar("La Página de Facebook de este canal no tiene un Instagram profesional conectado")
     base = GRAPH_IG if meta["tipo"] == "instagram" else GRAPH
@@ -305,8 +340,8 @@ def subir_instagram(perfil, carpeta: Path, textos: dict) -> dict:
     return {"id": publicado["id"], "link": link or f"https://www.instagram.com/{meta.get('ig_usuario', '')}"}
 
 
-def subir_facebook(perfil, carpeta: Path, textos: dict) -> dict:
-    meta = meta_de(perfil.id)
+def subir_facebook(perfil, carpeta: Path, textos: dict, cuenta_id: str = "") -> dict:
+    meta = meta_de(perfil.id, cuenta_id)
     if meta.get("tipo") != "facebook" or not meta.get("page_id"):
         raise ErrorPublicar("Para Facebook, conecta el canal con un token de Página de Facebook")
     token, pagina = meta["token"], meta["page_id"]
@@ -380,15 +415,16 @@ def programar(perfil, carpeta: Path, ahora: datetime | None = None, inmediato: b
     from tirso import generar
 
     aj = ajustes_canal(perfil)
-    redes = [r for r in aj["redes"] if r in REDES]
     info = generar.leer_info(carpeta)
     anterior = (info.get("publicacion") or {}).get("redes") or {}
     hora = (ahora or datetime.now()) if inmediato else siguiente_hora(perfil, ahora)
+    redes = {clave: d for clave, d in anterior.items() if d.get("estado") == "publicado"}
+    for clave, red, nombre in destinos(perfil):
+        redes.setdefault(clave, {"estado": "programado", "red": red, "nombre": nombre})
     info["publicacion"] = {
         "hora": hora.isoformat(timespec="minutes"),
         "aprobado": (not aj["aprobar"]) if aprobado is None else aprobado,
-        "redes": {r: (anterior[r] if anterior.get(r, {}).get("estado") == "publicado" else {"estado": "programado"})
-                  for r in redes},
+        "redes": redes,
     }
     generar.guardar_info(carpeta, info)
     return info["publicacion"]
@@ -411,30 +447,33 @@ def publicar_paquete(perfil, carpeta: Path, avisar=print) -> dict:
     info = generar.leer_info(carpeta)
     pub = info.get("publicacion") or {}
     textos = generar.textos_por_red(carpeta, perfil.hashtags_fijos)
-    for red, estado in (pub.get("redes") or {}).items():
+    for clave, estado in (pub.get("redes") or {}).items():
         if estado.get("estado") == "publicado" or estado.get("intentos", 0) >= INTENTOS:
             continue
+        red, _, cuenta_id = clave.partition(":")
+        red = estado.get("red") or red
         try:
-            avisar(f"  → {perfil.nombre}: subiendo «{info.get('tema', carpeta.name)}» a {red}")
-            resultado = SUBIR[red](perfil, carpeta, textos)
+            avisar(f"  → {perfil.nombre}: subiendo «{info.get('tema', carpeta.name)}» a {red} {estado.get('nombre', '')}")
+            resultado = SUBIR[red](perfil, carpeta, textos, cuenta_id)
             estado.update({"estado": "publicado", "link": resultado.get("link", ""), "id": resultado.get("id", ""),
                            "fecha": datetime.now().isoformat(timespec="minutes"), "mensaje": ""})
             if resultado.get("privacidad") == "private" and ajustes_canal(perfil)["privacidad"] == "public":
                 estado["mensaje"] = ("YouTube lo dejó privado: tu proyecto de Google aún no está verificado. "
                                      "Cámbialo a público desde YouTube Studio.")
             avisar(f"    ✓ {red}: {estado['link']}")
-        except Exception as exc:  # noqa: BLE001 — cada red se reintenta por separado
+        except Exception as exc:  # noqa: BLE001 — cada cuenta se reintenta por separado
             estado.update({"estado": "error", "mensaje": str(exc)[:300], "intentos": estado.get("intentos", 0) + 1})
             avisar(f"    ⚠ {red}: {str(exc)[:200]}")
         info = generar.leer_info(carpeta)  # releer por si el panel cambió algo
-        info.setdefault("publicacion", pub)["redes"][red] = estado
+        info.setdefault("publicacion", pub)["redes"][clave] = estado
         generar.guardar_info(carpeta, info)
     info = generar.leer_info(carpeta)
     redes = (info.get("publicacion") or {}).get("redes") or {}
     if redes and all(d.get("estado") == "publicado" for d in redes.values()):
         info["estado"] = generar.ESTADO_PUBLICADO
         info["publicado"] = datetime.now().isoformat(timespec="seconds")
-        info["link"] = (redes.get("youtube") or {}).get("link") or next(iter(redes.values())).get("link", "")
+        info["link"] = next((d.get("link", "") for k, d in redes.items() if k.startswith("youtube")),
+                            next(iter(redes.values())).get("link", ""))
         generar.guardar_info(carpeta, info)
         try:
             generar.registrar(perfil, info.get("tema", ""), carpeta, generar.ESTADO_PUBLICADO)
@@ -475,7 +514,8 @@ def ejecutar(ahora: datetime | None = None, avisar=print) -> int:
         resumen = []
         for perfil, carpeta, info in lista:
             redes = publicar_paquete(perfil, carpeta, avisar)
-            linea = " · ".join(f"{r}: {'✅ ' + d.get('link', '') if d.get('estado') == 'publicado' else '⚠️ ' + d.get('mensaje', '')[:80]}"
+            linea = "\n".join(f"{d.get('red') or r.partition(':')[0]} {d.get('nombre', '')}: "
+                               f"{'✅ ' + d.get('link', '') if d.get('estado') == 'publicado' else '⚠️ ' + d.get('mensaje', '')[:80]}"
                                for r, d in redes.items())
             resumen.append(f"{perfil.nombre} — {info.get('titulo') or info.get('tema', '')}\n{linea}")
         if resumen:

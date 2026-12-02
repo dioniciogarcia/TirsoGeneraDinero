@@ -610,6 +610,9 @@ def programar_publicacion(perfil: Perfil, carpeta: Path) -> None:
 
     if not PUBLICAR_AL_TERMINAR or not publicar.ajustes_canal(perfil)["auto"]:
         return
+    if not publicar.destinos(perfil):
+        print("    ⚠ el canal publica solo, pero no tiene cuentas conectadas: el video queda en Mis videos")
+        return
     try:
         pub = publicar.programar(perfil, carpeta)
         print(f"    📅 se publicará {pub['hora'].replace('T', ' a las ')}"

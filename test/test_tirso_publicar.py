@@ -95,6 +95,7 @@ def test_ajustes_del_canal_se_leen_y_guardan(entorno):
 def test_horarios_repartidos_en_la_ventana(entorno):
     perfil = perfiles.buscar_perfil("tech")
     ahora = datetime(2026, 12, 2, 3, 0)
+    conectar_falso()
     horas = []
     for k in range(5):
         carpeta = paquete(entorno, f"2026-12-02_030{k}_v{k}")
@@ -105,14 +106,22 @@ def test_horarios_repartidos_en_la_ventana(entorno):
     assert horas[4] == datetime(2026, 12, 3, 13, 0)
 
 
+def conectar_falso(canal="tech"):
+    publicar.guardar_cuentas(canal, {
+        "youtube": [{"refresh_token": "r", "canal_id": "UC1", "canal_titulo": "Tech"}],
+        "meta": [{"tipo": "facebook", "token": "PAGINA", "page_id": "55", "page_nombre": "Tech", "ig_id": "77",
+                  "ig_usuario": "tirsotech"}]})
+
+
 def test_publicar_todo_lo_que_toca(entorno, monkeypatch):
     perfil = perfiles.buscar_perfil("tech")
     carpeta = paquete(entorno)
+    conectar_falso()
     publicar.programar(perfil, carpeta, datetime(2026, 12, 2, 10, 0), inmediato=True)
     llamadas = []
 
     def falso(red):
-        def subir(perfil, carpeta, textos):
+        def subir(perfil, carpeta, textos, cuenta_id=""):
             llamadas.append((red, textos["redes"][red]["hashtags"]))
             if red == "facebook" and len([x for x in llamadas if x[0] == "facebook"]) == 1:
                 raise publicar.ErrorPublicar("Facebook caído")
@@ -123,8 +132,8 @@ def test_publicar_todo_lo_que_toca(entorno, monkeypatch):
     assert publicar.ejecutar(datetime(2026, 12, 2, 10, 5), avisar=lambda *_: None) == 1
     info = generar.leer_info(carpeta)
     redes = info["publicacion"]["redes"]
-    assert redes["youtube"]["estado"] == "publicado" and redes["facebook"]["estado"] == "error"
-    assert redes["facebook"]["intentos"] == 1 and info["estado"] == "listo_para_subir"
+    assert redes["youtube:UC1"]["estado"] == "publicado" and redes["facebook:55"]["estado"] == "error"
+    assert redes["facebook:55"]["intentos"] == 1 and info["estado"] == "listo_para_subir"
     assert llamadas[0][1].startswith("#TirsoTech")
     # la siguiente vuelta solo reintenta Facebook
     assert publicar.ejecutar(datetime(2026, 12, 2, 10, 20), avisar=lambda *_: None) == 1
@@ -138,6 +147,7 @@ def test_espera_aprobacion(entorno, monkeypatch):
     perfil = perfiles.buscar_perfil("tech")
     perfil.publicar = {**publicar.ajustes_canal(perfil), "aprobar": True}
     carpeta = paquete(entorno)
+    conectar_falso()
     pub = publicar.programar(perfil, carpeta, datetime(2026, 12, 2, 10, 0))
     assert not pub["aprobado"] and publicar.pendientes(datetime(2026, 12, 9)) == []
     info = generar.leer_info(carpeta)
@@ -149,7 +159,8 @@ def test_espera_aprobacion(entorno, monkeypatch):
 def test_subir_a_youtube(entorno, monkeypatch):
     perfil = perfiles.buscar_perfil("tech")
     carpeta = paquete(entorno)
-    publicar.guardar_cuentas("tech", {"youtube": {"refresh_token": "r", "access_token": "viejo", "expira": 0}})
+    publicar.guardar_cuentas("tech", {"youtube": {"refresh_token": "r", "access_token": "viejo", "expira": 0,
+                                                  "canal_id": "UC1"}})  # formato viejo (una cuenta) también sirve
     http = HttpFalso({
         ("POST", "oauth2.googleapis.com/token"): Respuesta({"access_token": "nuevo", "expires_in": 3600}),
         ("POST", "upload/youtube/v3/videos"): Respuesta({}, cabeceras={"Location": "https://subida/123"}),
@@ -164,14 +175,13 @@ def test_subir_a_youtube(entorno, monkeypatch):
                                         "containsSyntheticMedia": True}
     assert inicio["json"]["snippet"]["title"].startswith("¿Se daña") and "#Shorts" in inicio["json"]["snippet"]["description"]
     assert http.llamadas[2][2]["data"].endswith(b"video")
-    assert publicar.leer_cuentas("tech")["youtube"]["access_token"] == "nuevo"  # se guardó el token renovado
+    assert publicar.leer_cuentas("tech")["youtube"][0]["access_token"] == "nuevo"  # se guardó el token renovado
 
 
 def test_subir_a_instagram_y_facebook_con_token_de_pagina(entorno, monkeypatch):
     perfil = perfiles.buscar_perfil("tech")
     carpeta = paquete(entorno)
-    publicar.guardar_cuentas("tech", {"meta": {"tipo": "facebook", "token": "PAGINA", "page_id": "55", "ig_id": "77",
-                                               "ig_usuario": "tirsotech"}})
+    conectar_falso()
     estados = iter(["IN_PROGRESS", "FINISHED"])
     http = HttpFalso({
         ("POST", "graph.facebook.com/v25.0/77/media_publish"): Respuesta({"id": "900"}),
@@ -209,8 +219,15 @@ def test_conectar_meta_elige_pagina(entorno, monkeypatch):
     assert [p["id"] for p in eleccion["elegir"]] == ["1", "2"]
     assert publicar.conectar_meta("tech", "EAAusuario", pagina="1")["ig_usuario"] == "tech"
     estado = publicar.estado_cuentas("tech")
-    assert estado["instagram"] == {"conectado": True, "nombre": "tech"} and estado["facebook"]["nombre"] == "Tech"
+    assert estado["instagram"] == [{"id": "11", "nombre": "tech"}] and estado["facebook"][0]["nombre"] == "Tech"
     assert "T1" not in json.dumps(estado)
+    # segunda cuenta en el mismo canal (otra Página): se agrega, no reemplaza
+    http.rutas[("GET", "/me/accounts")] = Respuesta({"data": [
+        {"id": "2", "name": "Otra", "access_token": "T2", "instagram_business_account": {"id": "22", "username": "otra"}}]})
+    publicar.conectar_meta("tech", "EAAotro")
+    assert [c["nombre"] for c in publicar.estado_cuentas("tech")["instagram"]] == ["tech", "otra"]
+    publicar.desconectar("tech", "meta", "22")
+    assert [c["nombre"] for c in publicar.estado_cuentas("tech")["instagram"]] == ["tech"]
 
 
 def test_url_de_youtube(entorno):
@@ -225,12 +242,32 @@ def test_generar_programa_o_no_segun_la_tanda(entorno, monkeypatch):
     generar.programar_publicacion(perfil, carpeta)
     assert "publicacion" not in generar.leer_info(carpeta)
     monkeypatch.setattr(generar, "PUBLICAR_AL_TERMINAR", True)
+    conectar_falso()
     generar.programar_publicacion(perfil, carpeta)
-    assert set(generar.leer_info(carpeta)["publicacion"]["redes"]) == {"youtube", "instagram", "facebook"}
+    assert set(generar.leer_info(carpeta)["publicacion"]["redes"]) == {"youtube:UC1", "instagram:77", "facebook:55"}
+
+
+def test_varias_cuentas_por_red(entorno, monkeypatch):
+    perfil = perfiles.buscar_perfil("tech")
+    carpeta = paquete(entorno)
+    publicar.guardar_cuentas("tech", {"youtube": [{"refresh_token": "a", "canal_id": "UC1", "canal_titulo": "Uno"},
+                                                  {"refresh_token": "b", "canal_id": "UC2", "canal_titulo": "Dos"}],
+                                      "meta": [{"tipo": "instagram", "token": "IGa", "ig_id": "7", "ig_usuario": "a"},
+                                               {"tipo": "instagram", "token": "IGb", "ig_id": "8", "ig_usuario": "b"}]})
+    perfil.publicar = {**publicar.ajustes_canal(perfil), "redes": ["youtube", "instagram"]}
+    publicar.programar(perfil, carpeta, datetime(2026, 12, 2, 10, 0), inmediato=True)
+    usadas = []
+    monkeypatch.setattr(publicar, "SUBIR", {r: (lambda red: lambda p, c, tx, cuenta_id="": usadas.append((red, cuenta_id))
+                                                 or {"link": f"https://{red}/{cuenta_id}"})(r) for r in publicar.REDES})
+    publicar.ejecutar(datetime(2026, 12, 2, 10, 5), avisar=lambda *_: None)
+    assert sorted(usadas) == [("instagram", "7"), ("instagram", "8"), ("youtube", "UC1"), ("youtube", "UC2")]
+    info = generar.leer_info(carpeta)
+    assert info["estado"] == "publicado" and info["publicacion"]["redes"]["youtube:UC2"]["nombre"] == "Dos"
 
 
 def test_api_publicar(entorno, monkeypatch):
     carpeta = paquete(entorno)
+    conectar_falso()
     cliente = TestClient(servidor.crear_app())
     canal = cliente.put("/api/publicar/tech", json={"redes": ["youtube", "instagram"], "aprobar": True,
                                                     "desde": "10:30"}).json()
@@ -240,7 +277,8 @@ def test_api_publicar(entorno, monkeypatch):
     r = cliente.post(f"/api/paquetes/tech/{carpeta.name}/publicar", json={"modo": "cola"}).json()
     assert r["publicacion"]["aprobado"] is True
     lista = cliente.get("/api/paquetes").json()
-    assert lista[0]["publicacion"]["redes"]["youtube"]["estado"] == "programado"
+    assert lista[0]["publicacion"]["redes"]["youtube:UC1"]["estado"] == "programado"
+    assert cliente.delete("/api/publicar/tech/youtube/UC1").json()["youtube"] == []
     cliente.post(f"/api/paquetes/tech/{carpeta.name}/publicar", json={"modo": "quitar"})
     assert generar.leer_info(carpeta)["publicacion"]["redes"] == {}
     llamadas = []

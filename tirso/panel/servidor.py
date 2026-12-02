@@ -271,6 +271,7 @@ def perfil_a_dict(perfil: perfiles.Perfil, historial: dict | None = None) -> dic
         "temas_pendientes": pendientes, "temas_total": len(generar.leer_temas(perfil)),
         "temas_usados": len(historial.get("temas_usados", [])),
         "publicar": publicar.ajustes_canal(perfil), "cuentas": publicar.estado_cuentas(perfil.id),
+        "destinos": [clave for clave, _, _ in publicar.destinos(perfil)],
     }
 
 
@@ -570,7 +571,7 @@ def crear_app(pin: str = "") -> FastAPI:
                 "id", "nombre", "nicho", "activo", "modo_voz", "videos_por_dia",
                 "temas_total", "temas_usados", "subtitulos", "motor")} |
                 {"pendientes": len(datos["temas_pendientes"]), "publica_solo": datos["publicar"]["auto"],
-                 "redes_publicar": datos["publicar"]["redes"]})
+                 "redes_publicar": datos["destinos"]})
         config = leer_config()
         app_cfg = config.get("app", {})
         return {
@@ -761,11 +762,10 @@ def crear_app(pin: str = "") -> FastAPI:
         except publicar.ErrorPublicar as exc:
             raise HTTPException(400, str(exc)) from exc
 
-    @app.delete("/api/publicar/{canal}/{red}")
-    def desconectar(canal: str, red: str):
-        cuentas = publicar.leer_cuentas(canal)
-        cuentas.pop("youtube" if red == "youtube" else "meta", None)
-        publicar.guardar_cuentas(canal, cuentas)
+    @app.delete("/api/publicar/{canal}/{red}/{cuenta}")
+    def desconectar(canal: str, red: str, cuenta: str):
+        perfiles.buscar_perfil(canal)
+        publicar.desconectar(canal, red, cuenta)
         return publicar.estado_cuentas(canal)
 
     @app.post("/api/paquetes/{canal}/{carpeta}/publicar")
@@ -775,8 +775,8 @@ def crear_app(pin: str = "") -> FastAPI:
         if pedido.modo == "quitar":
             publicar.quitar_de_cola(ruta)
             return {"ok": True}
-        if not publicar.ajustes_canal(perfil)["redes"]:
-            raise HTTPException(400, "elige en el canal en qué redes publicar")
+        if not publicar.destinos(perfil):
+            raise HTTPException(400, "conecta al menos una cuenta y marca su red en el canal")
         if pedido.modo == "aprobar":
             info = generar.leer_info(ruta)
             if not (info.get("publicacion") or {}).get("redes"):

@@ -2,6 +2,7 @@
 
 ## 1.10.0
 - **Publicación automática en YouTube e Instagram (y Facebook).** Cada canal puede publicar solo sus videos nuevos, repartidos en el horario que elijas (por ejemplo, de 9:00 a 21:00). Se configura una vez: las claves en Ajustes → «Publicación automática» (con guía paso a paso) y, en cada canal, «Conectar YouTube» y el token de Meta para Instagram/Facebook. Opción «Esperar mi aprobación» si prefieres revisar cada video antes. YouTube marca el video como contenido creado con IA. Al publicar te llega un aviso por Telegram con los links.
+- **Varias cuentas por red:** un mismo canal puede publicar el mismo video en varias cuentas de YouTube y de Instagram (y Páginas de Facebook) a la vez. En el canal: «+ Otra cuenta de YouTube» y «+ Agregar» con el token de Meta; cada cuenta se puede quitar con ✕.
 - **Nueva pantalla «Mis videos»:** todos los videos en un solo lugar (sin buscar carpetas), con filtros (sin publicar, programados, publicados, con error), su título, descripción, textos por red y en qué redes ya están. Botones «Publicar ahora», «Programar», «Aprobar» y «Quitar de la cola».
 - **Botón «Abrir video»** (y «Abrir carpeta») para ver el video terminado al instante en tu PC.
 - **«Generar varios videos»** en Inicio: eliges la cantidad y el canal, y con «Solo guardarlos» quedan en Mis videos sin publicarse.
