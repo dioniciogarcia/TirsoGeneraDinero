@@ -43,6 +43,43 @@ def main(salida: str) -> None:
         finally:
             claude.quitar_enlace(proyecto)
     print("Motor Claude OK:", salida)
+    probar_masivo(Path(salida).resolve().with_name("masivo_prueba.png"))
+
+
+def probar_masivo(salida: Path) -> None:
+    """Compila el motor masivo con el ejemplo del celular y saca 6 fotogramas de escenas distintas."""
+    import json
+
+    from tirso.claude import director, masivo
+    from tirso.estudio import render, sonidos
+
+    datos = json.loads((claude.PLANTILLA / "ejemplos" / "masivo" / "produccion.json").read_text(encoding="utf-8"))
+    palabras, t = [], 0.2
+    for w in datos["script"].split():
+        palabras.append({"texto": w, "ini": round(t, 2), "fin": round(t + 0.3, 2)})
+        t += 0.37
+    duracion = round(t + 1.6, 2)
+    perfil = SimpleNamespace(nombre="Prueba", nicho="tecnología", idioma="es", logo_para=lambda tema: None)
+    with tempfile.TemporaryDirectory() as tmp:
+        proyecto = Path(tmp) / "claude"
+        (proyecto / "public").mkdir(parents=True)
+        subprocess.run([sonidos.ffmpeg(), "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+                        "-t", "3", str(proyecto / "public" / "voz.mp3")], check=True)
+        claude.preparar(perfil, "Prueba", datos["script"], proyecto, palabras, duracion, con_plan=True)
+        (proyecto / "produccion").mkdir(exist_ok=True)
+        plan = director.plan_masivo({**datos, "shots": director.sincronizar(datos["shots"], palabras, duracion)})
+        masivo.escribir_proyecto(proyecto, plan)
+        segundos = [round((p["ini"] + p["fin"]) / 2, 2) for p in plan["planos"][::5]][:6]
+        try:
+            r = subprocess.run([render.node(), "revisar.mjs", str(proyecto / "fotos"), ",".join(map(str, segundos)), "0.25"],
+                               cwd=proyecto, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+            assert r.returncode == 0, r.stderr[-800:]
+            fotos = json.loads(r.stdout.strip().splitlines()[-1])["fotos"]
+            hojas = claude.hojas(fotos, proyecto / "fotos")
+            shutil.copy2(hojas[0], salida)
+            print("Motor masivo OK:", len(fotos), "fotogramas en", salida)
+        finally:
+            claude.quitar_enlace(proyecto)
 
 
 if __name__ == "__main__":

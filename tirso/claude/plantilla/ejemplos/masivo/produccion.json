@@ -1,0 +1,685 @@
+{
+ "schema_version": "masivo-1",
+ "video_id": "celular-cargando-noche",
+ "topic": "¿Se daña el celular si lo cargas toda la noche?",
+ "language": "es",
+ "duration_target_s": 60,
+ "hook": "¿Se daña tu celular si lo dejas cargando toda la noche?",
+ "script": "¿Se daña tu celular si lo dejas cargando toda la noche? Casi todos lo hacemos. Y la respuesta corta te va a sorprender. Tu batería es de iones de litio: por dentro, millones de iones viajan de un lado a otro cada vez que cargas. El cargador no sigue metiendo energía para siempre: al llegar al cien por ciento, el celular corta la carga y solo la completa de a poquito. Entonces, ¿cuál es el verdadero enemigo? El calor. Una batería guardada llena a veinticinco grados conserva cerca del ochenta por ciento en un año. A cuarenta grados, apenas el sesenta y cinco. Por eso lo peligroso no es la noche: es cargarlo debajo de la almohada, con una funda gruesa o al sol. Activa la carga optimizada, déjalo sobre una mesa y usa un cargador de calidad. Tranquilo: puedes cargarlo de noche. Envíaselo a quien duerme con el celular bajo la almohada. Y sígueme para más.",
+ "sources": [
+  {
+   "claim": "El calor y la carga al 100 % aceleran el desgaste del litio (≈80 % a 25 °C y ≈65 % a 40 °C tras un año guardada llena)",
+   "type": "estimacion",
+   "title": "Battery University BU-808: How to Prolong Lithium-based Batteries",
+   "url": "https://batteryuniversity.com/article/bu-808-how-to-prolong-lithium-based-batteries"
+  },
+  {
+   "claim": "Los teléfonos modernos detienen o retrasan la carga al llegar al 100 % (carga optimizada)",
+   "type": "hecho",
+   "title": "Apple: Batteries – Maximizing Performance",
+   "url": "https://www.apple.com/batteries/maximizing-performance/"
+  }
+ ],
+ "character": {
+  "piel": "#e8b48c",
+  "pelo": "#2b1d14",
+  "ropa": "#4f86ff",
+  "pantalon": "#2b3a67"
+ },
+ "shots": [
+  {
+   "shot_id": "S01",
+   "start_time": 0,
+   "end_time": 1.51,
+   "narration": "¿Se daña tu celular",
+   "escena": "pregunta",
+   "parametros": {
+    "texto": "¿Se daña tu celular si lo cargas toda la noche?",
+    "emoji": "📱",
+    "color": "#7b5cff"
+   },
+   "camara": "empuje",
+   "efectos": [
+    "particulas"
+   ],
+   "transicion": "corte",
+   "sonidos": [
+    "boom"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S02",
+   "start_time": 1.51,
+   "end_time": 4.15,
+   "narration": "si lo dejas cargando toda la noche?",
+   "escena": "pantalla",
+   "parametros": {
+    "tipo": "bateria",
+    "desde": 35,
+    "hasta": 100,
+    "enchufe": true
+   },
+   "camara": "dolly_in",
+   "efectos": [
+    "brillo"
+   ],
+   "transicion": "zoom",
+   "sonidos": [],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S03",
+   "start_time": 4.15,
+   "end_time": 5.66,
+   "narration": "Casi todos lo hacemos.",
+   "escena": "personaje",
+   "parametros": {
+    "lugar": "dormitorio",
+    "hora": "noche",
+    "expresion": "feliz",
+    "accion": "dormir"
+   },
+   "camara": "paneo_der",
+   "efectos": [
+    "particulas"
+   ],
+   "transicion": "barrido",
+   "sonidos": [],
+   "texto": "Casi todos",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S04",
+   "start_time": 5.66,
+   "end_time": 8.68,
+   "narration": "Y la respuesta corta te va a sorprender.",
+   "escena": "objeto",
+   "parametros": {
+    "emoji": "🤯",
+    "accion": "latir",
+    "color": "#ff8a3d"
+   },
+   "camara": "dolly_in",
+   "efectos": [
+    "destello"
+   ],
+   "transicion": "corte",
+   "sonidos": [
+    "pop"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S05",
+   "start_time": 8.68,
+   "end_time": 11.32,
+   "narration": "Tu batería es de iones de litio:",
+   "escena": "objeto",
+   "parametros": {
+    "emoji": "🔋",
+    "accion": "girar",
+    "color": "#3fd28a"
+   },
+   "camara": "orbita",
+   "efectos": [
+    "brillo"
+   ],
+   "transicion": "zoom",
+   "sonidos": [],
+   "texto": "Litio",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S06",
+   "start_time": 11.32,
+   "end_time": 13.58,
+   "narration": "por dentro, millones de iones viajan",
+   "escena": "micro",
+   "parametros": {
+    "tipo": "atomos",
+    "color": "#4f9dff"
+   },
+   "camara": "dolly_in",
+   "efectos": [
+    "particulas"
+   ],
+   "transicion": "giro",
+   "sonidos": [],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S07",
+   "start_time": 13.58,
+   "end_time": 16.98,
+   "narration": "de un lado a otro cada vez que cargas.",
+   "escena": "objetos",
+   "parametros": {
+    "emojis": [
+     "⚡",
+     "⚡",
+     "⚡",
+     "⚡",
+     "⚡"
+    ],
+    "disposicion": "enjambre",
+    "centro": "🔋",
+    "color": "#4f86ff"
+   },
+   "camara": "paneo_izq",
+   "efectos": [],
+   "transicion": "barrido",
+   "sonidos": [],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S08",
+   "start_time": 16.98,
+   "end_time": 20.0,
+   "narration": "El cargador no sigue metiendo energía para siempre:",
+   "escena": "objeto",
+   "parametros": {
+    "emoji": "🔌",
+    "accion": "flotar",
+    "color": "#ffb020"
+   },
+   "camara": "dolly_out",
+   "efectos": [],
+   "transicion": "zoom",
+   "sonidos": [],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S09",
+   "start_time": 20.0,
+   "end_time": 22.26,
+   "narration": "al llegar al cien por ciento,",
+   "escena": "dato",
+   "parametros": {
+    "valor": 100,
+    "sufijo": "%",
+    "etiqueta": "batería llena",
+    "emoji": "🔋",
+    "color": "#3fd28a"
+   },
+   "camara": "empuje",
+   "efectos": [],
+   "transicion": "destello",
+   "sonidos": [
+    "ding"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S10",
+   "start_time": 22.26,
+   "end_time": 24.15,
+   "narration": "el celular corta la carga",
+   "escena": "pantalla",
+   "parametros": {
+    "tipo": "bateria",
+    "desde": 100,
+    "hasta": 100,
+    "cargando": false
+   },
+   "camara": "fijo",
+   "efectos": [],
+   "transicion": "corte",
+   "sonidos": [
+    "clic"
+   ],
+   "texto": "Corta la carga",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S11",
+   "start_time": 24.15,
+   "end_time": 26.79,
+   "narration": "y solo la completa de a poquito.",
+   "escena": "pantalla",
+   "parametros": {
+    "tipo": "notificaciones",
+    "mensajes": [
+     {
+      "emoji": "🔋",
+      "texto": "100 %"
+     },
+     {
+      "emoji": "⏸️",
+      "texto": "Carga pausada"
+     },
+     {
+      "emoji": "✅",
+      "texto": "Optimizada"
+     }
+    ]
+   },
+   "camara": "grua_arriba",
+   "efectos": [],
+   "transicion": "fundido",
+   "sonidos": [
+    "pop"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S12",
+   "start_time": 26.79,
+   "end_time": 29.05,
+   "narration": "Entonces, ¿cuál es el verdadero enemigo?",
+   "escena": "pregunta",
+   "parametros": {
+    "texto": "¿El verdadero enemigo?",
+    "emoji": "🕵️",
+    "color": "#b5482a"
+   },
+   "camara": "dolly_in",
+   "efectos": [
+    "humo"
+   ],
+   "transicion": "zoom",
+   "sonidos": [
+    "tic"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S13",
+   "start_time": 29.05,
+   "end_time": 30.25,
+   "narration": "El calor.",
+   "escena": "objeto",
+   "parametros": {
+    "emoji": "🔥",
+    "accion": "latir",
+    "color": "#ff5a2a"
+   },
+   "camara": "temblor",
+   "efectos": [
+    "brasas",
+    "destello"
+   ],
+   "transicion": "destello",
+   "sonidos": [
+    "boom"
+   ],
+   "texto": "EL CALOR",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S14",
+   "start_time": 30.25,
+   "end_time": 32.89,
+   "narration": "Una batería guardada llena a veinticinco grados",
+   "escena": "pantalla",
+   "parametros": {
+    "tipo": "bateria",
+    "desde": 100,
+    "hasta": 100,
+    "cargando": false
+   },
+   "camara": "paneo_der",
+   "efectos": [],
+   "transicion": "barrido",
+   "sonidos": [],
+   "texto": "25 °C",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S15",
+   "start_time": 32.89,
+   "end_time": 36.29,
+   "narration": "conserva cerca del ochenta por ciento en un año.",
+   "escena": "dato",
+   "parametros": {
+    "valor": 80,
+    "sufijo": "%",
+    "etiqueta": "después de 1 año",
+    "emoji": "❄️",
+    "color": "#4f9dff"
+   },
+   "camara": "dolly_in",
+   "efectos": [],
+   "transicion": "zoom",
+   "sonidos": [
+    "ding"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S16",
+   "start_time": 36.29,
+   "end_time": 39.31,
+   "narration": "A cuarenta grados, apenas el sesenta y cinco.",
+   "escena": "comparacion",
+   "parametros": {
+    "a": {
+     "emoji": "❄️",
+     "etiqueta": "25 °C",
+     "valor": 80,
+     "texto_valor": "80 %"
+    },
+    "b": {
+     "emoji": "🔥",
+     "etiqueta": "40 °C",
+     "valor": 65,
+     "texto_valor": "65 %"
+    }
+   },
+   "camara": "fijo",
+   "efectos": [],
+   "transicion": "barrido",
+   "sonidos": [
+    "pop"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S17",
+   "start_time": 39.31,
+   "end_time": 42.33,
+   "narration": "Por eso lo peligroso no es la noche:",
+   "escena": "naturaleza",
+   "parametros": {
+    "bioma": "pradera",
+    "hora": "noche"
+   },
+   "camara": "grua_abajo",
+   "efectos": [
+    "particulas"
+   ],
+   "transicion": "fundido",
+   "sonidos": [],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S18",
+   "start_time": 42.33,
+   "end_time": 44.59,
+   "narration": "es cargarlo debajo de la almohada,",
+   "escena": "alerta",
+   "parametros": {
+    "texto_alerta": "¡Nunca bajo la almohada!",
+    "emoji": "🛏️"
+   },
+   "camara": "temblor",
+   "efectos": [],
+   "transicion": "destello",
+   "sonidos": [
+    "alerta"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S19",
+   "start_time": 44.59,
+   "end_time": 46.1,
+   "narration": "con una funda gruesa",
+   "escena": "objeto",
+   "parametros": {
+    "emoji": "📱",
+    "accion": "temblar",
+    "color": "#ff5a2a",
+    "tachado": true
+   },
+   "camara": "dolly_in",
+   "efectos": [
+    "humo"
+   ],
+   "transicion": "corte",
+   "sonidos": [
+    "pop"
+   ],
+   "texto": "Funda gruesa",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S20",
+   "start_time": 46.1,
+   "end_time": 47.3,
+   "narration": "o al sol.",
+   "escena": "naturaleza",
+   "parametros": {
+    "bioma": "desierto",
+    "hora": "dia"
+   },
+   "camara": "empuje",
+   "efectos": [
+    "polvo"
+   ],
+   "transicion": "zoom",
+   "sonidos": [],
+   "texto": "Al sol",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S21",
+   "start_time": 47.3,
+   "end_time": 48.81,
+   "narration": "Activa la carga optimizada,",
+   "escena": "pantalla",
+   "parametros": {
+    "tipo": "app",
+    "emoji": "⚙️",
+    "texto_pantalla": "Optimizada"
+   },
+   "camara": "dolly_in",
+   "efectos": [],
+   "transicion": "barrido",
+   "sonidos": [
+    "clic"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S22",
+   "start_time": 48.81,
+   "end_time": 50.32,
+   "narration": "déjalo sobre una mesa",
+   "escena": "interior",
+   "parametros": {
+    "lugar": "sala",
+    "hora": "noche",
+    "objetos": [
+     "🪑",
+     "🪴",
+     "📱"
+    ]
+   },
+   "camara": "paneo_izq",
+   "efectos": [],
+   "transicion": "zoom",
+   "sonidos": [],
+   "texto": "Sobre una mesa",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S23",
+   "start_time": 50.32,
+   "end_time": 52.58,
+   "narration": "y usa un cargador de calidad.",
+   "escena": "lista",
+   "parametros": {
+    "titulo": "Carga sin miedo",
+    "items": [
+     {
+      "emoji": "⚙️",
+      "texto": "Carga optimizada"
+     },
+     {
+      "emoji": "🪑",
+      "texto": "Sobre una mesa"
+     },
+     {
+      "emoji": "🔌",
+      "texto": "Buen cargador"
+     }
+    ]
+   },
+   "camara": "grua_arriba",
+   "efectos": [],
+   "transicion": "fundido",
+   "sonidos": [
+    "ding"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S24",
+   "start_time": 52.58,
+   "end_time": 54.47,
+   "narration": "Tranquilo: puedes cargarlo de noche.",
+   "escena": "personaje",
+   "parametros": {
+    "lugar": "dormitorio",
+    "hora": "noche",
+    "expresion": "feliz",
+    "accion": "celebrar",
+    "objeto": "📱"
+   },
+   "camara": "dolly_in",
+   "efectos": [
+    "confeti"
+   ],
+   "transicion": "zoom",
+   "sonidos": [
+    "ding"
+   ],
+   "texto": "✅ Sí puedes",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S25",
+   "start_time": 54.47,
+   "end_time": 58.24,
+   "narration": "Envíaselo a quien duerme con el celular bajo la almohada.",
+   "escena": "objetos",
+   "parametros": {
+    "emojis": [
+     "📱",
+     "🛏️",
+     "😴",
+     "💬"
+    ],
+    "disposicion": "orbita",
+    "centro": "📤",
+    "color": "#4f86ff"
+   },
+   "camara": "orbita",
+   "efectos": [
+    "particulas"
+   ],
+   "transicion": "barrido",
+   "sonidos": [
+    "whoosh"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  },
+  {
+   "shot_id": "S26",
+   "start_time": 58.24,
+   "end_time": 60.64,
+   "narration": "Y sígueme para más.",
+   "escena": "cierre",
+   "parametros": {
+    "emoji": "🔔",
+    "color": "#ff3b5c"
+   },
+   "camara": "fijo",
+   "efectos": [
+    "particulas"
+   ],
+   "transicion": "zoom",
+   "sonidos": [
+    "pop"
+   ],
+   "texto": "",
+   "texto_pos": "abajo"
+  }
+ ],
+ "thumbnail": {
+  "concepts": [
+   "celular con fuego al cargar",
+   "batería que se derrite bajo una almohada",
+   "duda: ¿se daña?"
+  ],
+  "chosen": 0,
+  "text": "¿SE DAÑA?",
+  "shot_id": "S13"
+ },
+ "publishing_metadata": {
+  "titles": [
+   "¿Se daña tu celular si lo cargas toda la noche? 🔋",
+   "El verdadero enemigo de tu batería no es la noche",
+   "Nunca cargues tu celular aquí 🛏️",
+   "Lo que pasa cuando tu celular llega al 100 %",
+   "Cómo cargar el celular sin dañar la batería"
+  ],
+  "chosen_title": 0,
+  "descriptions": {
+   "instagram": "¿Lo cargas toda la noche? Esto es lo que de verdad daña tu batería 🔋🔥",
+   "tiktok": "El enemigo de tu batería no es la noche 😳🔋",
+   "youtube": "¿Se daña el celular si lo dejas cargando toda la noche? El verdadero enemigo es el calor.",
+   "facebook": "Envíaselo a quien duerme con el celular bajo la almohada."
+  },
+  "hashtags": {
+   "instagram": [
+    "#celular",
+    "#bateria",
+    "#tecnologia",
+    "#datoscuriosos"
+   ],
+   "tiktok": [
+    "#celular",
+    "#bateria",
+    "#tips",
+    "#tecnologia"
+   ],
+   "youtube": [
+    "#Shorts",
+    "#celular",
+    "#bateria"
+   ],
+   "facebook": [
+    "#tecnologia",
+    "#celular"
+   ]
+  },
+  "pinned_comment": "¿Tú dónde cargas el celular por la noche? 👇"
+ },
+ "evaluation": {
+  "scores": {
+   "gancho": 14,
+   "interes": 9,
+   "narrativa": 14,
+   "variedad_visual": 14,
+   "direccion": 13,
+   "retencion": 9,
+   "sonido": 4,
+   "precision": 9,
+   "viabilidad": 5
+  },
+  "justification": {
+   "gancho": "pregunta que todos se hacen + flash",
+   "variedad_visual": "14 escenas distintas en 26 planos",
+   "sonido": "sin música"
+  },
+  "total": 91
+ }
+}

@@ -51,7 +51,7 @@ def preparar_datos() -> None:
         carpeta.mkdir(parents=True, exist_ok=True)
 
 MODOS_VOZ = ("tts", "grabacion")
-MOTORES = ("clasico", "estudio", "claude")
+MOTORES = ("clasico", "estudio", "claude", "masivo")
 EXTENSIONES_LOGO = (".png", ".webp")
 POSICIONES_SUBTITULO = ("top", "center", "bottom", "two_thirds_bottom", "custom")
 EXTENSIONES_MUSICA = (".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg")

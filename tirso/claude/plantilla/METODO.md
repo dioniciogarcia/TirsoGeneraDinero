@@ -30,6 +30,9 @@ segundos tiene que pasar algo nuevo.
   `temblor(t, desde)`.
 - `src/Tres.jsx`: `Tres` (lienzo 3D real con @remotion/three) y `EscenaTres` (ejemplo: planeta con luz).
 - `src/Miniatura.jsx`: la portada del video (la reemplazas tú; ver "Miniatura").
+- `src/masivo/`: biblioteca de escenas 2.5D listas (`Escenas.jsx`: planetas, ciudad, naturaleza, océano,
+  interiores, personaje, celular, datos, gráficos…; `Emoji.jsx` con `<Emoji e="🔋" …/>` y `<FuenteEmoji />`).
+  Puedes importarlas y adaptarlas, pero tu video debe ser más rico y a la medida que el modo masivo.
 - `public/`: además, `boom.mp3`, `viento.mp3` y `rugido.mp3`.
 - `produccion/` (si existe): el plan del director. **Manda sobre todo lo demás** (ver abajo).
 - `ejemplos/`: 5 videos terminados. **Lee `ejemplos/LEEME.md` y al menos uno completo antes de empezar.**

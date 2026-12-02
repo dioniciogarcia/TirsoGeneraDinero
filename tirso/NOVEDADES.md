@@ -1,5 +1,13 @@
 # Novedades / What's new
 
+## 1.9.0
+- **Motor nuevo «Masivo 2.5D» ⚡ para hacer muchos videos.** Claude investiga el tema y dirige el video plano por plano (guion, escenas, cámara, efectos, textos, sonidos, miniatura y textos para publicar), pero **el programa anima solo** con su propia biblioteca de escenas 2.5D. Claude ya no dibuja cada video: gasta mucho menos de tu plan y cada video tarda unos 10–15 minutos en vez de 45–60.
+- **Biblioteca de 19 escenas 2.5D:** pregunta gancho, objeto protagonista, varios objetos, dato con contador, comparación A vs B, gráficos, listas, celular (batería, chat, notificaciones), personaje con expresiones y acciones, interiores (sala, cocina, dormitorio, oficina, laboratorio, aula, hospital), ciudad (día, noche, lluvia, tormenta, terremoto, inundación), naturaleza (bosque, montaña, desierto, playa, selva, nieve, volcán, pradera), océano, espacio (planetas), microscopio (células, átomos, virus, ADN, neuronas), cuerpo humano, línea de tiempo, alerta y cierre. Todas con capas de profundidad, luz, partículas, 10 movimientos de cámara, 6 transiciones y efectos de sonido.
+- **Emojis a color** como actores y objetos (📱🔋🔥🧠…): el director elige el emoji exacto de cada tema. La fuente viene con el programa, así que se ven igual en cualquier PC.
+- **Trabajo en cadena:** cuando haces varios videos seguidos, Claude dirige el siguiente mientras tu PC dibuja el actual.
+- Para usarlo: Canales → tu canal → Estilo del video → **Masivo 2.5D**. Si Claude no está disponible (por ejemplo, llegaste al límite de tu plan), el video se hace con el motor Estudio.
+- El tiempo estimado ahora es realista para los motores Claude y Masivo.
+
 ## 1.8.1
 - **Tu propio tema:** en la pantalla de Inicio hay un cuadro nuevo, «Tu propio tema». Escribe una idea o pregunta (por ejemplo, «¿Hace daño dejar el celular siempre conectado al cargador?»), elige el canal y dale a «Hacer video con mi tema»: el programa hace el video completo con ese tema, sin tocar tu lista de temas.
 

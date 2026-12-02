@@ -64,27 +64,39 @@ def disponible() -> tuple[bool, str]:
 # Proyecto
 # ---------------------------------------------------------------------------
 
-def enlazar_modulos(proyecto: Path, modulos: Path) -> None:
-    """node_modules del proyecto apunta al del motor Estudio (sin copiar 300 MB)."""
-    destino = proyecto / "node_modules"
+EMOJI_SVG = Path(__file__).resolve().parent / "emoji_svg"  # Noto Emoji en SVG (Apache 2.0)
+ENLACES = ("node_modules", "public/emoji/svg")
+
+
+def enlazar(origen: Path, destino: Path) -> None:
+    """Atajo a una carpeta (junction en Windows: no necesita permisos de administrador)."""
     if destino.exists() or destino.is_symlink():
         return
+    destino.parent.mkdir(parents=True, exist_ok=True)
     if os.name == "nt":
         import _winapi
 
-        _winapi.CreateJunction(str(modulos), str(destino))  # no necesita permisos de administrador
+        _winapi.CreateJunction(str(origen), str(destino))
     else:
-        destino.symlink_to(modulos, target_is_directory=True)
+        destino.symlink_to(origen, target_is_directory=True)
+
+
+def enlazar_modulos(proyecto: Path, modulos: Path) -> None:
+    """node_modules del proyecto apunta al del motor Estudio (sin copiar 300 MB); los emojis, a emoji_svg."""
+    enlazar(modulos, proyecto / "node_modules")
+    if EMOJI_SVG.is_dir():
+        enlazar(EMOJI_SVG, proyecto / "public" / "emoji" / "svg")
 
 
 def quitar_enlace(proyecto: Path) -> None:
-    """Quita el atajo a node_modules (solo el atajo; el motor queda intacto)."""
-    enlace = proyecto / "node_modules"
-    try:
-        if enlace.is_symlink() or (os.name == "nt" and getattr(os.path, "isjunction", lambda _: False)(enlace)):
-            os.unlink(enlace) if enlace.is_symlink() else os.rmdir(enlace)
-    except OSError:
-        pass
+    """Quita los atajos (solo los atajos; el motor y los emojis quedan intactos)."""
+    for nombre in ENLACES:
+        enlace = proyecto / nombre
+        try:
+            if enlace.is_symlink() or (os.name == "nt" and getattr(os.path, "isjunction", lambda _: False)(enlace)):
+                os.unlink(enlace) if enlace.is_symlink() else os.rmdir(enlace)
+        except OSError:
+            pass
 
 
 def momento_seguir(palabras: list[dict]) -> float | None:
@@ -326,12 +338,32 @@ def normalizar_volumen(entrada: Path, salida: Path) -> Path:
     return salida
 
 
+def cuadro_miniatura(proyecto: Path) -> int:
+    """Cuadro del video que se usa de portada: el del plan masivo, el de datos.json o la mitad."""
+    src = proyecto / "src"
+    try:
+        datos = json.loads((src / "datos.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        datos = {}
+    duracion = float(datos.get("duracion") or 10)
+    segundo = datos.get("miniatura_segundo")
+    try:
+        plan = json.loads((src / "plan.json").read_text(encoding="utf-8"))
+        segundo = (plan.get("miniatura") or {}).get("segundo") or segundo
+    except (OSError, ValueError):
+        pass
+    if segundo is None:
+        segundo = duracion / 2
+    return max(0, min(int(duracion * 30) - 1, round(float(segundo) * 30)))
+
+
 def renderizar_miniatura(proyecto: Path, salida: Path) -> Path | None:
     """Portada del video (composición «Miniatura»). Si falla, el video sigue sin miniatura."""
     from tirso.estudio import render
 
     comando = [render.node(), str(render.MOTOR / "node_modules" / "@remotion" / "cli" / "remotion-cli.js"), "still",
-               "src/index.js", "Miniatura", str(salida), "--log=error", "--gl=swangle"]
+               "src/index.js", "Miniatura", str(salida), f"--frame={cuadro_miniatura(proyecto)}", "--log=error",
+               "--gl=swangle"]
     navegador = os.environ.get("TIRSO_CHROME")
     if navegador:
         comando.append(f"--browser-executable={navegador}")
@@ -413,11 +445,10 @@ def hacer_video(perfil, tema: str, guion: str, carpeta: Path, audio: str = "", a
         _, palabras = voz.voz_automatica(guion, perfil.voz, perfil.velocidad_voz, publico, perfil.idioma)
     fin_voz = palabras[-1]["fin"] if palabras else 5.0
     duracion = round(fin_voz + 1.6, 2)
-    preparar(perfil, tema, guion, proyecto, palabras, duracion, con_plan=plan is not None)
-    if plan is not None:
-        director.guardar_sincronizada(proyecto, plan, palabras, duracion)
-
     try:
+        preparar(perfil, tema, guion, proyecto, palabras, duracion, con_plan=plan is not None)
+        if plan is not None:
+            director.guardar_sincronizada(proyecto, plan, palabras, duracion)
         salida, calidad = _dibujar(proyecto, carpeta, perfil, tema, duracion, config, avisar, con_plan=plan is not None)
         if plan is not None:
             avisar("    … miniatura y paquete de publicación")

@@ -416,6 +416,30 @@ def leer_investigacion(carpeta: Path) -> dict:
         return {}
 
 
+def video_masivo(perfil: Perfil, tema: str, guion: str, carpeta: Path, audio: str, azar) -> Path:
+    """Motor masivo (Claude dirige, el programa anima). Si falla y está permitido, usa el motor Estudio."""
+    from tirso import claude
+    from tirso.claude import masivo
+
+    try:
+        salida = masivo.hacer_video(perfil, tema, guion, carpeta, audio=audio)
+        borrar_carpeta(carpeta / "claude")  # ocupa espacio; la producción ya se copió al paquete
+        return salida
+    except Exception as exc:
+        if not claude.ajustes()["respaldo"]:
+            raise
+        print(f"    ⚠ motor masivo: {str(exc)[:300]}")
+        print("    … se usa el motor Estudio para no perder el video")
+        from tirso import estudio
+        from tirso.claude import director
+
+        if not guion:
+            plan = director.leer_paquete(carpeta / "claude")
+            guion = (plan[0] if plan else "") or escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
+        cancion = elegir_musica(perfil, azar)
+        return estudio.hacer_video(perfil, tema, guion, carpeta, audio=audio, musica_propia=cancion or "")
+
+
 def video_con_claude(perfil: Perfil, tema: str, guion: str, carpeta: Path, audio: str, azar) -> Path:
     """Motor Claude; si falla (sin sesión, límite del plan…) y está permitido, usa el motor Estudio.
 
@@ -447,6 +471,13 @@ def video_con_claude(perfil: Perfil, tema: str, guion: str, carpeta: Path, audio
 def terminar_video(perfil: Perfil, carpeta: Path, tema: str, guion: str,
                    audio: str, azar) -> Path:
     textos = None
+    if perfil.motor == "masivo":
+        from tirso.claude import director
+
+        videos = [str(video_masivo(perfil, tema, guion, carpeta, audio, azar))]
+        paquete = director.leer_paquete(carpeta)
+        guion_final = (paquete[0] if paquete else "") or guion or leer_guion_usado(carpeta)
+        return _cerrar_paquete(perfil, carpeta, tema, guion_final, videos, audio, paquete[1] if paquete else None)
     if perfil.motor == "claude":
         from tirso import claude
         from tirso.claude import director
@@ -505,7 +536,7 @@ def _cerrar_paquete(perfil: Perfil, carpeta: Path, tema: str, guion_final: str, 
         textos = generar_textos(tema, guion_final, perfil.idioma)
     video = escribir_paquete(perfil, carpeta, tema, guion_final, Path(videos[0]),
                              textos, uso_ia_voz=not audio)
-    if perfil.motor in ("estudio", "claude"):  # el paquete ya tiene su copia (video.mp4)
+    if perfil.motor in ("estudio", "claude", "masivo"):  # el paquete ya tiene su copia (video.mp4)
         (carpeta / "render.mp4").unlink(missing_ok=True)
     info = leer_info(carpeta) if (carpeta / "info.json").is_file() else {}
     info.setdefault("creado", datetime.now().isoformat(timespec="seconds"))
@@ -552,10 +583,24 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
     hechos: list[Path] = []
     from tirso import tiempos
 
-    for tema in temas:
+    # Modo masivo: Claude dirige el siguiente tema mientras la PC dibuja el actual.
+    cadena = None
+    adelantadas: dict[int, Path] = {}
+    if perfil.motor == "masivo" and perfil.modo_voz != "grabacion" and len(temas) > 1:
+        from tirso.claude import masivo
+
+        cadena = masivo.Cadena(perfil)
+
+    for k, tema in enumerate(temas):
         print(f"  → {perfil.nombre}: «{tema}» (tiempo estimado {tiempos.texto(tiempos.estimar(perfil)['por_video'])})")
         inicio = time.monotonic()
-        carpeta = nueva_carpeta(perfil, tema, datetime.now())
+        if cadena is not None:
+            cadena.esperar()
+        carpeta = adelantadas.pop(k, None) or nueva_carpeta(perfil, tema, datetime.now())
+        if cadena is not None and k + 1 < len(temas):
+            siguiente = nueva_carpeta(perfil, temas[k + 1], datetime.now())
+            adelantadas[k + 1] = siguiente
+            cadena.adelantar(temas[k + 1], siguiente)
         try:
             if perfil.modo_voz == "grabacion":
                 guion = escribir_guion(perfil, tema, carpeta, gancho_de_tema(perfil, tema))
@@ -585,8 +630,21 @@ def generar_para_canal(perfil: Perfil, cantidad: int, tema_forzado: str = "",
         except Exception as exc:  # seguimos con el siguiente tema
             print(f"    ✗ Error con «{tema}»: {exc}")
             ERRORES.append(str(exc))
-            shutil.rmtree(carpeta, ignore_errors=True)
+            borrar_carpeta(carpeta)
+    if cadena is not None:
+        cadena.esperar()
+    for sobrante in adelantadas.values():
+        borrar_carpeta(sobrante)
     return hechos
+
+
+def borrar_carpeta(carpeta: Path) -> None:
+    """Borra una carpeta de video quitando antes los atajos del motor Claude (nunca borra lo que enlazan)."""
+    from tirso import claude
+
+    claude.quitar_enlace(carpeta / "claude")
+    claude.quitar_enlace(carpeta)
+    shutil.rmtree(carpeta, ignore_errors=True)
 
 
 def _subcarpeta(carpeta: Path, nombre: str) -> Path:

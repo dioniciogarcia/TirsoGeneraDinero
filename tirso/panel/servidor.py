@@ -392,7 +392,7 @@ class PedidoCanal(BaseModel):
     velocidad_voz: float = 1.0
     instrucciones_guion: str = ""
     duracion: int = 60
-    motor: str = Field("clasico", pattern="^(clasico|estudio|claude)$")
+    motor: str = Field("clasico", pattern="^(clasico|estudio|claude|masivo)$")
     estilo_visual: str = Field("2d", pattern="^(2d|3d)$")
     voz_proveedor: str = Field("edge", pattern="^(edge|elevenlabs)$")
     voz_elevenlabs: str = ""
@@ -530,7 +530,7 @@ def crear_app(pin: str = "") -> FastAPI:
             "canales": canales,
             "listo_para_generar": bool(app_cfg.get("groq_api_key")) and (
                 bool((app_cfg.get("pexels_api_keys") or [""])[0]) or bool((app_cfg.get("pixabay_api_keys") or [""])[0])
-                or any(c.get("motor") in ("estudio", "claude") for c in canales if c.get("activo", True))),
+                or any(c.get("motor") in ("estudio", "claude", "masivo") for c in canales if c.get("activo", True))),
             "trabajo": TRABAJOS.resumen(),
             "tirsodrive": tirsodrive.resumen_config(),
             "elevenlabs": bool(config.get("tirso", {}).get("elevenlabs_clave")),

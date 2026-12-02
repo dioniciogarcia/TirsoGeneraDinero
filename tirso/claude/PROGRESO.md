@@ -51,3 +51,22 @@ Punto de restauración antes de los cambios: rama `restauracion-antes-director-2
 
 `python -m tirso.claude.director --referencia "<carpeta del video>"` copia su producción a
 `<datos>/claude/referencias/`. El director recibe las 3 referencias más recientes.
+
+## Modo masivo (versión 1.9.0)
+
+Objetivo del dueño: subir muchos videos al día con estilo 2.5D. Claude solo dirige; el programa anima.
+
+- `director.dirigir(..., modo="masivo")`: Claude lee `director/CATALOGO.md` y `director/CONTRATO_MASIVO.md`,
+  investiga (1–3 búsquedas) y escribe solo `produccion/produccion.json` con escenas del catálogo.
+  Validación propia: escenas, cámaras, efectos, transiciones y sonidos existentes, parámetros obligatorios,
+  ≥ 7 escenas distintas, sin 3 escenas iguales seguidas, último plano «cierre».
+- `masivo.hacer_video`: voz → sincronización → `director.plan_masivo` → `src/plan.json` →
+  `src/masivo/VideoMasivo.jsx` dibuja (sin Claude) → −14 LUFS → miniatura (`MiniaturaMasiva`) → paquete.
+- Biblioteca: `src/masivo/Escenas.jsx` (19 escenas), `Fondos.jsx`, `Personaje.jsx`, `Emoji.jsx`
+  (Noto Color Emoji, OFL, en `public/emoji/`).
+- `masivo.Cadena`: dirige el tema siguiente en otro hilo mientras se dibuja el actual.
+- Ejemplo de referencia y de pruebas: `ejemplos/masivo/produccion.json` (celular cargando de noche).
+- Pruebas: `test/test_tirso_masivo.py` (incluye que el catálogo coincida con el código de las escenas).
+
+Pendiente: probar con la sesión real de Claude del dueño. Si su plan se queda corto para muchos videos,
+la siguiente mejora es dirigir varios temas en una sola sesión de Claude.

@@ -10,6 +10,6 @@ export const Raiz = () => (
     <Composition id="Video" component={Video} fps={30} width={datos.ancho} height={datos.alto}
       durationInFrames={Math.ceil(datos.duracion * 30)} />
     <Composition id="Miniatura" component={Miniatura} fps={30} width={datos.ancho} height={datos.alto}
-      durationInFrames={1} />
+      durationInFrames={Math.ceil(datos.duracion * 30)} />
   </>
 );
