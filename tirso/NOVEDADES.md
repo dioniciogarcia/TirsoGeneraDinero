@@ -1,5 +1,8 @@
 # Novedades / What's new
 
+## 1.11.1
+- **Arreglo:** después de actualizar, la ventana del programa podía seguir mostrando el diseño viejo (guardaba una copia). Ahora cada versión carga su diseño y sus funciones nuevas al abrirse.
+
 ## 1.11.0
 - **Nuevo «Programador»** (en el menú): el programa hace los videos y los sube solo, **varias veces al día**, sin que toques nada. Dos formas:
   - **Cada X horas** (por ejemplo, cada 5 horas, que encaja con el límite de Claude Pro, que se renueva 5 horas después de empezar a usarlo). Las horas siguen una cuenta continua, así que no se corren de un día a otro.

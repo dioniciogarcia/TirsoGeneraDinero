@@ -1513,10 +1513,26 @@ def crear_app(pin: str = "") -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     def inicio():
+        # La ventana del programa guarda copias de los archivos: con «?v=<versión>» y sin caché,
+        # cada actualización muestra el diseño y las funciones nuevas al instante.
         try:
-            return (ESTATICOS / "index.html").read_text(encoding="utf-8")
+            html = (ESTATICOS / "index.html").read_text(encoding="utf-8")
         except OSError:
             return HTMLResponse(PAGINA_FALTAN_ARCHIVOS, status_code=500)
+        try:
+            v = actualizar.version_actual()
+        except Exception:
+            v = str(int(time.time()))
+        for nombre in ("estilos.css", "app.js"):
+            html = html.replace(f'"{nombre}"', f'"{nombre}?v={v}"').replace(f'"/{nombre}"', f'"/{nombre}?v={v}"')
+        return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+    @app.middleware("http")
+    async def sin_cache(request: Request, siguiente):
+        respuesta = await siguiente(request)
+        if request.url.path.endswith((".js", ".css", ".html")) or request.url.path == "/":
+            respuesta.headers["Cache-Control"] = "no-cache"
+        return respuesta
 
     app.mount("/", StaticFiles(directory=ESTATICOS), name="estaticos")
     return app
