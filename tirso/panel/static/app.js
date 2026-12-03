@@ -211,6 +211,68 @@ const TEXTOS = {
   }
 };
 
+// Textos del Programador (1.11.0)
+Object.assign(TEXTOS.es, {
+  nav_programador: 'Programador', nuevo: 'Nuevo',
+  prog_titulo: 'Tu horario de videos', prog_sub: 'El programa genera los videos y los sube solo, todos los días, en el horario que pongas aquí. Deja la PC encendida.',
+  prog_encendido: 'Programador encendido', prog_apagado: 'Programador apagado',
+  prog_videos_dia: 'Videos por día', prog_cuentas: 'Cuentas que reciben cada video', prog_subidas: 'Subidas por día',
+  prog_limites: 'Límites por cuenta al día: YouTube 100 · Instagram 50 · Facebook 30',
+  prog_aviso_limite: 'Ojo: con este horario pasarías el límite diario de {r} ({l} por cuenta).',
+  prog_horario: 'Horario', modo_cada: 'Cada X horas', modo_horas: 'A horas fijas',
+  prog_cada: 'Una tanda cada', horas: 'horas', prog_desde: 'empezando a las', prog_por_tanda: 'Videos por tanda', prog_canal: 'Canal',
+  prog_turnar: 'Turnar entre canales activos',
+  prog_claude: 'Con Claude Pro, «cada 5 horas» encaja con su límite, que se renueva 5 horas después de empezar a usarlo. Si se acaba antes, el programa reintenta cada 30 minutos.',
+  prog_agregar: 'Agregar hora', prog_hora: 'Hora', prog_videos: 'Videos', prog_quitar: 'Quitar hora', prog_sin_tandas: 'Agrega al menos una hora.',
+  prog_dias: 'Días', dias_cortos: 'L,M,X,J,V,S,D',
+  prog_subir: 'Cuándo se sube', subir_listo: 'Apenas esté listo', subir_repartir: 'Repartido en el horario del canal',
+  prog_aprobar: 'Pedirme aprobación en Mis videos antes de subir',
+  prog_probar: 'Hacer 1 video ahora (prueba)',
+  prog_donde: '¿Dónde se suben?', prog_donde_p: 'Cada video se sube a cada cuenta marcada con su título, descripción y hashtags.',
+  prog_todas: 'Todas las cuentas conectadas (también las que conectes después)',
+  prog_sin_cuentas: 'Todavía no hay cuentas conectadas. Conéctalas en Canales → Publicación automática.',
+  prog_ir_canales: 'Ir a Canales',
+  prog_proximas: 'Próximas tandas', prog_ultimas: 'Últimas tandas', prog_nada: 'Nada todavía.',
+  prog_estado_ok: 'Hecho', prog_estado_error: 'Error', prog_estado_limite: 'Límite de Claude', prog_estado_corriendo: 'Generando…',
+  prog_no_disponible: 'El Programador funciona en el programa de Windows (TirsoGeneraDinero.exe).',
+  prog_reemplaza: 'Tenías activada la generación de una vez al día. Al encender el Programador, se reemplaza por este horario.',
+  prog_guardado: 'Horario guardado', prog_videos_n: '{n} video(s)', hoy: 'hoy', manana: 'mañana',
+  prog_proxima: 'Próxima tanda', prog_inicio_t: 'Programador', prog_inicio_apagado: 'Enciende el Programador para que los videos se hagan y se suban solos varias veces al día.',
+  prog_inicio_activo: '{q} · {n} video(s) · se suben a {c} cuenta(s)', prog_ver: 'Ver horario', prog_encender: 'Configurar',
+  quitar_diario: 'Quitar la tarea diaria antigua ({h})',
+  diario_movido: 'La generación automática ahora está en Programador: varias tandas al día y a qué cuentas se suben.'
+});
+Object.assign(TEXTOS.en, {
+  nav_programador: 'Scheduler', nuevo: 'New',
+  prog_titulo: 'Your video schedule', prog_sub: 'The program makes the videos and uploads them by itself, every day, on the schedule you set here. Leave the PC on.',
+  prog_encendido: 'Scheduler on', prog_apagado: 'Scheduler off',
+  prog_videos_dia: 'Videos per day', prog_cuentas: 'Accounts that get each video', prog_subidas: 'Uploads per day',
+  prog_limites: 'Daily limits per account: YouTube 100 · Instagram 50 · Facebook 30',
+  prog_aviso_limite: 'Careful: this schedule would go over the daily limit of {r} ({l} per account).',
+  prog_horario: 'Schedule', modo_cada: 'Every X hours', modo_horas: 'At fixed times',
+  prog_cada: 'One batch every', horas: 'hours', prog_desde: 'starting at', prog_por_tanda: 'Videos per batch', prog_canal: 'Channel',
+  prog_turnar: 'Rotate between active channels',
+  prog_claude: 'With Claude Pro, “every 5 hours” matches its limit, which renews 5 hours after you start using it. If it runs out earlier, the program retries every 30 minutes.',
+  prog_agregar: 'Add time', prog_hora: 'Time', prog_videos: 'Videos', prog_quitar: 'Remove time', prog_sin_tandas: 'Add at least one time.',
+  prog_dias: 'Days', dias_cortos: 'Mo,Tu,We,Th,Fr,Sa,Su',
+  prog_subir: 'When to upload', subir_listo: 'As soon as it is ready', subir_repartir: 'Spread over the channel’s hours',
+  prog_aprobar: 'Ask for my approval in My videos before uploading',
+  prog_probar: 'Make 1 video now (test)',
+  prog_donde: 'Where do they go?', prog_donde_p: 'Each video is uploaded to every checked account with its title, description and hashtags.',
+  prog_todas: 'All connected accounts (also the ones you connect later)',
+  prog_sin_cuentas: 'No accounts connected yet. Connect them in Channels → Automatic publishing.',
+  prog_ir_canales: 'Go to Channels',
+  prog_proximas: 'Next batches', prog_ultimas: 'Last batches', prog_nada: 'Nothing yet.',
+  prog_estado_ok: 'Done', prog_estado_error: 'Error', prog_estado_limite: 'Claude limit', prog_estado_corriendo: 'Generating…',
+  prog_no_disponible: 'The Scheduler works in the Windows program (TirsoGeneraDinero.exe).',
+  prog_reemplaza: 'You had once-a-day generation on. Turning on the Scheduler replaces it with this schedule.',
+  prog_guardado: 'Schedule saved', prog_videos_n: '{n} video(s)', hoy: 'today', manana: 'tomorrow',
+  prog_proxima: 'Next batch', prog_inicio_t: 'Scheduler', prog_inicio_apagado: 'Turn on the Scheduler so videos are made and uploaded by themselves several times a day.',
+  prog_inicio_activo: '{q} · {n} video(s) · uploaded to {c} account(s)', prog_ver: 'See schedule', prog_encender: 'Set up',
+  quitar_diario: 'Remove the old daily task ({h})',
+  diario_movido: 'Automatic generation now lives in the Scheduler: several batches a day and which accounts get them.'
+});
+
 const S = {
   idioma: document.documentElement.lang === 'en' ? 'en' : 'es',
   tema: document.documentElement.dataset.theme || 'dark',
@@ -293,10 +355,11 @@ const ICONOS = {
   salir: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   descargar: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
   ideas: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  programador: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   drive: '<path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4 4 0 0 1 0 8.99"/><path d="M12 12v8M9 17l3 3 3-3"/>'
 };
 const icono = (n, tam) => '<svg width="' + (tam || 20) + '" height="' + (tam || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[n] + '</svg>';
-const COLORES_CANAL = ['#3DDC84', '#FFB547', '#7CC4FF', '#FF8FC7', '#C4A7FF', '#FFE066'];
+const COLORES_CANAL = ['#A78BFA', '#22D3EE', '#F472B6', '#FBBF24', '#34D399', '#60A5FA'];
 const colorCanal = (i) => COLORES_CANAL[i % COLORES_CANAL.length];
 const iniciales = (nombre) => (nombre || '?').replace(/^(Canal de |Canal )/i, '').slice(0, 2).toUpperCase();
 const segundosLectura = (texto) => Math.max(5, Math.round((texto || '').split(/\s+/).filter(Boolean).length / 2.6));
@@ -309,9 +372,11 @@ function pintarLateral() {
   const item = (ruta, insignia) => '<a class="nav" href="#' + ruta + '"' + (S.ruta === ruta ? ' aria-current="page"' : '') + '>' +
     icono(ruta) + '<span class="etq">' + t('nav_' + ruta) + '</span>' + (insignia || '') + '</a>';
   const listo = S.estado ? S.estado.listo_para_generar : true;
+  const prog = (S.estado && S.estado.programador) || {};
   $('#lateral').innerHTML =
-    '<div class="marca"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0E1116" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div><div>Tirso<span>GeneraDinero</span></div></div>' +
+    '<div class="marca"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div><div>Tirso<span>GeneraDinero</span></div></div>' +
     item('inicio') +
+    item('programador', prog.activo ? '<span class="punto vivo" title="' + t('prog_encendido') + '"></span>' : '<span class="insignia morada">' + t('nuevo') + '</span>') +
     item('subir', c.subir ? '<span class="insignia verde">' + c.subir + '</span>' : '') +
     item('ideas') + item('drive') + item('canales') + item('ajustes') +
     '<div class="relleno"></div>' +
@@ -320,6 +385,7 @@ function pintarLateral() {
       '<div class="segmentado"><button data-accion="idioma" data-valor="es" aria-pressed="' + (S.idioma === 'es') + '">Español</button><button data-accion="idioma" data-valor="en" aria-pressed="' + (S.idioma === 'en') + '">English</button></div>' +
       '<div class="segmentado"><button data-accion="tema" data-valor="light" aria-pressed="' + (S.tema === 'light') + '">' + icono('sol', 16) + t('claro') + '</button><button data-accion="tema" data-valor="dark" aria-pressed="' + (S.tema === 'dark') + '">' + icono('luna', 16) + t('oscuro') + '</button></div>' +
     '</div>' +
+    (prog.activo ? '<a class="tarjeta proxima" href="#programador"><div class="fila" style="gap:8px"><span class="punto vivo"></span><span class="subtitulo">' + t(prog.generando ? 'prog_estado_corriendo' : 'prog_encendido') + '</span></div><div class="h grande">' + e(cuandoTexto(prog.proxima)) + '</div><div class="subtitulo">' + e(t('prog_videos_n', { n: prog.proxima_cantidad })) + ' · ' + prog.cuentas + ' ' + (S.idioma === 'es' ? 'cuentas' : 'accounts') + '</div></a>' : '') +
     '<div class="estado-pc"><span class="punto' + (listo ? '' : ' naranja') + '"></span>' + t(listo ? 'pc_lista' : 'pc_faltan') + '</div>' +
     (S.ventana ? '' : '<button class="nav preferencias" data-accion="salir" style="color:var(--tenue);font-size:14px">' + icono('salir', 18) + '<span class="etq">' + t('cerrar_panel') + '</span></button>');
 }
@@ -402,6 +468,7 @@ function paginaInicio() {
       (activos.length > 1 ? '<select id="uno-canal" aria-label="' + t('uno_canal') + '" style="width:auto">' + activos.map((x) => '<option value="' + e(x.id) + '">' + e(x.nombre) + '</option>').join('') + '</select>' : '') +
       '<button class="btn" data-accion="generar-uno" data-canal="' + e(activos[0].id) + '"' + (corriendo ? ' disabled' : '') + '>' + icono('play', 16) + t('uno_boton') + '</button></div></div>';
   return '<div class="encabezado"><div><div class="subtitulo">' + e(fecha) + '</div><h1>' + t('hola') + '</h1></div></div>' +
+    tarjetaProgramadorInicio() +
     '<section class="tarjeta hero"><div class="texto"><h2>' + t('hoy_titulo') + '</h2><p>' + t('hoy_texto') + '</p></div>' + accion + '</section>' +
     (est.listo_para_generar && activos.length ? '<section class="tarjeta col"><h2 style="font-size:18px">' + t('propio_titulo') + '</h2><p class="subtitulo" style="margin:0">' + t('propio_texto') + '</p>' +
       '<form class="fila" data-envio="tema-propio" style="gap:8px;flex-wrap:wrap">' +
@@ -971,9 +1038,9 @@ async function paginaAjustes() {
         '<form class="fila" data-envio="clave" data-servicio="cloudflare_token"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.cloudflare_token ? t('clave_actual', { k: e(a.cloudflare_token) }) : t('cf_token')) + '" style="flex:1 1 240px" aria-label="' + t('cf_token') + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>'
         : '<form class="fila" data-envio="clave" data-servicio="pollinations_clave"><input type="password" name="valor" autocomplete="off" placeholder="' + (a.pollinations_clave ? t('clave_actual', { k: e(a.pollinations_clave) }) : t('poll_clave')) + '" style="flex:1 1 240px" aria-label="' + t('poll_clave') + '"><button class="btn" type="submit">' + t('guardar') + '</button></form>') +
     '</section></details>' +
-    '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('diario') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + (prog.disponible ? t('diario_p') : t('solo_windows')) + '</p></div>' +
-      '<label class="subtitulo" for="hora">' + t('hora') + '</label><input type="time" id="hora" value="' + e(prog.hora || '07:30') + '" style="width:130px"' + (prog.disponible ? '' : ' disabled') + '>' +
-      '<button class="interruptor" role="switch" aria-label="' + t('diario') + '" aria-checked="' + prog.activa + '" data-accion="programar"' + (prog.disponible ? '' : ' disabled') + '></button></section>' +
+    '<section class="tarjeta fila entre"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('nav_programador') + '</h2><p class="subtitulo" style="margin:6px 0 0">' + t('diario_movido') + '</p></div>' +
+      (prog.activa ? '<button class="btn chico" data-accion="programar" aria-checked="true">' + e(t('quitar_diario', { h: prog.hora })) + '</button>' : '') +
+      '<a class="btn primario" href="#programador">' + icono('programador', 18) + t('prog_ver') + '</a></section>' +
     tarjetaPublicar(a) +
     tarjetaClaude(S.claude) + tarjetaDrive(S.driveConfig) + tarjetaCelular(a) + tarjetaRemoto(S.remoto) + tarjetaActualizacion(a) +
     '<section class="tarjeta fila"><div style="flex:1 1 300px"><h2 style="font-size:18px">' + t('carpeta') + '</h2><p class="subtitulo" style="margin:6px 0 0;word-break:break-all">' + e(a.carpeta_salida) + '</p></div>' +
@@ -983,18 +1050,116 @@ async function paginaAjustes() {
 }
 
 // ---------------------------------------------------------------------------
+// Programador
+// ---------------------------------------------------------------------------
+function cuandoTexto(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), hoy = new Date(), man = new Date(); man.setDate(hoy.getDate() + 1);
+  const hora = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  if (d.toDateString() === hoy.toDateString()) return t('hoy') + ' ' + hora;
+  if (d.toDateString() === man.toDateString()) return t('manana') + ' ' + hora;
+  return d.toLocaleDateString(S.idioma === 'es' ? 'es-BO' : 'en-US', { weekday: 'short', day: 'numeric' }) + ' ' + hora;
+}
+
+const CLASE_RED = { youtube: 'red-yt', instagram: 'red-ig', facebook: 'red-fb' };
+const CORTO_RED = { youtube: 'YT', instagram: 'IG', facebook: 'FB' };
+
+function tarjetaProgramadorInicio() {
+  const p = S.estado.programador || {};
+  if (!p.activo) return '<section class="tarjeta fila entre destacada"><div style="flex:1 1 320px"><div class="fila" style="gap:10px"><h2 style="font-size:18px">' + t('prog_inicio_t') + '</h2><span class="insignia morada">' + t('nuevo') + '</span></div><p class="subtitulo" style="margin:6px 0 0">' + t('prog_inicio_apagado') + '</p></div><a class="btn primario" href="#programador">' + icono('programador', 18) + t('prog_encender') + '</a></section>';
+  return '<section class="tarjeta fila entre destacada"><div style="flex:1 1 320px"><div class="fila" style="gap:10px"><span class="punto vivo"></span><h2 style="font-size:18px">' + t('prog_proxima') + ': ' + e(cuandoTexto(p.proxima)) + '</h2></div><p class="subtitulo" style="margin:6px 0 0">' + e(t('prog_inicio_activo', { q: p.generando ? t('prog_estado_corriendo') : t('prog_encendido'), n: p.proxima_cantidad, c: p.cuentas })) + '</p></div><a class="btn" href="#programador">' + t('prog_ver') + '</a></section>';
+}
+
+async function paginaProgramador() {
+  const d = S.prog = await api('/api/programador');
+  const c = d.config, r = d.resumen;
+  const opcionesCanal = (sel) => '<option value=""' + (sel ? '' : ' selected') + '>' + t('prog_turnar') + '</option>' +
+    d.canales.map((ca) => '<option value="' + e(ca.id) + '"' + (ca.id === sel ? ' selected' : '') + '>' + e(ca.nombre) + '</option>').join('');
+  const dias = t('dias_cortos').split(',');
+  const avisos = (r.avisos || []).map((a) => '<div class="chip naranja">' + e(t('prog_aviso_limite', { r: NOMBRE_RED[a.red] || a.red, l: a.limite })) + '</div>').join('');
+
+  const horario = c.modo === 'cada'
+    ? '<div class="rejilla r4 prog-cada">' +
+        '<div class="campo"><label for="prog-cada">' + t('prog_cada') + '</label><select id="prog-cada" data-prog="cada_horas">' +
+          [1, 2, 3, 4, 5, 6, 8, 12, 24].map((h) => '<option value="' + h + '"' + (h === c.cada_horas ? ' selected' : '') + '>' + h + ' ' + t('horas') + '</option>').join('') + '</select></div>' +
+        '<div class="campo"><label for="prog-inicio">' + t('prog_desde') + '</label><input type="time" id="prog-inicio" data-prog="cada_inicio" value="' + e(c.cada_inicio) + '"></div>' +
+        '<div class="campo"><label for="prog-cant">' + t('prog_por_tanda') + '</label><input type="number" id="prog-cant" min="1" max="10" data-prog="cada_cantidad" value="' + c.cada_cantidad + '"></div>' +
+        '<div class="campo"><label for="prog-canal">' + t('prog_canal') + '</label><select id="prog-canal" data-prog="cada_canal">' + opcionesCanal(c.cada_canal) + '</select></div>' +
+      '</div><p class="ayuda" style="margin:0">' + t('prog_claude') + '</p>'
+    : '<div class="col" style="gap:10px">' +
+        (c.tandas.length ? '<div class="tanda cabecera"><span>' + t('prog_hora') + '</span><span>' + t('prog_canal') + '</span><span>' + t('prog_videos') + '</span><span></span></div>' : '<p class="subtitulo">' + t('prog_sin_tandas') + '</p>') +
+        c.tandas.map((tn, i) => '<div class="tanda">' +
+          '<input type="time" aria-label="' + t('prog_hora') + '" data-prog-tanda="' + i + '" data-k="hora" value="' + e(tn.hora) + '" class="hora-grande">' +
+          '<select aria-label="' + t('prog_canal') + '" data-prog-tanda="' + i + '" data-k="canal">' + opcionesCanal(tn.canal) + '</select>' +
+          '<input type="number" min="1" max="10" aria-label="' + t('prog_videos') + '" data-prog-tanda="' + i + '" data-k="cantidad" value="' + tn.cantidad + '">' +
+          '<button class="icono-btn" aria-label="' + t('prog_quitar') + '" data-accion="prog-quitar" data-i="' + i + '">' + icono('basura', 18) + '</button></div>').join('') +
+        '<div><button class="btn chico" data-accion="prog-agregar">+ ' + t('prog_agregar') + '</button></div></div>';
+
+  const cuentas = !d.cuentas.length
+    ? '<div class="vacio" style="padding:24px"><p>' + t('prog_sin_cuentas') + '</p><a class="btn chico" href="#canales">' + t('prog_ir_canales') + '</a></div>'
+    : '<label class="check"><input type="checkbox" data-prog="todas_las_cuentas"' + (c.todas_las_cuentas ? ' checked' : '') + '>' + t('prog_todas') + '</label>' +
+      '<div class="col" style="gap:8px">' + d.cuentas.map((cu) => {
+        const on = c.todas_las_cuentas || c.cuentas.includes(cu.clave);
+        return '<label class="cuenta-pub' + (on ? ' on' : '') + (c.todas_las_cuentas ? ' fija' : '') + '"><span class="red ' + (CLASE_RED[cu.red] || '') + '">' + (CORTO_RED[cu.red] || '?') + '</span>' +
+          '<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">' + e(cu.nombre || cu.clave) + '</span><span class="subtitulo">' + e(NOMBRE_RED[cu.red] || cu.red) + ' · ' + e(cu.canal_nombre) + '</span></span>' +
+          '<input type="checkbox" data-prog-cuenta="' + e(cu.clave) + '"' + (on ? ' checked' : '') + (c.todas_las_cuentas ? ' disabled' : '') + '></label>';
+      }).join('') + '</div>';
+
+  const lista = (items, vacio) => items.length ? items.join('') : '<p class="subtitulo" style="margin:0">' + vacio + '</p>';
+  const proximas = d.proximas.map((p) => '<div class="fila entre linea-tanda"><strong class="h">' + e(cuandoTexto(p.cuando)) + '</strong><span class="subtitulo">' + e(t('prog_videos_n', { n: p.cantidad })) + ' · ' + e(p.canal_nombre || t('prog_turnar')) + '</span></div>');
+  const colorEstado = { ok: 'verde', error: 'rojo', limite: 'naranja', corriendo: '' };
+  const ultimas = d.historial.map((h) => '<div class="linea-tanda"><div class="fila entre"><strong>' + e(cuandoTexto(h.cuando.replace(' ', 'T'))) + '</strong><span class="chip ' + (colorEstado[h.estado] || '') + '">' + e(t('prog_estado_' + h.estado)) + (h.videos !== undefined ? ' · ' + h.videos : '') + '</span></div>' +
+    (h.canal_nombre || h.mensaje ? '<div class="subtitulo">' + e([h.canal_nombre, h.mensaje].filter(Boolean).join(' · ')) + '</div>' : '') + '</div>');
+  const corriendo = d.generando || (S.estado.trabajo && S.estado.trabajo.estado === 'corriendo');
+
+  return '<div class="encabezado"><div><div class="subtitulo">' + t('nav_programador') + '</div><h1>' + t('prog_titulo') + '</h1><p>' + t('prog_sub') + '</p></div>' +
+      '<button class="interruptor-grande" role="switch" aria-checked="' + c.activo + '" data-accion="prog-activo"' + (d.disponible || c.activo ? '' : ' disabled') + '><span>' + t(c.activo ? 'prog_encendido' : 'prog_apagado') + '</span><span class="interruptor' + (c.activo ? ' on' : '') + '" aria-hidden="true"></span></button></div>' +
+    (d.disponible ? '' : '<div class="chip naranja">' + t('prog_no_disponible') + '</div>') +
+    (d.tarea_diaria && !c.activo ? '<div class="chip naranja">' + t('prog_reemplaza') + '</div>' : '') +
+    '<section class="rejilla r3">' +
+      '<div class="tarjeta metrica"><div class="etiqueta">' + t('prog_videos_dia') + '</div><div class="numero acento">' + String(r.videos_dia).replace('.', S.idioma === 'es' ? ',' : '.') + '</div></div>' +
+      '<div class="tarjeta metrica"><div class="etiqueta">' + t('prog_cuentas') + '</div><div class="numero">' + r.cuentas + '</div></div>' +
+      '<div class="tarjeta metrica"><div class="etiqueta">' + t('prog_subidas') + '</div><div class="numero">' + String(r.subidas_dia).replace('.', S.idioma === 'es' ? ',' : '.') + '</div><div class="ayuda">' + t('prog_limites') + '</div></div>' +
+    '</section>' + avisos +
+    '<section class="dos-columnas">' +
+      '<div class="tarjeta col" style="gap:18px"><div class="fila entre"><h2>' + t('prog_horario') + '</h2>' +
+        '<div class="segmentado"><button data-accion="prog-modo" data-valor="cada" aria-pressed="' + (c.modo === 'cada') + '">' + t('modo_cada') + '</button><button data-accion="prog-modo" data-valor="horas" aria-pressed="' + (c.modo === 'horas') + '">' + t('modo_horas') + '</button></div></div>' +
+        horario +
+        '<div class="col" style="gap:10px;border-top:1px solid var(--borde);padding-top:16px"><div class="fila" style="gap:8px"><span class="etiqueta" style="min-width:60px">' + t('prog_dias') + '</span>' +
+          dias.map((n, i) => '<button class="pestana dia" data-accion="prog-dia" data-i="' + i + '" aria-selected="' + c.dias.includes(i) + '">' + n + '</button>').join('') + '</div>' +
+          '<div class="fila" style="gap:8px"><span class="etiqueta" style="min-width:60px">' + t('prog_subir') + '</span><div class="segmentado"><button data-accion="prog-subir" data-valor="al_terminar" aria-pressed="' + (c.subir === 'al_terminar') + '">' + t('subir_listo') + '</button><button data-accion="prog-subir" data-valor="repartir" aria-pressed="' + (c.subir === 'repartir') + '">' + t('subir_repartir') + '</button></div></div>' +
+          '<label class="check"><input type="checkbox" data-prog="aprobar"' + (c.aprobar ? ' checked' : '') + '>' + t('prog_aprobar') + '</label>' +
+          '<div><button class="btn" data-accion="prog-probar"' + (corriendo ? ' disabled' : '') + '>' + icono('play', 16) + t('prog_probar') + '</button></div></div></div>' +
+      '<div class="tarjeta col" style="gap:12px"><h2>' + t('prog_donde') + '</h2><p class="subtitulo" style="margin:0">' + t('prog_donde_p') + '</p>' + cuentas + '</div>' +
+    '</section>' +
+    '<section class="rejilla r2">' +
+      '<div class="tarjeta col" style="gap:4px"><h2 style="font-size:18px;margin-bottom:8px">' + t('prog_proximas') + '</h2>' + lista(c.activo ? proximas : [], c.activo ? t('prog_nada') : t('prog_apagado')) + '</div>' +
+      '<div class="tarjeta col" style="gap:4px"><h2 style="font-size:18px;margin-bottom:8px">' + t('prog_ultimas') + '</h2>' + lista(ultimas, t('prog_nada')) + '</div>' +
+    '</section>';
+}
+
+async function guardarProg(cambios) {
+  const c = Object.assign({}, S.prog.config, cambios || {});
+  try {
+    S.prog = await api('/api/programador', { method: 'PUT', json: c });
+    aviso(t('prog_guardado'));
+    await cargarEstado(); await render();
+  } catch (err) { fallo(err); }
+}
+
+// ---------------------------------------------------------------------------
 // Render y navegación
 // ---------------------------------------------------------------------------
 async function render() {
   const ruta = (location.hash || '#inicio').slice(1);
-  S.ruta = ['inicio', 'subir', 'ideas', 'drive', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
+  S.ruta = ['inicio', 'programador', 'subir', 'ideas', 'drive', 'canales', 'ajustes'].includes(ruta) ? ruta : 'inicio';
   document.documentElement.lang = S.idioma;
   document.title = t('nav_' + S.ruta) + ' · TirsoGeneraDinero';
   pintarLateral(); pintarTrabajo();
   const vista = $('#vista');
   try {
     if (!S.estado) await cargarEstado();
-    const html = await ({ inicio: async () => { try { S.estimacion = await api('/api/estimacion'); } catch (err) { S.estimacion = null; } return paginaInicio(); }, grabar: paginaGrabar, subir: paginaSubir, drive: paginaDrive, ideas: paginaIdeas, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
+    const html = await ({ inicio: async () => { try { S.estimacion = await api('/api/estimacion'); } catch (err) { S.estimacion = null; } return paginaInicio(); }, grabar: paginaGrabar, programador: paginaProgramador, subir: paginaSubir, drive: paginaDrive, ideas: paginaIdeas, canales: paginaCanales, ajustes: paginaAjustes })[S.ruta]();
     vista.innerHTML = html;
     pintarLateral();
   } catch (err) {
@@ -1089,6 +1254,19 @@ function dialogoNuevoCanal() {
 }
 
 const ACCIONES = {
+  'prog-activo': () => guardarProg({ activo: !S.prog.config.activo }),
+  'prog-modo': (el) => guardarProg({ modo: el.dataset.valor }),
+  'prog-subir': (el) => guardarProg({ subir: el.dataset.valor }),
+  'prog-dia': (el) => { const i = Number(el.dataset.i), d = S.prog.config.dias.slice(); const k = d.indexOf(i); if (k >= 0) d.splice(k, 1); else d.push(i); guardarProg({ dias: d }); },
+  'prog-agregar': () => {
+    const tandas = S.prog.config.tandas.slice();
+    const ultima = tandas.length ? tandas[tandas.length - 1].hora : '07:00';
+    const h = (parseInt(ultima.slice(0, 2), 10) + 3) % 24;
+    tandas.push({ hora: String(h).padStart(2, '0') + ':00', canal: '', cantidad: 1 });
+    guardarProg({ tandas: tandas });
+  },
+  'prog-quitar': (el) => { const tandas = S.prog.config.tandas.slice(); tandas.splice(Number(el.dataset.i), 1); guardarProg({ tandas: tandas }); },
+  'prog-probar': () => iniciarTrabajo('/api/programador/ahora'),
   async idioma(el) { S.idioma = el.dataset.valor; try { localStorage.setItem('tirso.idioma', S.idioma); } catch (err) {} await render(); },
   async tema(el) { S.tema = el.dataset.valor; document.documentElement.dataset.theme = S.tema; try { localStorage.setItem('tirso.tema', S.tema); } catch (err) {} pintarLateral(); if (S.ruta === 'ajustes') await render(); },
   'generar-hoy': () => iniciarTrabajo('/api/generar', {}),
@@ -1260,7 +1438,7 @@ const ACCIONES = {
   },
   async programar(el) {
     const activa = el.getAttribute('aria-checked') !== 'true';
-    try { const r = await api('/api/ajustes/programacion', { method: 'PUT', json: { activa: activa, hora: $('#hora').value || '07:30' } }); aviso(r.activa ? t('programado', { h: r.hora || $('#hora').value }) : t('desprogramado')); render(); }
+    try { const r = await api('/api/ajustes/programacion', { method: 'PUT', json: { activa: activa, hora: ($('#hora') ? $('#hora').value : '') || '07:30' } }); aviso(r.activa ? t('programado', { h: r.hora }) : t('desprogramado')); render(); }
     catch (err) { fallo(err); }
   },
   'abrir-carpeta': () => api('/api/abrir-carpeta', { method: 'POST' }).catch(fallo),
@@ -1379,6 +1557,23 @@ document.addEventListener('input', (ev) => {
 });
 document.addEventListener('change', async (ev) => {
   const el = ev.target;
+  if (el.dataset.prog && S.prog) {
+    const k = el.dataset.prog, cambio = {};
+    cambio[k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || k === 'cada_horas') ? Math.max(1, Number(el.value) || 1) : el.value;
+    if (k === 'todas_las_cuentas' && !el.checked && !S.prog.config.cuentas.length) cambio.cuentas = S.prog.cuentas.map((c) => c.clave);
+    if (el.type === 'time' && !el.value) return;
+    guardarProg(cambio); return;
+  }
+  if (el.dataset.progTanda !== undefined && S.prog) {
+    const tandas = S.prog.config.tandas.map((x) => Object.assign({}, x)), i = Number(el.dataset.progTanda);
+    if (el.dataset.k === 'hora' && !el.value) return;
+    tandas[i][el.dataset.k] = el.dataset.k === 'cantidad' ? Math.max(1, Math.min(10, Number(el.value) || 1)) : el.value;
+    guardarProg({ tandas: tandas }); return;
+  }
+  if (el.dataset.progCuenta && S.prog) {
+    const set = new Set(S.prog.config.cuentas); if (el.checked) set.add(el.dataset.progCuenta); else set.delete(el.dataset.progCuenta);
+    guardarProg({ cuentas: Array.from(set) }); return;
+  }
   if (el.dataset.sub && S.canales.edicion) render();
   if (el.dataset.campo === 'activo') campoCanal(el);
   if (el.dataset.cambio === 'subir-voz' && el.files[0]) subirVoz(el.files[0]);

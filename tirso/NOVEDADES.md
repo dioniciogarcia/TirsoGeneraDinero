@@ -1,5 +1,16 @@
 # Novedades / What's new
 
+## 1.11.0
+- **Nuevo «Programador»** (en el menú): el programa hace los videos y los sube solo, **varias veces al día**, sin que toques nada. Dos formas:
+  - **Cada X horas** (por ejemplo, cada 5 horas, que encaja con el límite de Claude Pro, que se renueva 5 horas después de empezar a usarlo). Las horas siguen una cuenta continua, así que no se corren de un día a otro.
+  - **A horas fijas**: agregas las horas que quieras (9:00, 13:00, 19:00…) y cuántos videos en cada una.
+- Eliges **en qué canal** se hace cada tanda (o que se turnen los canales), **qué días**, y **a qué cuentas se suben**: todas las conectadas en el programa (también las de otros canales y las que conectes después) o solo las que marques.
+- Los videos se suben **apenas están listos** (o repartidos en el horario del canal). Opción de **aprobarlos antes** en Mis videos.
+- Si **se acaba el límite de Claude**, la tanda se reintenta sola cada 30 minutos hasta que vuelva. Si la PC estuvo apagada a la hora de una tanda, se hace al prenderla (mientras no empiece la siguiente).
+- Muestra cuántos videos salen por día, cuántas subidas y avisa si pasarías el límite diario de alguna red. Botón **«Hacer 1 video ahora»** para probar.
+- El Programador **reemplaza** la antigua «generar una vez al día» (se quita sola al encenderlo).
+- **Diseño nuevo:** más moderno, oscuro con violeta (#8b5cf6), brillos en los botones y en lo activo, y la próxima tanda siempre a la vista en el menú.
+
 ## 1.10.1
 - **Actualizaciones que sí se instalan:** el botón «Actualizar ahora» ya no usa PowerShell (Windows lo bloqueaba en silencio y el programa se cerraba sin actualizar). Ahora la copia la hace el propio programa: espera a que se cierre, reemplaza los archivos (aunque alguno esté en uso), vuelve a abrirse solo y te avisa «¡Actualizado a la versión…!». Si algo falla, te dice qué pasó y sigues con la versión anterior funcionando.
 - **Instagram: máximo 5 hashtags** por Reel (el límite de Instagram desde diciembre de 2025). Los hashtags fijos de tu canal van primero. YouTube siempre lleva #Shorts.
