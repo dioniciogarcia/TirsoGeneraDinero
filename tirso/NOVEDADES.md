@@ -1,5 +1,8 @@
 # Novedades / What's new
 
+## 1.11.2
+- **Arreglo:** ya no se abren ventanitas negras de CMD al hacer clic en el programa (ni mientras genera o publica en segundo plano).
+
 ## 1.11.1
 - **Arreglo:** después de actualizar, la ventana del programa podía seguir mostrando el diseño viejo (guardaba una copia). Ahora cada versión carga su diseño y sus funciones nuevas al abrirse.
 

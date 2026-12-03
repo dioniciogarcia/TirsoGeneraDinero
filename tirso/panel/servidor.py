@@ -404,7 +404,19 @@ def datos_programador() -> dict:
     }
 
 
-def estado_programacion() -> dict:
+_CACHE_TAREA: dict = {"cuando": 0.0, "valor": None}
+
+
+def estado_programacion(refrescar: bool = False) -> dict:
+    """Consulta la tarea diaria antigua; se guarda 2 minutos para no llamar a schtasks en cada clic."""
+    if not refrescar and _CACHE_TAREA["valor"] is not None and time.monotonic() - _CACHE_TAREA["cuando"] < 120:
+        return _CACHE_TAREA["valor"]
+    valor = _consultar_tarea()
+    _CACHE_TAREA.update(cuando=time.monotonic(), valor=valor)
+    return valor
+
+
+def _consultar_tarea() -> dict:
     if not es_windows():
         return {"disponible": False, "activa": False, "hora": ""}
     proceso = subprocess.run(["schtasks", "/Query", "/TN", NOMBRE_TAREA, "/FO", "LIST", "/V"],
@@ -1246,6 +1258,7 @@ def crear_app(pin: str = "") -> FastAPI:
                                errors="replace")
             except OSError:
                 pass
+            _CACHE_TAREA["valor"] = None
         return datos_programador()
 
     @app.post("/api/programador/ahora")
@@ -1267,6 +1280,7 @@ def crear_app(pin: str = "") -> FastAPI:
         else:
             comando = ["schtasks", "/Delete", "/F", "/TN", NOMBRE_TAREA]
         proceso = subprocess.run(comando, capture_output=True, text=True, errors="replace")
+        _CACHE_TAREA["valor"] = None
         if proceso.returncode != 0 and pedido.activa:
             raise HTTPException(500, proceso.stderr.strip() or proceso.stdout.strip())
         return estado_programacion()
